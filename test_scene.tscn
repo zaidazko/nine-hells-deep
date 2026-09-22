@@ -1,0 +1,59 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horizontal_wall"]
+size = Vector2(336, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vertical_wall"]
+size = Vector2(16, 168)
+
+[node name="TestScene" type="Node2D"]
+
+[node name="Floor" type="Polygon2D" parent="."]
+z_index = -1
+polygon = PackedVector2Array(0, 0, 384, 0, 384, 216, 0, 216)
+color = Color(0.12, 0.13, 0.15, 1)
+
+[node name="NorthWall" type="StaticBody2D" parent="."]
+position = Vector2(192, 24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NorthWall"]
+shape = SubResource("RectangleShape2D_horizontal_wall")
+
+[node name="Visual" type="Polygon2D" parent="NorthWall"]
+polygon = PackedVector2Array(-168, -8, 168, -8, 168, 8, -168, 8)
+color = Color(0.38, 0.3, 0.25, 1)
+
+[node name="SouthWall" type="StaticBody2D" parent="."]
+position = Vector2(192, 192)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SouthWall"]
+shape = SubResource("RectangleShape2D_horizontal_wall")
+
+[node name="Visual" type="Polygon2D" parent="SouthWall"]
+polygon = PackedVector2Array(-168, -8, 168, -8, 168, 8, -168, 8)
+color = Color(0.38, 0.3, 0.25, 1)
+
+[node name="WestWall" type="StaticBody2D" parent="."]
+position = Vector2(32, 108)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WestWall"]
+shape = SubResource("RectangleShape2D_vertical_wall")
+
+[node name="Visual" type="Polygon2D" parent="WestWall"]
+polygon = PackedVector2Array(-8, -84, 8, -84, 8, 84, -8, 84)
+color = Color(0.38, 0.3, 0.25, 1)
+
+[node name="EastWall" type="StaticBody2D" parent="."]
+position = Vector2(352, 108)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EastWall"]
+shape = SubResource("RectangleShape2D_vertical_wall")
+
+[node name="Visual" type="Polygon2D" parent="EastWall"]
+polygon = PackedVector2Array(-8, -84, 8, -84, 8, 84, -8, 84)
+color = Color(0.38, 0.3, 0.25, 1)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(192, 108)
