@@ -33,3 +33,7 @@ shape = SubResource("RectangleShape2D_hurtbox")
 
 [node name="ProjectileSpawn" type="Marker2D" parent="."]
 position = Vector2(0, -4)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+enabled = true
+position_smoothing_enabled = false

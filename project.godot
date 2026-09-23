@@ -11,16 +11,16 @@ config_version=5
 [application]
 
 config/name="Nine Hells Deep"
-run/main_scene="res://test_scene.tscn"
+run/main_scene="res://levels/test_map.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
+HitStop="*res://autoload/hit_stop.gd"
 MCPRuntimeBridge="*res://addons/godot_mcp/services/mcp_runtime_bridge.gd"
 MCPInputBridge="*res://addons/godot_mcp/services/mcp_input_bridge.gd"
 MCPScreenshotBridge="*res://addons/godot_mcp/services/mcp_screenshot_bridge.gd"
-HitStop="*res://autoload/hit_stop.gd"
 
 [display]
 
@@ -87,4 +87,4 @@ rendering_device/driver.windows="d3d12"
 
 [run]
 
-main_scene="res://test_scene.tscn"
+main_scene="res://levels/test_map.tscn"

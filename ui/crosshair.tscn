@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/crosshair.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bfo520ja1s16k" path="res://assets/sprites/player/Crosshair.png" id="2_tex"]
+
+[node name="CrosshairLayer" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_script")
+
+[node name="Crosshair" type="TextureRect" parent="."]
+texture_filter = 0
+mouse_filter = 2
+offset_right = 16.0
+offset_bottom = 16.0
+texture = ExtResource("2_tex")
+expand_mode = 1
+stretch_mode = 5

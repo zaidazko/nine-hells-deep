@@ -3,33 +3,52 @@ extends CharacterBody2D
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const ROLL_SPRITE_ALPHA := 0.55
 
+@export var max_health: float = 5.0
 @export var movement_speed: float = 80.0
 @export_range(0.1, 30.0, 0.1, "or_greater") var fire_rate: float = 5.0
 @export var roll_speed: float = 200.0
 @export var roll_duration: float = 0.2
 @export var roll_cooldown: float = 0.45
 @export var invulnerability_duration: float = 0.18
+@export var hit_invulnerability_duration: float = 0.5
+@export var hit_flash_duration: float = 0.08
+@export var hit_knockback_strength: float = 40.0
+@export var knockback_decay: float = 450.0
+@export var death_restart_delay: float = 1.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var projectile_spawn: Marker2D = $ProjectileSpawn
 @onready var hurtbox: Area2D = $Hurtbox
 
+var current_health: float
 var facing_direction := Vector2.DOWN
 var fire_cooldown := 0.0
 var last_move_direction := Vector2.DOWN
 var _roll_direction := Vector2.DOWN
 var _roll_time_remaining: float = 0.0
 var _roll_cooldown_remaining: float = 0.0
-var _invulnerable_time_remaining: float = 0.0
+var _roll_invuln_time_remaining: float = 0.0
+var _hit_invuln_time_remaining: float = 0.0
+var _flash_time_remaining: float = 0.0
+var _knockback_velocity := Vector2.ZERO
 var _sprite_modulate_rest: Color = Color.WHITE
+var _is_dead: bool = false
 
 
 func _ready() -> void:
 	add_to_group("player")
+	current_health = max_health
 	_sprite_modulate_rest = animated_sprite.modulate
 
 
 func _physics_process(delta: float) -> void:
+	if _is_dead:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
+	_update_flash(delta)
+
 	var input_direction := Input.get_vector(
 		"move_left",
 		"move_right",
@@ -43,10 +62,12 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("roll"):
 		_try_start_roll(input_direction)
 
+	_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_decay * delta)
+
 	if _is_rolling():
-		velocity = _roll_direction * roll_speed
+		velocity = _roll_direction * roll_speed + _knockback_velocity
 	else:
-		velocity = input_direction * movement_speed
+		velocity = input_direction * movement_speed + _knockback_velocity
 
 	var aim_direction := get_global_mouse_position() - global_position
 	if not aim_direction.is_zero_approx():
@@ -59,11 +80,24 @@ func _physics_process(delta: float) -> void:
 	_play_directional_animation(animation_state)
 
 	move_and_slide()
-	_update_roll_timers(delta)
+	_update_timers(delta)
+
+
+func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
+	if _is_dead or amount <= 0.0 or is_invulnerable():
+		return
+
+	current_health = maxf(current_health - amount, 0.0)
+	_play_hit_flash()
+	_apply_hit_knockback(hit_direction)
+	_start_hit_invulnerability(hit_invulnerability_duration)
+
+	if current_health <= 0.0:
+		_die()
 
 
 func is_invulnerable() -> bool:
-	return _invulnerable_time_remaining > 0.0
+	return _roll_invuln_time_remaining > 0.0 or _hit_invuln_time_remaining > 0.0
 
 
 func _is_rolling() -> bool:
@@ -71,7 +105,7 @@ func _is_rolling() -> bool:
 
 
 func _try_start_roll(input_direction: Vector2) -> void:
-	if _is_rolling() or _roll_cooldown_remaining > 0.0:
+	if _is_dead or _is_rolling() or _roll_cooldown_remaining > 0.0:
 		return
 
 	if not input_direction.is_zero_approx():
@@ -84,17 +118,18 @@ func _try_start_roll(input_direction: Vector2) -> void:
 
 	_roll_time_remaining = roll_duration
 	_roll_cooldown_remaining = roll_cooldown
-	_start_invulnerability(invulnerability_duration)
+	_start_roll_invulnerability(invulnerability_duration)
 	_apply_roll_visual(true)
 
 
-func _update_roll_timers(delta: float) -> void:
+func _update_timers(delta: float) -> void:
 	var was_rolling := _is_rolling()
 	var was_invulnerable := is_invulnerable()
 
 	_roll_time_remaining = maxf(_roll_time_remaining - delta, 0.0)
 	_roll_cooldown_remaining = maxf(_roll_cooldown_remaining - delta, 0.0)
-	_invulnerable_time_remaining = maxf(_invulnerable_time_remaining - delta, 0.0)
+	_roll_invuln_time_remaining = maxf(_roll_invuln_time_remaining - delta, 0.0)
+	_hit_invuln_time_remaining = maxf(_hit_invuln_time_remaining - delta, 0.0)
 
 	if was_rolling and not _is_rolling():
 		_apply_roll_visual(false)
@@ -103,11 +138,28 @@ func _update_roll_timers(delta: float) -> void:
 		_set_hurtbox_monitorable(true)
 
 
-func _start_invulnerability(duration: float) -> void:
+func _update_flash(delta: float) -> void:
+	if _flash_time_remaining <= 0.0:
+		return
+
+	_flash_time_remaining = maxf(_flash_time_remaining - delta, 0.0)
+	if _flash_time_remaining <= 0.0:
+		_restore_sprite_modulate()
+
+
+func _start_roll_invulnerability(duration: float) -> void:
 	if duration <= 0.0:
 		return
 
-	_invulnerable_time_remaining = duration
+	_roll_invuln_time_remaining = duration
+	_set_hurtbox_monitorable(false)
+
+
+func _start_hit_invulnerability(duration: float) -> void:
+	if duration <= 0.0:
+		return
+
+	_hit_invuln_time_remaining = duration
 	_set_hurtbox_monitorable(false)
 
 
@@ -116,6 +168,9 @@ func _set_hurtbox_monitorable(enabled: bool) -> void:
 
 
 func _apply_roll_visual(active: bool) -> void:
+	if _flash_time_remaining > 0.0:
+		return
+
 	if active:
 		var roll_modulate := _sprite_modulate_rest
 		roll_modulate.a = ROLL_SPRITE_ALPHA
@@ -124,7 +179,50 @@ func _apply_roll_visual(active: bool) -> void:
 		animated_sprite.modulate = _sprite_modulate_rest
 
 
+func _play_hit_flash() -> void:
+	animated_sprite.modulate = Color.WHITE
+	_flash_time_remaining = hit_flash_duration
+
+
+func _restore_sprite_modulate() -> void:
+	if _is_rolling():
+		var roll_modulate := _sprite_modulate_rest
+		roll_modulate.a = ROLL_SPRITE_ALPHA
+		animated_sprite.modulate = roll_modulate
+	else:
+		animated_sprite.modulate = _sprite_modulate_rest
+
+
+func _apply_hit_knockback(hit_direction: Vector2) -> void:
+	if hit_knockback_strength <= 0.0 or hit_direction.is_zero_approx():
+		return
+
+	_knockback_velocity += hit_direction.normalized() * hit_knockback_strength
+
+
+func _die() -> void:
+	if _is_dead:
+		return
+
+	_is_dead = true
+	velocity = Vector2.ZERO
+	_knockback_velocity = Vector2.ZERO
+	_roll_time_remaining = 0.0
+	_set_hurtbox_monitorable(false)
+	_apply_roll_visual(false)
+	_die_and_restart()
+
+
+func _die_and_restart() -> void:
+	await get_tree().create_timer(death_restart_delay).timeout
+	if is_instance_valid(self):
+		get_tree().reload_current_scene()
+
+
 func _process_shooting(delta: float) -> void:
+	if _is_dead:
+		return
+
 	fire_cooldown = maxf(fire_cooldown - delta, 0.0)
 
 	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0:

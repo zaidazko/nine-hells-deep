@@ -26,9 +26,12 @@ func _physics_process(delta: float) -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	var target := area.get_parent()
-	if target != null and target.has_method("is_invulnerable") and target.call("is_invulnerable"):
+	if target == null:
 		return
 
-	# Player hurtbox architecture only for now — no Player health system yet.
-	print("EnemyBullet hit: ", area.name)
-	queue_free()
+	if target.has_method("is_invulnerable") and target.call("is_invulnerable"):
+		return
+
+	if target.has_method("take_damage"):
+		target.call("take_damage", damage, direction)
+		queue_free()
