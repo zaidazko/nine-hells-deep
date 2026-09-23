@@ -1,15 +1,32 @@
 extends CharacterBody2D
 
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
+const ROLL_SPRITE_ALPHA := 0.55
 
 @export var movement_speed: float = 80.0
 @export_range(0.1, 30.0, 0.1, "or_greater") var fire_rate: float = 5.0
+@export var roll_speed: float = 200.0
+@export var roll_duration: float = 0.2
+@export var roll_cooldown: float = 0.45
+@export var invulnerability_duration: float = 0.18
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var projectile_spawn: Marker2D = $ProjectileSpawn
+@onready var hurtbox: Area2D = $Hurtbox
 
 var facing_direction := Vector2.DOWN
 var fire_cooldown := 0.0
+var last_move_direction := Vector2.DOWN
+var _roll_direction := Vector2.DOWN
+var _roll_time_remaining: float = 0.0
+var _roll_cooldown_remaining: float = 0.0
+var _invulnerable_time_remaining: float = 0.0
+var _sprite_modulate_rest: Color = Color.WHITE
+
+
+func _ready() -> void:
+	add_to_group("player")
+	_sprite_modulate_rest = animated_sprite.modulate
 
 
 func _physics_process(delta: float) -> void:
@@ -20,7 +37,16 @@ func _physics_process(delta: float) -> void:
 		"move_down"
 	)
 
-	velocity = input_direction * movement_speed
+	if not input_direction.is_zero_approx():
+		last_move_direction = input_direction.normalized()
+
+	if Input.is_action_just_pressed("roll"):
+		_try_start_roll(input_direction)
+
+	if _is_rolling():
+		velocity = _roll_direction * roll_speed
+	else:
+		velocity = input_direction * movement_speed
 
 	var aim_direction := get_global_mouse_position() - global_position
 	if not aim_direction.is_zero_approx():
@@ -29,10 +55,73 @@ func _physics_process(delta: float) -> void:
 	projectile_spawn.position = (Vector2(0.0, -4.0) + facing_direction * 8.0).round()
 	_process_shooting(delta)
 
-	var animation_state := "run" if input_direction != Vector2.ZERO else "idle"
+	var animation_state := "run" if input_direction != Vector2.ZERO or _is_rolling() else "idle"
 	_play_directional_animation(animation_state)
 
 	move_and_slide()
+	_update_roll_timers(delta)
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_time_remaining > 0.0
+
+
+func _is_rolling() -> bool:
+	return _roll_time_remaining > 0.0
+
+
+func _try_start_roll(input_direction: Vector2) -> void:
+	if _is_rolling() or _roll_cooldown_remaining > 0.0:
+		return
+
+	if not input_direction.is_zero_approx():
+		_roll_direction = input_direction.normalized()
+	else:
+		_roll_direction = last_move_direction.normalized()
+
+	if _roll_direction.is_zero_approx():
+		_roll_direction = Vector2.DOWN
+
+	_roll_time_remaining = roll_duration
+	_roll_cooldown_remaining = roll_cooldown
+	_start_invulnerability(invulnerability_duration)
+	_apply_roll_visual(true)
+
+
+func _update_roll_timers(delta: float) -> void:
+	var was_rolling := _is_rolling()
+	var was_invulnerable := is_invulnerable()
+
+	_roll_time_remaining = maxf(_roll_time_remaining - delta, 0.0)
+	_roll_cooldown_remaining = maxf(_roll_cooldown_remaining - delta, 0.0)
+	_invulnerable_time_remaining = maxf(_invulnerable_time_remaining - delta, 0.0)
+
+	if was_rolling and not _is_rolling():
+		_apply_roll_visual(false)
+
+	if was_invulnerable and not is_invulnerable():
+		_set_hurtbox_monitorable(true)
+
+
+func _start_invulnerability(duration: float) -> void:
+	if duration <= 0.0:
+		return
+
+	_invulnerable_time_remaining = duration
+	_set_hurtbox_monitorable(false)
+
+
+func _set_hurtbox_monitorable(enabled: bool) -> void:
+	hurtbox.monitorable = enabled
+
+
+func _apply_roll_visual(active: bool) -> void:
+	if active:
+		var roll_modulate := _sprite_modulate_rest
+		roll_modulate.a = ROLL_SPRITE_ALPHA
+		animated_sprite.modulate = roll_modulate
+	else:
+		animated_sprite.modulate = _sprite_modulate_rest
 
 
 func _process_shooting(delta: float) -> void:

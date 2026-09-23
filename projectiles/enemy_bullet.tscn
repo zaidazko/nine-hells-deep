@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://projectiles/enemy_bullet.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://projectiles/bullet_frames.tres" id="2_frames"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy_bullet"]
+radius = 5.0
+
+[node name="EnemyBullet" type="Area2D"]
+collision_layer = 8
+collision_mask = 16
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+modulate = Color(1, 0.45, 0.2, 1)
+sprite_frames = ExtResource("2_frames")
+animation = &"travel"
+autoplay = "travel"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_enemy_bullet")
