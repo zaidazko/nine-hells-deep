@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+signal health_changed(current: float, maximum: float)
+signal died
+
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const ROLL_SPRITE_ALPHA := 0.55
 
@@ -14,7 +17,6 @@ const ROLL_SPRITE_ALPHA := 0.55
 @export var hit_flash_duration: float = 0.08
 @export var hit_knockback_strength: float = 40.0
 @export var knockback_decay: float = 450.0
-@export var death_restart_delay: float = 1.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var projectile_spawn: Marker2D = $ProjectileSpawn
@@ -39,6 +41,7 @@ func _ready() -> void:
 	add_to_group("player")
 	current_health = max_health
 	_sprite_modulate_rest = animated_sprite.modulate
+	health_changed.emit(current_health, max_health)
 
 
 func _physics_process(delta: float) -> void:
@@ -88,6 +91,7 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 		return
 
 	current_health = maxf(current_health - amount, 0.0)
+	health_changed.emit(current_health, max_health)
 	_play_hit_flash()
 	_apply_hit_knockback(hit_direction)
 	_start_hit_invulnerability(hit_invulnerability_duration)
@@ -164,7 +168,7 @@ func _start_hit_invulnerability(duration: float) -> void:
 
 
 func _set_hurtbox_monitorable(enabled: bool) -> void:
-	hurtbox.monitorable = enabled
+	hurtbox.set_deferred("monitorable", enabled)
 
 
 func _apply_roll_visual(active: bool) -> void:
@@ -210,13 +214,7 @@ func _die() -> void:
 	_roll_time_remaining = 0.0
 	_set_hurtbox_monitorable(false)
 	_apply_roll_visual(false)
-	_die_and_restart()
-
-
-func _die_and_restart() -> void:
-	await get_tree().create_timer(death_restart_delay).timeout
-	if is_instance_valid(self):
-		get_tree().reload_current_scene()
+	died.emit()
 
 
 func _process_shooting(delta: float) -> void:

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dog2pab4oyaso" path="res://player/player.gd" id="1_script"]
 [ext_resource type="SpriteFrames" uid="uid://bqu246pfndvsn" path="res://player/player_frames.tres" id="2_frames"]
+[ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="3_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(10, 8)
@@ -37,3 +38,5 @@ position = Vector2(0, -4)
 [node name="Camera2D" type="Camera2D" parent="."]
 enabled = true
 position_smoothing_enabled = false
+
+[node name="PlayerHUD" parent="." instance=ExtResource("3_hud")]
