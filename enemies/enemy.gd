@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+signal died
+
 @export var max_health: float = 30.0
 @export var movement_speed: float = 40.0
 @export var detection_range: float = 500.0
@@ -38,7 +40,7 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or current_health <= 0.0:
 		return
 
 	_apply_damage(amount)
@@ -47,6 +49,7 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 	_request_hit_pause()
 
 	if current_health <= 0.0:
+		died.emit()
 		queue_free()
 
 

@@ -2,8 +2,10 @@ extends CharacterBody2D
 
 signal health_changed(current: float, maximum: float)
 signal died
+signal slash_unlocked
 
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
+const SLASH_SCENE := preload("res://abilities/slash.tscn")
 const ROLL_SPRITE_ALPHA := 0.55
 
 @export var max_health: float = 5.0
@@ -17,6 +19,8 @@ const ROLL_SPRITE_ALPHA := 0.55
 @export var hit_flash_duration: float = 0.08
 @export var hit_knockback_strength: float = 40.0
 @export var knockback_decay: float = 450.0
+@export var slash_cooldown: float = 1.0
+@export var slash_distance: float = 36.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var projectile_spawn: Marker2D = $ProjectileSpawn
@@ -35,6 +39,8 @@ var _flash_time_remaining: float = 0.0
 var _knockback_velocity := Vector2.ZERO
 var _sprite_modulate_rest: Color = Color.WHITE
 var _is_dead: bool = false
+var has_slash: bool = false
+var _slash_cooldown_remaining: float = 0.0
 
 
 func _ready() -> void:
@@ -78,12 +84,39 @@ func _physics_process(delta: float) -> void:
 
 	projectile_spawn.position = (Vector2(0.0, -4.0) + facing_direction * 8.0).round()
 	_process_shooting(delta)
+	_slash_cooldown_remaining = maxf(_slash_cooldown_remaining - delta, 0.0)
+	if Input.is_action_just_pressed("slash"):
+		_try_slash()
 
 	var animation_state := "run" if input_direction != Vector2.ZERO or _is_rolling() else "idle"
 	_play_directional_animation(animation_state)
 
 	move_and_slide()
 	_update_timers(delta)
+
+
+func on_wave_completed(wave: int) -> void:
+	if wave == 1 and not has_slash:
+		has_slash = true
+		slash_unlocked.emit()
+
+
+func _try_slash() -> void:
+	if not has_slash or _is_dead or _slash_cooldown_remaining > 0.0:
+		return
+	var attack_parent := get_tree().current_scene
+	if attack_parent == null:
+		return
+	var aim_direction := get_global_mouse_position() - global_position
+	if aim_direction.is_zero_approx():
+		aim_direction = facing_direction
+	aim_direction = aim_direction.normalized()
+	var slash := SLASH_SCENE.instantiate() as Area2D
+	slash.setup(aim_direction)
+	# Place before adding so physics never sees the attack at the origin.
+	slash.position = attack_parent.to_local(global_position + aim_direction * slash_distance)
+	attack_parent.add_child(slash)
+	_slash_cooldown_remaining = slash_cooldown
 
 
 func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
