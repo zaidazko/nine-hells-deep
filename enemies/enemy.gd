@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 
 
 func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or is_queued_for_deletion():
 		return
 
 	_apply_damage(amount)
@@ -47,7 +47,10 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 	_request_hit_pause()
 
 	if current_health <= 0.0:
+		sfx.play("enemyDeath",global_position)
 		queue_free()
+	else:
+		sfx.play("enemyHit", global_position)
 
 
 func _update_flash(delta: float) -> void:
@@ -90,6 +93,7 @@ func _shoot(shot_direction: Vector2) -> void:
 	projectile_parent.add_child(bullet)
 	bullet.global_position = projectile_spawn.global_position
 	bullet.call("setup", shot_direction)
+	sfx.play("enemyShoot",  global_position)
 
 
 func _get_chase_velocity() -> Vector2:
