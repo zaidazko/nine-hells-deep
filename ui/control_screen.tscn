@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://cbytj0whrpaoi"]
+
+[ext_resource type="FontFile" uid="uid://dy3kteg7x6748" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="1_2g61c"]
+[ext_resource type="Script" uid="uid://bnoumq7nivxdv" path="res://ui/controls_screen.gd" id="2_q18b3"]
+
+[sub_resource type="Theme" id="Theme_3qeai"]
+default_font = ExtResource("1_2g61c")
+default_font_size = 8
+
+[node name="ControlScreen" type="Control" unique_id=649000351]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_3qeai")
+script = ExtResource("2_q18b3")
+
+[node name="BackgroundColor" type="ColorRect" parent="." unique_id=1405611982]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.078431375, 0.039215688, 0.05490196, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="Center" type="CenterContainer" parent="." unique_id=191594018]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Center" unique_id=1654965876]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Content" unique_id=155082747]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8627451, 0.078431375, 0.23529412, 1)
+theme_override_font_sizes/font_size = 16
+text = "HOW TO PLAY"
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Center/Content" unique_id=814745608]
+layout_mode = 2
+text = "     WASD ........ MOVE
+     MOUSE ....... AIM
+     LEFT CLICK .. SHOOT
+     SPACE ....... DODGE ROLL
+     E ........... SLASH*"
+
+[node name="StartHint" type="Label" parent="Center/Content" unique_id=2072847747]
+layout_mode = 2
+text = "PRESS ANY KEY TO START"
+horizontal_alignment = 1
