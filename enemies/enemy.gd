@@ -12,11 +12,18 @@ signal died
 @export var knockback_decay: float = 450.0
 @export var hit_pause_duration: float = 0.025
 
-@onready var visual: Polygon2D = $Visual
+# The chort sprite (replaced the old red square "Visual" Polygon2D).
+# Its animations ("idle" and "run") live in enemies/chort_frames.tres.
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var projectile_spawn: Marker2D = $ProjectileSpawn
 
+# modulate MULTIPLIES the sprite's colors. Multiplying by 10 pushes every color
+# past full brightness, so the whole sprite shows as solid white = hit flash.
+const FLASH_MODULATE := Color(10.0, 10.0, 10.0)
+# Color.WHITE as modulate = multiply by 1 = the sprite's normal colors.
+const NORMAL_MODULATE := Color.WHITE
+
 var current_health: float
-var _base_visual_color: Color = Color(0.75, 0.18, 0.18, 1.0)
 var _flash_time_remaining: float = 0.0
 var _knockback_velocity := Vector2.ZERO
 var _player: Node2D
@@ -25,7 +32,6 @@ var _fire_cooldown: float = 0.0
 
 func _ready() -> void:
 	current_health = max_health
-	_base_visual_color = visual.color
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 
 
@@ -34,9 +40,29 @@ func _physics_process(delta: float) -> void:
 	_process_shooting(delta)
 
 	var chase_velocity := _get_chase_velocity()
+	_update_animation(chase_velocity)
 	_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_decay * delta)
 	velocity = chase_velocity + _knockback_velocity
 	move_and_slide()
+
+
+# Picks the animation and which way the chort faces, based on where it's walking.
+# Uses chase_velocity (not velocity) so getting knocked back doesn't flip it around.
+func _update_animation(chase_velocity: Vector2) -> void:
+	# Walking toward the player -> "run". Standing still -> "idle".
+	# Calling play() with the animation that's already playing just keeps it going.
+	if chase_velocity.is_zero_approx():
+		sprite.play("idle")
+	else:
+		sprite.play("run")
+
+	# The chort art faces right. flip_h mirrors it so it faces left.
+	# Only change direction when moving sideways, so walking straight
+	# up or down keeps whichever way it was already facing.
+	if chase_velocity.x < 0.0:
+		sprite.flip_h = true
+	elif chase_velocity.x > 0.0:
+		sprite.flip_h = false
 
 
 func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0) -> void:
@@ -59,7 +85,7 @@ func _update_flash(delta: float) -> void:
 
 	_flash_time_remaining = maxf(_flash_time_remaining - delta, 0.0)
 	if _flash_time_remaining <= 0.0:
-		visual.color = _base_visual_color
+		sprite.modulate = NORMAL_MODULATE   # flash is over: back to normal colors
 
 
 func _process_shooting(delta: float) -> void:
@@ -113,8 +139,8 @@ func _apply_damage(amount: float) -> void:
 
 
 func _play_hit_flash() -> void:
-	visual.color = Color.WHITE
-	_flash_time_remaining = flash_duration
+	sprite.modulate = FLASH_MODULATE    # turn the sprite solid white
+	_flash_time_remaining = flash_duration   # _update_flash() turns it back after this many seconds
 
 
 func _apply_knockback(hit_direction: Vector2, knockback_strength: float) -> void:
