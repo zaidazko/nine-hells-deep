@@ -41,6 +41,7 @@ var _sprite_modulate_rest: Color = Color.WHITE
 var _is_dead: bool = false
 var has_slash: bool = false
 var _slash_cooldown_remaining: float = 0.0
+var damageMultiplier:=1.0
 
 
 func _ready() -> void:
@@ -113,6 +114,7 @@ func _try_slash() -> void:
 	aim_direction = aim_direction.normalized()
 	var slash := SLASH_SCENE.instantiate() as Area2D
 	slash.setup(aim_direction)
+	slash.damage *= damageMultiplier
 	# Place before adding so physics never sees the attack at the origin.
 	slash.position = attack_parent.to_local(global_position + aim_direction * slash_distance)
 	attack_parent.add_child(slash)
@@ -130,7 +132,10 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 	_start_hit_invulnerability(hit_invulnerability_duration)
 
 	if current_health <= 0.0:
+		sfx.play("playerDeath")
 		_die()
+	else:
+		sfx.play( "playerHurt")
 
 
 func is_invulnerable() -> bool:
@@ -157,6 +162,7 @@ func _try_start_roll(input_direction: Vector2) -> void:
 	_roll_cooldown_remaining = roll_cooldown
 	_start_roll_invulnerability(invulnerability_duration)
 	_apply_roll_visual(true)
+	sfx.play("playerRoll")
 
 
 func _update_timers(delta: float) -> void:
@@ -301,6 +307,8 @@ func _shoot() -> void:
 	if bullet == null or projectile_parent == null:
 		return
 
+	bullet.damage*=damageMultiplier
 	projectile_parent.add_child(bullet)
 	bullet.global_position = projectile_spawn.global_position
 	bullet.call("setup", shot_direction)
+	sfx.play("playerShoot" )

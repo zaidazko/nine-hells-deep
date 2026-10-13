@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal died
 
 @export var max_health: float = 30.0
+@export var xpValue:int = 1
 @export var movement_speed: float = 40.0
 @export var detection_range: float = 500.0
 @export var attack_range: float = 140.0
@@ -76,7 +77,11 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 
 	if current_health <= 0.0:
 		died.emit()
+		sfx.play("enemyDeath",global_position)
+		get_tree().call_group("leveling", "dropXp",global_position, xpValue)
 		queue_free()
+	else:
+		sfx.play("enemyHit", global_position)
 
 
 func _update_flash(delta: float) -> void:
@@ -119,6 +124,7 @@ func _shoot(shot_direction: Vector2) -> void:
 	projectile_parent.add_child(bullet)
 	bullet.global_position = projectile_spawn.global_position
 	bullet.call("setup", shot_direction)
+	sfx.play("enemyShoot",  global_position)
 
 
 func _get_chase_velocity() -> Vector2:
