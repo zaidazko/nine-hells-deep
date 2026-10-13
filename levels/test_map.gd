@@ -4,6 +4,13 @@ const MAP_PIXEL_SIZE := 3200
 
 
 func _ready() -> void:
+	var leveling:=preload("res://levels/leveling.gd").new()
+	add_child(leveling)
+	var levelUi := preload("res://ui/level_up_ui.gd").new()
+	add_child(levelUi)
+	levelUi.bind(leveling)
+	leveling.setup($Player)
+
 	var waves := $WaveController
 	var hud := $Player/PlayerHUD
 	waves.wave_changed.connect(hud.update_wave)

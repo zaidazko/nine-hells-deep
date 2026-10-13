@@ -12,6 +12,7 @@ size = Vector2(12, 14)
 
 [node name="Player" type="CharacterBody2D" unique_id=2028301525]
 groups=["player"]
+motion_mode = 1
 script = ExtResource("1_script")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=575617149]
