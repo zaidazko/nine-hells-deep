@@ -5,6 +5,11 @@ var _previous_time_scale: float = 1.0
 var _is_active: bool = false
 
 
+func _ready() -> void:
+	# Finish an active hit stop even if the death screen pauses gameplay.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func request(duration: float) -> void:
 	if duration <= 0.0:
 		return

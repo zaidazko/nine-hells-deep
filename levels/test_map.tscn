@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://levels/test_map.gd" id="1_map"]
 [ext_resource type="Script" path="res://levels/floor_layer.gd" id="2_floor"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
-[ext_resource type="PackedScene" path="res://enemies/enemy.tscn" id="4_enemy"]
+[ext_resource type="Script" path="res://levels/wave_controller.gd" id="4_waves"]
 [ext_resource type="PackedScene" path="res://ui/crosshair.tscn" id="5_crosshair"]
 
 [node name="TestMap" type="Node2D"]
@@ -17,7 +17,7 @@ script = ExtResource("2_floor")
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector2(1600, 1600)
 
-[node name="Enemy" parent="." instance=ExtResource("4_enemy")]
-position = Vector2(1680, 1600)
+[node name="WaveController" type="Node" parent="."]
+script = ExtResource("4_waves")
 
 [node name="CrosshairLayer" parent="." instance=ExtResource("5_crosshair")]
