@@ -1,6 +1,7 @@
 extends Node2D
 
-const MAP_PIXEL_SIZE := 3200
+## Width and height of the map in pixels; the camera stops at these edges.
+@export var map_pixel_size: int = 3200
 
 
 func _ready() -> void:
@@ -29,6 +30,6 @@ func _ready() -> void:
 	camera.limit_enabled = true
 	camera.limit_left = 0
 	camera.limit_top = 0
-	camera.limit_right = MAP_PIXEL_SIZE
-	camera.limit_bottom = MAP_PIXEL_SIZE
+	camera.limit_right = map_pixel_size
+	camera.limit_bottom = map_pixel_size
 	camera.make_current()

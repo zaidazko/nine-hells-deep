@@ -8,17 +8,21 @@ const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
 const ROLL_SPRITE_ALPHA := 0.55
 const ENEMY_BODY_LAYER := 6
+## The Styx; only the player collides with it, flying demons cross freely.
+const WATER_LAYER := 7
 
 @export var max_health: float = 5.0
-@export var movement_speed: float = 80.0
-@export_range(0.1, 30.0, 0.1, "or_greater") var fire_rate: float = 5.0
+@export var movement_speed: float = 120.0
+@export_range(0.1, 30.0, 0.1, "or_greater") var fire_rate: float = 2.5
 @export var roll_speed: float = 200.0
 @export var roll_duration: float = 0.2
 @export var roll_cooldown: float = 0.45
 @export var invulnerability_duration: float = 0.18
 @export var hit_invulnerability_duration: float = 0.5
-@export var hit_flash_duration: float = 0.08
-@export var hit_knockback_strength: float = 40.0
+@export var hit_flash_duration: float = 0.15
+## Values above 1 brighten that channel, so this tints the sprite a vivid red.
+@export var hit_flash_color := Color(2.5, 0.35, 0.35)
+@export var hit_knockback_strength: float = 100.0
 @export var knockback_decay: float = 450.0
 @export var slash_cooldown: float = 1.0
 @export var slash_distance: float = 36.0
@@ -49,6 +53,7 @@ var damageMultiplier:=1.0
 func _ready() -> void:
 	add_to_group("player")
 	set_collision_mask_value(ENEMY_BODY_LAYER, true)
+	set_collision_mask_value(WATER_LAYER, true)
 	current_health = max_health
 	_sprite_modulate_rest = animated_sprite.modulate
 	health_changed.emit(current_health, max_health)
@@ -245,7 +250,7 @@ func _apply_roll_visual(active: bool) -> void:
 
 
 func _play_hit_flash() -> void:
-	animated_sprite.modulate = Color.WHITE
+	animated_sprite.modulate = hit_flash_color
 	_flash_time_remaining = hit_flash_duration
 
 

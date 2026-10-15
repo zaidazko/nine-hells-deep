@@ -9,6 +9,7 @@ var direction := Vector2.RIGHT
 
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
+	body_entered.connect(_on_body_entered)
 
 
 func setup(travel_direction: Vector2) -> void:
@@ -21,6 +22,12 @@ func _physics_process(delta: float) -> void:
 
 	lifetime -= delta
 	if lifetime <= 0.0:
+		queue_free()
+
+
+# Rock walls stop shots. The player's body shares that physics layer, so only tiles count.
+func _on_body_entered(body: Node2D) -> void:
+	if body is TileMapLayer:
 		queue_free()
 
 

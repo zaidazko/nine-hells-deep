@@ -1,6 +1,6 @@
 extends Control
 
-const GAME_SCENE := "res://levels/limbo/limbo.tscn"
+const GAME_SCENE := "res://levels/wrath/wrath.tscn"
 const SETTINGS_PATH := "user://settings.cfg"
 const AUDIO_SECTION := "audio"
 

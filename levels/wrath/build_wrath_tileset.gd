@@ -1,0 +1,109 @@
+extends SceneTree
+
+# Builds levels/wrath/wrath_tileset.tres from the recolored sheets.
+# Run from the project root:
+#   Godot --headless --path . --script res://levels/wrath/build_wrath_tileset.gd
+
+const OUTPUT_PATH := "res://levels/wrath/wrath_tileset.tres"
+const TERRAIN_TEXTURE := "res://assets/tiles/wrath/wrath_terrain.png"
+const DETAILS_TEXTURE := "res://assets/tiles/wrath/wrath_details.png"
+const TILE := 16
+
+const TERRAIN_SOURCE := 0
+const DETAILS_SOURCE := 1
+
+const WALL_PHYSICS := 0   # collision layer 1 (world): blocks the player, enemies and bullets
+const WATER_PHYSICS := 1  # collision layer 7 (styx): blocks only the player
+const WALL_LAYER_BITS := 1
+const WATER_LAYER_BITS := 1 << 6
+
+## Alternative tile id for water without collision, painted under bridges.
+const WATER_NO_COLLISION_ALT := 1
+
+const POND := Rect2i(0, 8, 3, 3)
+const MESA := Rect2i(5, 2, 3, 5)
+const BOULDERS := Rect2i(12, 14, 3, 2)
+const DETAIL_WALLS: Array[Vector2i] = [
+	Vector2i(0, 6), Vector2i(1, 6),  # rocks
+	Vector2i(0, 14), Vector2i(1, 14), Vector2i(0, 15), Vector2i(1, 15),  # big rock
+]
+## Charred tree trunks (bottom row of the 2x3 tree); only the lower half blocks.
+const TREE_TRUNKS: Array[Vector2i] = [Vector2i(3, 2), Vector2i(4, 2)]
+## Tall details sort against the player by their base, so the upper cells
+## get a y-sort origin pushed down to the bottom row.
+const DETAIL_SORT_ORIGINS := {
+	Vector2i(3, 0): 32, Vector2i(4, 0): 32, Vector2i(3, 1): 16, Vector2i(4, 1): 16,  # charred tree
+	Vector2i(9, 0): 16,  # dead tree
+	Vector2i(2, 1): 16,  # small charred pine
+	Vector2i(3, 12): 16,  # burnt reeds
+}
+
+
+func _initialize() -> void:
+	var tile_set := TileSet.new()
+	tile_set.tile_size = Vector2i(TILE, TILE)
+	tile_set.add_physics_layer()
+	tile_set.set_physics_layer_collision_layer(WALL_PHYSICS, WALL_LAYER_BITS)
+	tile_set.set_physics_layer_collision_mask(WALL_PHYSICS, 0)
+	tile_set.add_physics_layer()
+	tile_set.set_physics_layer_collision_layer(WATER_PHYSICS, WATER_LAYER_BITS)
+	tile_set.set_physics_layer_collision_mask(WATER_PHYSICS, 0)
+
+	var terrain := _make_source(TERRAIN_TEXTURE)
+	var details := _make_source(DETAILS_TEXTURE)
+	tile_set.add_source(terrain, TERRAIN_SOURCE)
+	tile_set.add_source(details, DETAILS_SOURCE)
+
+	var full := _rect_polygon(-8, -8, 8, 8)
+	for coords in _cells(POND):
+		_set_collision(terrain, coords, WATER_PHYSICS, full)
+		terrain.create_alternative_tile(coords, WATER_NO_COLLISION_ALT)
+	for coords in _cells(MESA):
+		_set_collision(terrain, coords, WALL_PHYSICS, full)
+	for coords in _cells(BOULDERS):
+		_set_collision(terrain, coords, WALL_PHYSICS, _rect_polygon(-7, -6, 7, 7))
+	for coords in DETAIL_WALLS:
+		_set_collision(details, coords, WALL_PHYSICS, full)
+	for coords in TREE_TRUNKS:
+		_set_collision(details, coords, WALL_PHYSICS, _rect_polygon(-8, -2, 8, 6))
+	for coords: Vector2i in DETAIL_SORT_ORIGINS:
+		details.get_tile_data(coords, 0).y_sort_origin = DETAIL_SORT_ORIGINS[coords]
+
+	var error := ResourceSaver.save(tile_set, OUTPUT_PATH)
+	print("saved %s (error %d)" % [OUTPUT_PATH, error])
+	quit()
+
+
+# One tile for every 16x16 cell of the sheet that has any visible pixels.
+func _make_source(texture_path: String) -> TileSetAtlasSource:
+	var texture := load(texture_path) as Texture2D
+	var image := texture.get_image()
+	var source := TileSetAtlasSource.new()
+	source.texture = texture
+	source.texture_region_size = Vector2i(TILE, TILE)
+	for y in image.get_height() / TILE:
+		for x in image.get_width() / TILE:
+			if not image.get_region(Rect2i(x * TILE, y * TILE, TILE, TILE)).is_invisible():
+				source.create_tile(Vector2i(x, y))
+	return source
+
+
+func _set_collision(source: TileSetAtlasSource, coords: Vector2i, physics_layer: int, points: PackedVector2Array) -> void:
+	if not source.has_tile(coords):
+		push_warning("no tile at %s" % coords)
+		return
+	var data := source.get_tile_data(coords, 0)
+	data.add_collision_polygon(physics_layer)
+	data.set_collision_polygon_points(physics_layer, 0, points)
+
+
+func _cells(rect: Rect2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			cells.append(Vector2i(x, y))
+	return cells
+
+
+func _rect_polygon(left: float, top: float, right: float, bottom: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)])
