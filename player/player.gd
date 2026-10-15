@@ -24,7 +24,7 @@ const ENEMY_BODY_LAYER := 6
 @export var slash_distance: float = 36.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var projectile_spawn: Marker2D = $ProjectileSpawn
+@onready var companion: Node2D = $Companion
 @onready var hurtbox: Area2D = $Hurtbox
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 
@@ -86,7 +86,6 @@ func _physics_process(delta: float) -> void:
 	if not aim_direction.is_zero_approx():
 		facing_direction = aim_direction.normalized()
 
-	projectile_spawn.position = (Vector2(0.0, -4.0) + facing_direction * 8.0).round()
 	_process_shooting(delta)
 	_slash_cooldown_remaining = maxf(_slash_cooldown_remaining - delta, 0.0)
 	if Input.is_action_just_pressed("slash"):
@@ -320,8 +319,10 @@ func _play_directional_animation(prefix: String) -> void:
 	animated_sprite.play("%s_%s" % [prefix, direction_name])
 
 
+# Shots come from the companion and aim from it, so they line up with the crosshair.
 func _shoot() -> void:
-	var shot_direction := get_global_mouse_position() - global_position
+	var muzzle_position: Vector2 = companion.get_muzzle_position()
+	var shot_direction := get_global_mouse_position() - muzzle_position
 	if shot_direction.is_zero_approx():
 		return
 
@@ -332,6 +333,7 @@ func _shoot() -> void:
 
 	bullet.damage*=damageMultiplier
 	projectile_parent.add_child(bullet)
-	bullet.global_position = projectile_spawn.global_position
+	bullet.global_position = muzzle_position
 	bullet.call("setup", shot_direction)
+	companion.on_shot(shot_direction)
 	sfx.play("playerShoot" )
