@@ -14,6 +14,9 @@ const LEVEL_SCRIPT := "res://levels/test_map.gd"
 const WAVE_SCRIPT := "res://levels/wave_controller.gd"
 const PLAYER_SCENE := "res://player/player.tscn"
 const CROSSHAIR_SCENE := "res://ui/crosshair.tscn"
+const GATE_SCRIPT := "res://levels/boss_gate.gd"
+## Tiles the player has to walk past the end of the arena bridge before the fight starts.
+const TRIGGER_INSET_ROWS := 2
 const TILE := 16
 const DECOR_SEED := 7
 ## Decor clusters around rocks and water; open ground stays mostly clean so units read clearly.
@@ -78,7 +81,11 @@ func _at(x: int, y: int) -> String:
 
 
 func _is_water(x: int, y: int) -> bool:
-	return _at(x, y) in ["~", "|", "="]
+	return _at(x, y) in ["~", "|", "=", "G"]
+
+
+func _is_vertical_bridge(x: int, y: int) -> bool:
+	return _at(x, y) in ["|", "G"]
 
 
 func _is_dirt(x: int, y: int) -> bool:
@@ -96,7 +103,8 @@ func _build_scene() -> Node2D:
 	root.name = "Wrath"
 	root.y_sort_enabled = true
 	root.set_script(load(LEVEL_SCRIPT))
-	root.set("map_pixel_size", width * TILE)
+	root.set("map_pixel_width", width * TILE)
+	root.set("map_pixel_height", height * TILE)
 
 	var tile_set := load(TILE_SET_PATH) as TileSet
 	var ground := _add_layer(root, "Ground", tile_set, -4)
@@ -112,6 +120,7 @@ func _build_scene() -> Node2D:
 	rng.seed = DECOR_SEED
 	var player_cell := Vector2i(width / 2, height / 2)
 	var boss_cell := Vector2i(-1, -1)
+	var gate_cells: Array[Vector2i] = []
 	var blocked := {}  # cells already holding a tree, so decor skips them
 
 	for y in height:
@@ -124,12 +133,15 @@ func _build_scene() -> Node2D:
 				ground.set_cell(cell, TERRAIN, ASH_TILES[rng.randi() % ASH_TILES.size()])
 
 			if _is_water(x, y):
-				var alt := WATER_NO_COLLISION_ALT if c in ["|", "="] else 0
+				var alt := WATER_NO_COLLISION_ALT if c in ["|", "=", "G"] else 0
 				water.set_cell(cell, TERRAIN, POND_ORIGIN + _edge_offset(x, y, _is_water), alt)
 
 			match c:
 				"|":
 					bridges.set_cell(cell, TERRAIN, _vertical_bridge_tile(x, y))
+				"G":
+					bridges.set_cell(cell, TERRAIN, _vertical_bridge_tile(x, y))
+					gate_cells.append(cell)
 				"=":
 					bridges.set_cell(cell, TERRAIN, _horizontal_bridge_tile(x, y))
 				"M":
@@ -156,6 +168,14 @@ func _build_scene() -> Node2D:
 		boss_marker.position = _cell_center(boss_cell)
 		_add(root, boss_marker)
 
+	# Everything above the gated bridge is the boss arena; everything below it is the wave area.
+	var wave_rect := Rect2(0, 0, width * TILE, height * TILE)
+	if not gate_cells.is_empty():
+		var arena_rect := _add_gate(root, gate_cells)
+		wave_rect = Rect2(0, arena_rect.end.y, width * TILE, height * TILE - arena_rect.end.y)
+		root.set("arena_rect", arena_rect)
+	root.set("wave_rect", wave_rect)
+
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as Node2D
 	player.position = _cell_center(player_cell)
 	_add(root, player)
@@ -163,8 +183,7 @@ func _build_scene() -> Node2D:
 	var waves := Node.new()
 	waves.name = "WaveController"
 	waves.set_script(load(WAVE_SCRIPT))
-	waves.set("map_size", float(width * TILE))
-	waves.set("spawn_margin", 48.0)
+	waves.set("spawn_rect", wave_rect.grow(-48.0))
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())
@@ -223,13 +242,51 @@ func _mesa_tile(x: int, y: int) -> Vector2i:
 	return Vector2i(col, row)
 
 
+# Places the fire gate over the G cells and the trigger that starts the fight.
+# Returns the arena's pixel rect: every row above the gated bridge.
+func _add_gate(root: Node2D, gate_cells: Array[Vector2i]) -> Rect2:
+	var cells := Rect2i(gate_cells[0], Vector2i.ONE)
+	for cell in gate_cells:
+		cells = cells.expand(cell).expand(cell + Vector2i.ONE)
+
+	var gate := StaticBody2D.new()
+	gate.name = "BossGate"
+	gate.set_script(load(GATE_SCRIPT))
+	gate.position = Vector2(cells.position * TILE) + Vector2(cells.size * TILE) * 0.5
+	gate.set("size", Vector2(cells.size * TILE))
+	_add(root, gate)
+
+	var bridge_top := cells.position.y
+	while _is_vertical_bridge(cells.position.x, bridge_top - 1):
+		bridge_top -= 1
+	var arena_rect := Rect2(0, 0, width * TILE, bridge_top * TILE)
+
+	# Covers the arena floor except the last rows by the bridge, so the gate seals
+	# only once the player has stepped well inside.
+	var trigger := Area2D.new()
+	trigger.name = "BossTrigger"
+	trigger.collision_layer = 0
+	trigger.collision_mask = 16
+	trigger.monitorable = false
+	var shape := CollisionShape2D.new()
+	shape.name = "CollisionShape2D"
+	var rect := RectangleShape2D.new()
+	var floor_rect := Rect2(arena_rect.position, arena_rect.size - Vector2(0, TRIGGER_INSET_ROWS * TILE))
+	rect.size = floor_rect.size
+	shape.shape = rect
+	trigger.position = floor_rect.get_center()
+	_add(root, trigger)
+	_add(trigger, shape)
+	return arena_rect
+
+
 # The sheet's north-south bridge is column 10 (left plank) and 13 (right plank), rows 0-2.
 func _vertical_bridge_tile(x: int, y: int) -> Vector2i:
-	var col := 10 if _at(x - 1, y) != "|" else 13
+	var col := 10 if not _is_vertical_bridge(x - 1, y) else 13
 	var row := 1
-	if _at(x, y - 1) != "|":
+	if not _is_vertical_bridge(x, y - 1):
 		row = 0
-	elif _at(x, y + 1) != "|":
+	elif not _is_vertical_bridge(x, y + 1):
 		row = 2
 	return Vector2i(col, row)
 
@@ -274,7 +331,7 @@ func _near_feature(x: int, y: int) -> bool:
 func _near_bridge(x: int, y: int) -> bool:
 	for dy in range(-2, 3):
 		for dx in range(-2, 3):
-			if _at(x + dx, y + dy) in ["|", "="]:
+			if _at(x + dx, y + dy) in ["|", "=", "G"]:
 				return true
 	return false
 

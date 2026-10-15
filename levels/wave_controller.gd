@@ -4,6 +4,7 @@ signal wave_changed(current: int, total: int)
 signal enemies_changed(remaining: int)
 signal wave_completed(wave: int)
 signal wave_started
+signal all_waves_completed
 
 const WAVE_SIZES: Array[int] = [15, 30]
 ## Ranged enemies per wave, on top of WAVE_SIZES. They spawn alone, never in packs.
@@ -16,9 +17,8 @@ const WAVE_RANGED: Array[int] = [2, 4]
 @export var pack_spread: float = 20.0
 @export var spawn_interval: float = 0.8
 @export var completion_duration: float = 2.0
-@export var map_size: float = 3200.0
-## Enemies never spawn closer than this to the map edge.
-@export var spawn_margin: float = 32.0
+## Enemies only spawn inside this pixel rect (the wave area, already inset from its edges).
+@export var spawn_rect := Rect2(32, 32, 3136, 3136)
 
 var current_wave: int = 0
 var enemies_remaining: int = 0
@@ -78,13 +78,12 @@ func _spawn_enemy(scene: PackedScene, at: Vector2) -> void:
 
 
 func _spawn_position() -> Vector2:
-	var bounds := Rect2(spawn_margin, spawn_margin, map_size - spawn_margin * 2.0, map_size - spawn_margin * 2.0)
 	for attempt in range(32):
 		var candidate := _player.global_position + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(160.0, 200.0)
-		if bounds.has_point(candidate) and _is_open(candidate):
+		if spawn_rect.has_point(candidate) and _is_open(candidate):
 			return candidate
-	var inward := _player.global_position.direction_to(Vector2.ONE * map_size * 0.5)
-	return (_player.global_position + inward * 180.0).clamp(bounds.position, bounds.end)
+	var inward := _player.global_position.direction_to(spawn_rect.get_center())
+	return (_player.global_position + inward * 180.0).clamp(spawn_rect.position, spawn_rect.end)
 
 
 # True when nothing on the World physics layer (trees, ponds, cliffs) or the
@@ -107,6 +106,8 @@ func _on_enemy_died() -> void:
 		wave_completed.emit(current_wave)
 		if current_wave < WAVE_SIZES.size():
 			_timer.start(completion_duration)
+		elif _pending_spawns == 0 and _pending_ranged == 0:
+			all_waves_completed.emit()
 
 
 func _on_timeout() -> void:

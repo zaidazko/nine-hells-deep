@@ -32,6 +32,20 @@ func hide_wave_message() -> void:
 	$UnlockMessage.hide()
 
 
+## Shows a center-screen banner; it stays up when duration is 0.
+func show_message(text: String, duration: float = 0.0) -> void:
+	wave_message.text = text
+	wave_message.show()
+	if duration > 0.0:
+		get_tree().create_timer(duration).timeout.connect(func() -> void:
+			if wave_message.text == text:
+				wave_message.hide())
+
+
+func hide_wave_counters() -> void:
+	$WaveCounters.hide()
+
+
 func _on_slash_unlocked() -> void:
 	$UnlockMessage.show()
 	$SlashHint.show()
