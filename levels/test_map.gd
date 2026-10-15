@@ -12,9 +12,18 @@ const GATE_OPEN_DELAY := 1.5
 @export var arena_rect := Rect2()
 ## Pixel rect of the area the waves are fought in.
 @export var wave_rect := Rect2()
+## During the boss fight the camera leans this fraction of the way from the player toward the boss.
+@export var boss_camera_lean: float = 0.5
+## Furthest the camera leans, so the player always stays well inside the screen.
+@export var boss_camera_max_lean := Vector2(110, 50)
+## Higher catches up to the target lean faster.
+@export var boss_camera_follow_speed: float = 4.0
 
 var _boss_started := false
+var _boss: Node2D
+var _camera_lean := Vector2.ZERO
 @onready var _hud := $Player/PlayerHUD
+@onready var _camera := get_node_or_null("Player/Camera2D") as Camera2D
 
 
 func _ready() -> void:
@@ -40,18 +49,34 @@ func _ready() -> void:
 	if trigger != null:
 		trigger.area_entered.connect(_on_boss_trigger_entered)
 
-	var camera := get_node_or_null("Player/Camera2D") as Camera2D
-	if camera == null:
+	if _camera == null:
 		return
 
-	camera.enabled = true
-	camera.position_smoothing_enabled = false
-	camera.limit_enabled = true
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = map_pixel_width
-	camera.limit_bottom = map_pixel_height
-	camera.make_current()
+	_camera.enabled = true
+	_camera.position_smoothing_enabled = false
+	_camera.limit_enabled = true
+	_camera.limit_left = 0
+	_camera.limit_top = 0
+	_camera.limit_right = map_pixel_width
+	_camera.limit_bottom = map_pixel_height
+	_camera.make_current()
+
+
+# Leaning instead of zooming out keeps every sprite pixel-perfect; at fractional zoom
+# the 320x180 viewport drops rows of pixels and sprites wobble as they move.
+func _physics_process(delta: float) -> void:
+	if _camera == null or (_boss == null and _camera_lean.is_zero_approx()):
+		return
+	var target := Vector2.ZERO
+	if is_instance_valid(_boss) and _boss.is_in_group("enemies"):
+		target = (_boss.global_position - $Player.global_position) * boss_camera_lean
+		target = target.clamp(-boss_camera_max_lean, boss_camera_max_lean)
+	_camera_lean = _camera_lean.lerp(target, 1.0 - exp(-boss_camera_follow_speed * delta))
+	if _camera_lean.length() < 0.5 and target.is_zero_approx():
+		_camera_lean = Vector2.ZERO
+		_boss = null
+	# Whole pixels only, so the player doesn't shimmer against the camera.
+	_camera.position = _camera_lean.round()
 
 
 func _on_all_waves_completed() -> void:
@@ -81,6 +106,7 @@ func _start_boss_fight(gate: Node) -> void:
 	var spawn := get_node_or_null("BossSpawn") as Node2D
 	boss.position = spawn.position if spawn != null else arena_rect.get_center()
 	add_child(boss)
+	_boss = boss
 	var bar := BOSS_BAR_SCENE.instantiate()
 	add_child(bar)
 	bar.show_for(boss)

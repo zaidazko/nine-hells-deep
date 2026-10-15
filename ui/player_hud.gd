@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const UNLOCK_MESSAGE_TIME := 3.0
+
 @onready var health_bar: Panel = $HealthBar
 @onready var health_fill: ColorRect = $HealthBar/Fill
 @onready var health_label: Label = $HealthLabel
@@ -48,7 +50,8 @@ func hide_wave_counters() -> void:
 
 func _on_slash_unlocked() -> void:
 	$UnlockMessage.show()
-	$SlashHint.show()
+	await get_tree().create_timer(UNLOCK_MESSAGE_TIME).timeout
+	$UnlockMessage.hide()
 
 
 func _ready() -> void:

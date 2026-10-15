@@ -1,6 +1,6 @@
 extends Area2D
 
-@export var damage: float = 20.0
+@export var damage: float = 50.0
 @export var knockback_strength: float = 280.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D

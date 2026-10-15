@@ -149,22 +149,6 @@ text = "New ability unlocked"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SlashHint" type="Label" parent="."]
-visible = false
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -24.0
-offset_bottom = -8.0
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.02, 1)
-theme_override_constants/outline_size = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 8
-text = "[RMB] SLASH"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="DeathScreen" type="ColorRect" parent="."]
 visible = false
 anchors_preset = 15
