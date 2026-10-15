@@ -21,6 +21,9 @@ HitStop="*res://autoload/hit_stop.gd"
 sfx="*res://autoload/sfx.gd"
 music="*res://autoload/music.gd"
 SceneFader="*res://autoload/scene_fader.gd"
+MCPRuntimeBridge="*res://addons/godot_mcp/services/mcp_runtime_bridge.gd"
+MCPInputBridge="*res://addons/godot_mcp/services/mcp_input_bridge.gd"
+MCPScreenshotBridge="*res://addons/godot_mcp/services/mcp_screenshot_bridge.gd"
 
 [display]
 

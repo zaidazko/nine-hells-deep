@@ -15,7 +15,7 @@ const FOOT_OFFSET := Vector2(-1, 11)
 
 @export var max_health: float = 5.0
 @export var movement_speed: float = 120.0
-@export_range(0.1, 30.0, 0.1, "or_greater") var fire_rate: float = 500
+@export_range(0.1, 30.0, 0.1, "or_greater") var fire_rate: float = 4.0 
 @export var roll_speed: float = 200.0
 @export var roll_duration: float = 0.2
 @export var roll_cooldown: float = 0.45

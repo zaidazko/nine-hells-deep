@@ -11,7 +11,7 @@ signal died
 @export var projectile_scene: PackedScene = preload("res://projectiles/enemy_bullet.tscn")
 @export var flash_duration: float = 0.06
 @export var knockback_decay: float = 450.0
-@export var hit_pause_duration: float = 0.025
+@export var hit_pause_duration: float = 0.0
 @export var death_sound: String = "enemyDeath"
 
 # The chort sprite (replaced the old red square "Visual" Polygon2D).
