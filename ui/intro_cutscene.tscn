@@ -1,0 +1,88 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/intro_cutscene.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://dy3kteg7x6748" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="SpriteFrames" path="res://player/player_frames.tres" id="3_frames"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/shadow.png" id="4_shadow"]
+
+[sub_resource type="Theme" id="Theme_cutscene"]
+default_font = ExtResource("2_font")
+default_font_size = 8
+Label/colors/font_color = Color(0.9, 0.88, 0.9, 1)
+
+[node name="IntroCutscene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme = SubResource("Theme_cutscene")
+script = ExtResource("1_script")
+
+[node name="SoulShadow" type="Sprite2D" parent="."]
+position = Vector2(160, 140)
+scale = Vector2(1.6, 1.2)
+modulate = Color(0, 0, 0, 0.55)
+texture = ExtResource("4_shadow")
+
+[node name="Soul" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+position = Vector2(160, 126)
+scale = Vector2(2, 2)
+modulate = Color(0.7, 0.66, 0.78, 0.82)
+sprite_frames = ExtResource("3_frames")
+animation = &"idle_down"
+autoplay = "idle_down"
+
+[node name="StoryArea" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 12.0
+offset_bottom = 88.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Story" type="VBoxContainer" parent="StoryArea"]
+custom_minimum_size = Vector2(284, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="StoryArea/Story"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8627451, 0.078431375, 0.23529412, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.01, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
+text = "YOU HAVE DIED"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="StoryArea/Story"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.02, 0.01, 0.025, 1)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_spacing = 3
+text = "You lived an ordinary life."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SkipHint" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -126.0
+offset_top = -14.0
+offset_right = -6.0
+offset_bottom = -4.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.58, 0.55, 0.6, 0.8)
+theme_override_font_sizes/font_size = 6
+text = "LEFT CLICK TO SKIP"
+horizontal_alignment = 2

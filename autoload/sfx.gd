@@ -22,6 +22,9 @@ const sounds := {
 	"demonessDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
 	"swarmerDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
 	"blackKnightDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
+	"blackKnightLunge": {"volumeDb": 0.0, "pitchJitter": 0.03, "maxVoices": 1},
+	"blackKnightArc": {"volumeDb": 0.0, "pitchJitter": 0.03, "maxVoices": 2},
+	"blackKnightSlam": {"volumeDb": 0.0, "pitchJitter": 0.03, "maxVoices": 2},
 }
 
 var takesByName:={}

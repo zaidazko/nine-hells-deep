@@ -185,6 +185,13 @@ func _start_windup(attack: int = -1) -> void:
 	sprite.play(animation)
 	sprite.frame = 0
 	_face_player()
+	match _attack:
+		Attack.LUNGE:
+			sfx.play("blackKnightLunge", global_position)
+		Attack.ARC:
+			sfx.play("blackKnightArc", global_position)
+		Attack.SLAM:
+			sfx.play("blackKnightSlam", global_position)
 
 
 func _apply_windup_tint(progress: float) -> void:
@@ -222,7 +229,6 @@ func _start_lunge() -> void:
 	_skid_elapsed = 0.0
 	_melee_landed = false
 	sprite.flip_h = _dash_direction.x < 0.0
-	sfx.play("enemyShoot", global_position)
 
 
 func _lunge_velocity(delta: float) -> Vector2:
@@ -268,7 +274,6 @@ func _spawn_arc() -> void:
 	parent.add_child(arc)
 	arc.global_position = global_position + BODY_CENTER
 	arc.setup(arc.global_position.direction_to(_player.global_position))
-	sfx.play("enemyShoot", global_position)
 
 
 func _release_slam() -> void:
@@ -287,7 +292,6 @@ func _release_slam() -> void:
 		for i in slam_orbs:
 			var t := float(i) / maxf(slam_orbs - 1, 1) - 0.5
 			_spawn_orb(origin, aim.rotated(t * spread))
-		sfx.play("enemyShoot", origin)
 
 
 func _spawn_orb(origin: Vector2, direction: Vector2) -> void:

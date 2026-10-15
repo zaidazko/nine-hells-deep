@@ -15,6 +15,7 @@ const rarityColors := {
 	"rare": Color(0.373, 0.816, 0.91),
 	"epic": Color(0.941, 0.478, 0.141),
 }
+const MUSIC_DUCK_LINEAR := 0.18
 
 var leveling:Node
 var menu:Control
@@ -22,6 +23,9 @@ var cardRow :HBoxContainer
 var cards:Array[Button]=[]
 var cardIds:Array=[]
 var picking := false
+var music_bus_index := -1
+var music_volume_before_duck := 0.0
+var music_is_ducked := false
 
 
 func _ready()->void:
@@ -222,6 +226,7 @@ func makePips(offeredLevel:int, maxLevel:int, color:Color) -> Control:
 
 
 func showChoices(choices:Array)->void:
+	duckMusic()
 	for slot in cardRow.get_children():
 		slot.queue_free()
 	cards.clear()
@@ -287,6 +292,7 @@ func pick(index:int) -> void:
 
 
 func closeMenu()->void:
+	restoreMusic()
 	menu.visible=false
 	setHudVisible(true)
 	get_tree().paused = false
@@ -320,3 +326,26 @@ func makeLabel(text:String, color: Color, size:int=8)->Label:
 	label.add_theme_color_override("font_outline_color",Color(0.05, 0.02,0.02))
 	label.add_theme_constant_override("outline_size", 2)
 	return label
+
+func duckMusic() -> void:
+	if music_is_ducked:
+		return
+
+	music_bus_index = AudioServer.get_bus_index("music")
+	if music_bus_index == -1:
+		return
+
+	music_volume_before_duck = AudioServer.get_bus_volume_db(music_bus_index)
+	AudioServer.set_bus_volume_db(
+		music_bus_index,
+		music_volume_before_duck + linear_to_db(MUSIC_DUCK_LINEAR)
+	)
+	music_is_ducked = true
+
+
+func restoreMusic() -> void:
+	if not music_is_ducked or music_bus_index == -1:
+		return
+
+	AudioServer.set_bus_volume_db(music_bus_index, music_volume_before_duck)
+	music_is_ducked = false

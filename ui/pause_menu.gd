@@ -1,0 +1,138 @@
+extends CanvasLayer
+
+const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
+const SETTINGS_PATH := "user://settings.cfg"
+const AUDIO_SECTION := "audio"
+## Pause keeps the current track audible without competing with the menu.
+const MUSIC_DUCK_LINEAR := 0.18
+
+@onready var main_panel: VBoxContainer = $Center/Content/MainPanel
+@onready var options_panel: VBoxContainer = $Center/Content/OptionsPanel
+@onready var resume_button: Button = $Center/Content/MainPanel/ResumeButton
+@onready var restart_button: Button = $Center/Content/MainPanel/RestartButton
+@onready var options_button: Button = $Center/Content/MainPanel/OptionsButton
+@onready var main_menu_button: Button = $Center/Content/MainPanel/MainMenuButton
+@onready var music_slider: HSlider = $Center/Content/OptionsPanel/MusicSlider
+@onready var sfx_slider: HSlider = $Center/Content/OptionsPanel/SfxSlider
+@onready var back_button: Button = $Center/Content/OptionsPanel/BackButton
+
+var _previous_mouse_mode := Input.MOUSE_MODE_HIDDEN
+var _transitioning := false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_volumes()
+	music_slider.value_changed.connect(_set_bus_volume.bind("music"))
+	sfx_slider.value_changed.connect(_set_bus_volume.bind("sfx"))
+
+	resume_button.pressed.connect(_resume_game)
+	restart_button.pressed.connect(_restart_game)
+	options_button.pressed.connect(_open_options)
+	main_menu_button.pressed.connect(_return_to_main_menu)
+	back_button.pressed.connect(_close_options)
+
+	for control: Control in [resume_button, restart_button, options_button, main_menu_button, music_slider, sfx_slider, back_button]:
+		control.mouse_entered.connect(control.grab_focus)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel") or _transitioning:
+		return
+
+	if visible:
+		if options_panel.visible:
+			_close_options()
+		else:
+			_resume_game()
+	elif not get_tree().paused:
+		_pause_game()
+	else:
+		return
+
+	get_viewport().set_input_as_handled()
+
+
+func _pause_game() -> void:
+	_previous_mouse_mode = Input.mouse_mode
+	main_panel.show()
+	options_panel.hide()
+	visible = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_bus_volume(music_slider.value, "music")
+	resume_button.grab_focus()
+
+
+func _resume_game() -> void:
+	_save_volumes()
+	visible = false
+	get_tree().paused = false
+	_set_bus_volume(music_slider.value, "music")
+	Input.mouse_mode = _previous_mouse_mode
+
+
+func _open_options() -> void:
+	main_panel.hide()
+	options_panel.show()
+	music_slider.grab_focus()
+
+
+func _close_options() -> void:
+	_save_volumes()
+	options_panel.hide()
+	main_panel.show()
+	options_button.grab_focus()
+
+
+func _restart_game() -> void:
+	var scene_path := get_tree().current_scene.scene_file_path
+	if scene_path.is_empty():
+		push_error("PauseMenu: current scene has no file path")
+		return
+	_prepare_scene_change()
+	SceneFader.change_scene(scene_path)
+
+
+func _return_to_main_menu() -> void:
+	_prepare_scene_change()
+	SceneFader.change_scene(MAIN_MENU_SCENE)
+
+
+func _prepare_scene_change() -> void:
+	_transitioning = true
+	_save_volumes()
+	visible = false
+	get_tree().paused = false
+	_set_bus_volume(music_slider.value, "music")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	for button: Button in [resume_button, restart_button, options_button, main_menu_button, back_button]:
+		button.disabled = true
+
+
+func _set_bus_volume(value: float, bus_name: String) -> void:
+	var bus := AudioServer.get_bus_index(bus_name)
+	if bus == -1:
+		return
+	var output := value
+	if bus_name == "music" and visible:
+		output *= MUSIC_DUCK_LINEAR
+	AudioServer.set_bus_volume_db(bus, linear_to_db(output))
+	AudioServer.set_bus_mute(bus, output <= 0.0)
+
+
+func _load_volumes() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	music_slider.value = config.get_value(AUDIO_SECTION, "music", 1.0)
+	sfx_slider.value = config.get_value(AUDIO_SECTION, "sfx", 1.0)
+	_set_bus_volume(music_slider.value, "music")
+	_set_bus_volume(sfx_slider.value, "sfx")
+
+
+func _save_volumes() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value(AUDIO_SECTION, "music", music_slider.value)
+	config.set_value(AUDIO_SECTION, "sfx", sfx_slider.value)
+	config.save(SETTINGS_PATH)

@@ -1,6 +1,6 @@
 extends Control
 
-const GAME_SCENE := "res://levels/wrath/wrath.tscn"
+const INTRO_SCENE := "res://ui/intro_cutscene.tscn"
 const SETTINGS_PATH := "user://settings.cfg"
 const AUDIO_SECTION := "audio"
 
@@ -15,6 +15,7 @@ const AUDIO_SECTION := "audio"
 
 
 func _ready() -> void:
+	music.playTrack("main", 1.0)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	_load_volumes()
@@ -42,7 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_start_pressed() -> void:
 	for button: Button in [start_button, options_button, quit_button]:
 		button.disabled = true
-	SceneFader.change_scene(GAME_SCENE)
+	SceneFader.change_scene(INTRO_SCENE)
 
 
 func _open_options() -> void:

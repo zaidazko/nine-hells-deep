@@ -2,6 +2,7 @@ extends Node2D
 
 const BOSS_SCENE := preload("res://enemies/black_knight.tscn")
 const BOSS_BAR_SCENE := preload("res://ui/boss_bar.tscn")
+const PAUSE_MENU_SCENE := preload("res://ui/pause_menu.tscn")
 ## Pause between the last wave's "completed" banner and the gate opening.
 const GATE_OPEN_DELAY := 1.5
 
@@ -27,6 +28,8 @@ var _camera_lean := Vector2.ZERO
 
 
 func _ready() -> void:
+	music.playTrack("waves", 1.0)
+	add_child(PAUSE_MENU_SCENE.instantiate())
 	# Lets colors brighter than white (lava highlights, bullets, embers) feed the glow.
 	get_viewport().use_hdr_2d = true
 	var leveling:=preload("res://levels/leveling.gd").new()
@@ -98,6 +101,7 @@ func _on_boss_trigger_entered(area: Area2D) -> void:
 
 
 func _start_boss_fight(gate: Node) -> void:
+	music.playTrack("boss", 1.5)
 	gate.close()
 	_hud.hide_wave_counters()
 	_hud.hide_wave_message()
@@ -114,4 +118,5 @@ func _start_boss_fight(gate: Node) -> void:
 
 
 func _on_boss_died() -> void:
+	music.stop(2.0)
 	_hud.show_message("WRATH CONQUERED")
