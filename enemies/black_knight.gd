@@ -342,7 +342,7 @@ func _apply_knockback(_hit_direction: Vector2, _knockback_strength: float) -> vo
 
 func _die() -> void:
 	died.emit()
-	sfx.play("enemyDeath", global_position)
+	sfx.play(death_sound, global_position)
 	_despawn()
 
 

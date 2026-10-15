@@ -1,12 +1,12 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://crfx20unhhc5k"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Attack01.png" id="1_p22sv"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Attack02.png" id="2_rsd40"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Attack03.png" id="3_wswbm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Death.png" id="4_wbfp6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Hurt.png" id="5_hr3pf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Idle.png" id="6_684h1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Walk.png" id="7_2qgvn"]
+[ext_resource type="Texture2D" uid="uid://bqdbdi84px713" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Attack01.png" id="1_p22sv"]
+[ext_resource type="Texture2D" uid="uid://b6rxtnt3rediw" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Attack02.png" id="2_rsd40"]
+[ext_resource type="Texture2D" uid="uid://b2bfs3iayt2tl" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Attack03.png" id="3_wswbm"]
+[ext_resource type="Texture2D" uid="uid://goow73fx84on" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Death.png" id="4_wbfp6"]
+[ext_resource type="Texture2D" uid="uid://dmh3ol12v6jlu" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Hurt.png" id="5_hr3pf"]
+[ext_resource type="Texture2D" uid="uid://b1ab1dj63mbav" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Idle.png" id="6_684h1"]
+[ext_resource type="Texture2D" uid="uid://csp7jwroklav5" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Black Knight_C/Black Knight_C/Black Knight_C_Walk.png" id="7_2qgvn"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6aan0"]
 atlas = ExtResource("1_p22sv")

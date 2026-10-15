@@ -12,6 +12,7 @@ signal died
 @export var flash_duration: float = 0.06
 @export var knockback_decay: float = 450.0
 @export var hit_pause_duration: float = 0.025
+@export var death_sound: String = "enemyDeath"
 
 # The chort sprite (replaced the old red square "Visual" Polygon2D).
 # Its animations ("idle" and "run") live in enemies/chort_frames.tres.
@@ -84,7 +85,7 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 
 func _die() -> void:
 	died.emit()
-	sfx.play("enemyDeath",global_position)
+	sfx.play(death_sound, global_position)
 	get_tree().call_group("leveling", "dropXp",global_position, xpValue)
 	_despawn()
 

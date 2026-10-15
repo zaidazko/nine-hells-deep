@@ -131,6 +131,8 @@ func offerChoices()->void:
 		choices.append({"id":id, "name":upgrades[id].name, "rarity":upgrades[id].rarity, "icon":upgrades[id].icon,
 			"level":nextLevel, "maxLevel":upgrades[id].values.size(), "text":upgrades[id].text[nextLevel-1]})
 	choosing = true
+	sfx.play("levelUp")
+	choicesReady.emit(choices)
 	choicesReady.emit(choices)
 
 

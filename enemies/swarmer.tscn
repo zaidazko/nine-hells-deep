@@ -1,12 +1,13 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3 uid="uid://bkd146xqy6nql"]
 
-[ext_resource type="Script" path="res://enemies/swarmer.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://lpeyjpfpgiks" path="res://enemies/swarmer.gd" id="1_script"]
 [ext_resource type="SpriteFrames" path="res://enemies/blood_monster_b_frames.tres" id="2_frames"]
-[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="3_outline"]
-[ext_resource type="Texture2D" path="res://assets/sprites/fx/shadow.png" id="4_shadow"]
+[ext_resource type="Shader" uid="uid://bll8w357fnhb6" path="res://shaders/outline.gdshader" id="3_outline"]
+[ext_resource type="Texture2D" uid="uid://b5m1n1a7bfih3" path="res://assets/sprites/fx/shadow.png" id="4_shadow"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
 shader = ExtResource("3_outline")
+shader_parameter/outline_color = Color(0.06, 0.04, 0.09, 1)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 5.0
@@ -17,7 +18,7 @@ radius = 7.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
 radius = 7.0
 
-[node name="Swarmer" type="CharacterBody2D"]
+[node name="Swarmer" type="CharacterBody2D" unique_id=1598770629]
 collision_layer = 32
 collision_mask = 33
 motion_mode = 1
@@ -25,34 +26,35 @@ script = ExtResource("1_script")
 max_health = 4.0
 movement_speed = 65.0
 knockback_decay = 600.0
+death_sound = "swarmerDeath"
 
-[node name="Shadow" type="Sprite2D" parent="."]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1333826498]
 position = Vector2(0, 10)
 texture = ExtResource("4_shadow")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=841470089]
 material = SubResource("ShaderMaterial_outline")
 sprite_frames = ExtResource("2_frames")
-animation = &"run"
+animation = &"attack"
 autoplay = "run"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1349345328]
 shape = SubResource("CircleShape2D_body")
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=385837844]
 collision_layer = 4
 collision_mask = 2
 monitoring = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1926130262]
 shape = SubResource("CircleShape2D_hurtbox")
 
-[node name="Hitbox" type="Area2D" parent="."]
+[node name="Hitbox" type="Area2D" parent="." unique_id=60367462]
 collision_layer = 0
 collision_mask = 16
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=18364150]
 shape = SubResource("CircleShape2D_hitbox")
 
-[node name="ProjectileSpawn" type="Marker2D" parent="."]
+[node name="ProjectileSpawn" type="Marker2D" parent="." unique_id=671075473]

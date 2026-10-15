@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=6 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://crl5swgbnd4w4"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/New_All_Fire_Bullet_Pixel_16x16/All_Fire_Bullet_Pixel_16x16_07.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://byfoodchrpl82" path="res://assets/sprites/projectiles/New_All_Fire_Bullet_Pixel_16x16/All_Fire_Bullet_Pixel_16x16_07.png" id="1_tex"]
 
 [sub_resource type="AtlasTexture" id="Atlas_travel_0"]
 atlas = ExtResource("1_tex")
@@ -33,7 +33,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Atlas_travel_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"travel",
 "speed": 10.0
 }]

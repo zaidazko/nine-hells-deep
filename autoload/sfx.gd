@@ -13,9 +13,15 @@ const sounds := {
 	"playerRoll": {"volumeDb":0.0,"pitchJitter": 0.05, "maxVoices":1},
 	"playerHurt":{"volumeDb": 0.0, "pitchJitter":0.04,"maxVoices": 1},
 	"playerDeath":  {"volumeDb":0.0,"pitchJitter":0.0, "maxVoices":1},
+	"levelUp": {"volumeDb": 0.0, "pitchJitter": 0.0, "maxVoices": 1},
+	"menuClick": {"volumeDb": -3.0, "pitchJitter": 0.02, "maxVoices": 2},
 	"enemyShoot":{"volumeDb":-6.0,"pitchJitter":0.06, "maxVoices":4},
 	"enemyHit": {"volumeDb": -3.0, "pitchJitter":0.08,"maxVoices":4},
 	"enemyDeath":{"volumeDb":0.0, "pitchJitter": 0.05,"maxVoices":3},
+	"chortDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
+	"demonessDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
+	"swarmerDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
+	"blackKnightDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
 }
 
 var takesByName:={}
@@ -25,6 +31,7 @@ var voicesByName ={}
 
 func _ready()->void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().node_added.connect(_on_node_added)
 	var missing:PackedStringArray=[]
 	for soundName:String in sounds:
 		takesByName[soundName]= loadTakes(soundName)
@@ -102,3 +109,15 @@ func loadTakes(soundName:String) -> Array[AudioStream]:
 					takes.append(stream)
 				break
 	return takes
+
+func _on_node_added(node: Node) -> void:
+	var button := node as BaseButton
+	if button == null:
+		return
+
+	if not button.pressed.is_connected(_play_menu_click):
+		button.pressed.connect(_play_menu_click)
+
+
+func _play_menu_click() -> void:
+	play("menuClick")
