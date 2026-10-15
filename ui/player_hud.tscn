@@ -37,6 +37,19 @@ texture = ExtResource("2_heart")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="HealthLabel" type="Label" parent="."]
+offset_left = 4.0
+offset_top = 40.0
+offset_right = 44.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.02, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 8
+text = "5/5"
+horizontal_alignment = 1
+
 [node name="WaveCounters" type="HBoxContainer" parent="."]
 visible = false
 anchors_preset = 10
@@ -112,7 +125,7 @@ theme_override_colors/font_outline_color = Color(0.05, 0.02, 0.02, 1)
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 8
-text = "[E] SLASH"
+text = "[RMB] SLASH"
 horizontal_alignment = 1
 vertical_alignment = 1
 

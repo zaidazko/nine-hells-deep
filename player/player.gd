@@ -48,6 +48,11 @@ var _is_dead: bool = false
 var has_slash: bool = false
 var _slash_cooldown_remaining: float = 0.0
 var damageMultiplier:=1.0
+var slash_damage_multiplier := 1.0
+var projectile_count := 1
+## Angle between neighboring bullets in a multishot fan.
+var spread_degrees := 10.0
+var bullet_pierce := 0
 
 
 func _ready() -> void:
@@ -104,10 +109,17 @@ func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 
 
-func on_wave_completed(wave: int) -> void:
-	if wave == 1 and not has_slash:
-		has_slash = true
-		slash_unlocked.emit()
+func unlock_slash() -> void:
+	if has_slash:
+		return
+	has_slash = true
+	slash_unlocked.emit()
+
+
+func add_max_health(amount: float) -> void:
+	max_health += amount
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
 
 
 func _try_slash() -> void:
@@ -122,7 +134,7 @@ func _try_slash() -> void:
 	aim_direction = aim_direction.normalized()
 	var slash := SLASH_SCENE.instantiate() as Area2D
 	slash.setup(aim_direction)
-	slash.damage *= damageMultiplier
+	slash.damage *= damageMultiplier * slash_damage_multiplier
 	# Place before adding so physics never sees the attack at the origin.
 	slash.position = attack_parent.to_local(global_position + aim_direction * slash_distance)
 	attack_parent.add_child(slash)
@@ -331,14 +343,17 @@ func _shoot() -> void:
 	if shot_direction.is_zero_approx():
 		return
 
-	var bullet := BULLET_SCENE.instantiate() as Area2D
 	var projectile_parent := get_tree().current_scene
-	if bullet == null or projectile_parent == null:
+	if projectile_parent == null:
 		return
 
-	bullet.damage*=damageMultiplier
-	projectile_parent.add_child(bullet)
-	bullet.global_position = muzzle_position
-	bullet.call("setup", shot_direction)
+	var first_angle := -deg_to_rad(spread_degrees) * (projectile_count - 1) * 0.5
+	for i in projectile_count:
+		var bullet := BULLET_SCENE.instantiate() as Area2D
+		bullet.damage *= damageMultiplier
+		bullet.pierce = bullet_pierce
+		projectile_parent.add_child(bullet)
+		bullet.global_position = muzzle_position
+		bullet.call("setup", shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i))
 	companion.on_shot(shot_direction)
 	sfx.play("playerShoot" )

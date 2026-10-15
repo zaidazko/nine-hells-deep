@@ -6,6 +6,9 @@ extends Area2D
 @export var knockback_strength: float = 105.0
 
 var direction := Vector2.RIGHT
+## How many more enemies this shot passes through before it's spent.
+var pierce := 0
+var _hit_targets: Dictionary = {}
 
 
 func _ready() -> void:
@@ -34,6 +37,14 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	var target := area.get_parent()
-	if target != null and target.has_method("take_damage"):
-		target.call("take_damage", damage, direction, knockback_strength)
+	if target == null or not target.has_method("take_damage"):
+		return
+	var target_id := target.get_instance_id()
+	if _hit_targets.has(target_id):
+		return
+	_hit_targets[target_id] = true
+	target.call("take_damage", damage, direction, knockback_strength)
+	if pierce > 0:
+		pierce -= 1
+	else:
 		queue_free()

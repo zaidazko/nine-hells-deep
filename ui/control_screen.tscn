@@ -52,7 +52,7 @@ text = "     WASD ........ MOVE
      MOUSE ....... AIM
      LEFT CLICK .. SHOOT
      SPACE ....... DODGE ROLL
-     E ........... SLASH*"
+     RIGHT CLICK . SLASH*"
 
 [node name="StartHint" type="Label" parent="Center/Content" unique_id=2072847747]
 layout_mode = 2

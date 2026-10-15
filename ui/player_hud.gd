@@ -9,6 +9,7 @@ const HEALTH_TEXTURES: Array[Texture2D] = [
 ]
 
 @onready var health_sprite: TextureRect = $HealthSprite
+@onready var health_label: Label = $HealthLabel
 @onready var death_screen: ColorRect = $DeathScreen
 @onready var restart_button: Button = $DeathScreen/Center/Content/RestartButton
 @onready var wave_counter: Label = $WaveCounters/WaveCounter
@@ -48,11 +49,13 @@ func _ready() -> void:
 	restart_button.pressed.connect(_restart)
 
 
-func _on_health_changed(current: float, _maximum: float) -> void:
-	var health_points := clampi(ceili(current), 0, HEALTH_TEXTURES.size())
-	health_sprite.visible = health_points > 0
-	if health_points > 0:
-		health_sprite.texture = HEALTH_TEXTURES[health_points - 1]
+func _on_health_changed(current: float, maximum: float) -> void:
+	# The heart has 5 fill frames, but max HP can grow past 5, so fill by ratio.
+	var fill := clampi(ceili(current / maxf(maximum, 1.0) * HEALTH_TEXTURES.size()), 0, HEALTH_TEXTURES.size())
+	health_sprite.visible = fill > 0
+	if fill > 0:
+		health_sprite.texture = HEALTH_TEXTURES[fill - 1]
+	health_label.text = "%d/%d" % [ceili(current), roundi(maximum)]
 
 
 func _on_player_died() -> void:

@@ -1,28 +1,46 @@
 extends Node
 
-# xp, level ups and the common upgrade pool from the gdd
+# xp, level ups and the upgrade pool. each card rolls a rarity first, then an upgrade from that tier
 
 signal xpChanged(current:int, needed:int, level:int)
 signal choicesReady(choices: Array)
 signal levelUpDone
 
 const orbScene:=preload("res://pickups/xp_orb.tscn")
-const knivesScript := preload("res://abilities/orbiting_knives.gd")
 const choiceCount=3
 
+const rarityWeights := {"common": 65, "rare": 25, "epic": 10}
+
+const bulletIcon := "res://assets/sprites/projectiles/Bullet.png"
+const heartIcon := "res://assets/sprites/heart sprites/health5-5.png"
+const eyeIcon := "res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Eyeball Monster/Eyeball Monster/Eyeball Monster_Idle.png"
+
+# icon = texture path + optional crop region + tint, so real art can replace it later
 const upgrades := {
-	"speedBoost":{"name":"Speed Boost", "values":[0.07,0.15,0.23,0.31,0.40],
-		"text":["+7% move speed","+15% move speed","+23% move speed","+31% move speed", "+40% move speed"]},
-	"quickHands": {"name":"Quick Hands","values":[0.05, 0.10,0.15,0.22,0.30],
-		"text":["+5% fire rate","+10% fire rate","+15% fire rate", "+22% fire rate","+30% fire rate"]},
-	"strength":{"name":"Strength", "values":[0.05,0.10,0.15, 0.22,0.30],
-		"text":["+5% damage", "+10% damage","+15% damage","+22% damage","+30% damage"]},
-	"lightweight":{"name":"Lightweight","values":[0.05,0.10, 0.15,0.20,0.30],
-		"text":["-5% roll cooldown","-10% roll cooldown","-15% roll cooldown", "-20% roll cooldown","-30% roll cooldown"]},
-	"regeneration": {"name":"Regeneration","values":[12.0,10.0,8.0, 6.0,4.0],
-		"text":["heal 1 hp every 12s","heal 1 hp every 10s", "heal 1 hp every 8s","heal 1 hp every 6s","heal 1 hp every 4s"]},
-	"orbitingKnives":{"name":"Orbiting Knives", "values":[[1,1.0],[2,1.0],[2,1.2],[3, 1.3],[4,1.4]],
-		"text":["a knife circles you","2 knives","2 knives, +20% dmg", "3 knives, +30% dmg","4 knives, +40% dmg, faster"]},
+	"quickHands": {"name":"Quick Hands", "rarity":"common", "values":[0.12,0.24,0.36,0.48,0.60],
+		"icon":{"texture":bulletIcon, "region":Rect2(0,0,16,16)},
+		"text":["+12% fire rate","+24% fire rate","+36% fire rate","+48% fire rate","+60% fire rate"]},
+	"strength":{"name":"Strength", "rarity":"common", "values":[0.12,0.24,0.36,0.48,0.60],
+		"icon":{"texture":bulletIcon, "region":Rect2(16,0,16,16), "tint":Color(1.0,0.45,0.4)},
+		"text":["+12% damage","+24% damage","+36% damage","+48% damage","+60% damage"]},
+	"vitality":{"name":"Vitality", "rarity":"common", "values":[1,1,1,1,1],
+		"icon":{"texture":heartIcon},
+		"text":["+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal"]},
+	"speedBoost":{"name":"Speed Boost", "rarity":"common", "values":[0.08,0.16,0.24,0.32,0.40],
+		"icon":{"texture":"res://assets/sprites/player/16x16 Run-Sheet.png", "region":Rect2(4,8,16,16)},
+		"text":["+8% move speed","+16% move speed","+24% move speed","+32% move speed","+40% move speed"]},
+	"slash":{"name":"Slash", "rarity":"rare", "values":[[1.0,1.0],[0.8,1.2],[0.65,1.4],[0.5,1.6]],
+		"icon":{"texture":"res://assets/sprites/abilities/slash-ability/slash2-3.png"},
+		"text":["right click to slash","0.8s cooldown, +20% dmg","0.65s cooldown, +40% dmg","0.5s cooldown, +60% dmg"]},
+	"bloodRegen": {"name":"Blood Regen", "rarity":"rare", "values":[10.0,7.0,4.0],
+		"icon":{"texture":heartIcon, "tint":Color(0.45,1.0,0.5)},
+		"text":["heal 1 hp every 10s","heal 1 hp every 7s","heal 1 hp every 4s"]},
+	"splitGaze":{"name":"Split Gaze", "rarity":"epic", "values":[3,4,5],
+		"icon":{"texture":eyeIcon, "region":Rect2(42,44,16,16)},
+		"text":["fire 3 shots","fire 4 shots","fire 5 shots"]},
+	"piercingStare":{"name":"Piercing Stare", "rarity":"epic", "values":[1,2,4],
+		"icon":{"texture":eyeIcon, "region":Rect2(42,44,16,16), "tint":Color(0.45,0.9,1.0)},
+		"text":["shots pierce 1 enemy","shots pierce 2 enemies","shots pierce 4 enemies"]},
 }
 
 var xp := 0
@@ -31,7 +49,6 @@ var upgradeLevels := {}
 var pendingLevelUps:=0
 var choosing := false
 var player:Node
-var knives:Node2D
 var regenTimer:=0.0
 var base := {}
 
@@ -42,12 +59,12 @@ func _ready()->void:
 
 func setup(newPlayer:Node) -> void:
 	player=newPlayer
-	base = {"speed":player.movement_speed, "fireRate":player.fire_rate,"roll": player.roll_cooldown}
+	base = {"speed":player.movement_speed, "fireRate":player.fire_rate}
 	xpChanged.emit(xp,xpNeeded(), level)
 
 
 func xpNeeded()->int:
-	return 3 + (level-1)*2
+	return 5 + (level-1)*4
 
 
 func dropXp(at: Vector2, amount:int = 1)->void:
@@ -70,17 +87,49 @@ func addXp(amount:int) -> void:
 		offerChoices()
 
 
+func isAvailable(id:String)->bool:
+	return upgradeLevels.get(id, 0) < upgrades[id].values.size()
+
+
+func rollRarity()->String:
+	var total := 0
+	for weight in rarityWeights.values():
+		total += weight
+	var roll := randi() % total
+	for rarity in rarityWeights:
+		roll -= rarityWeights[rarity]
+		if roll < 0:
+			return rarity
+	return "common"
+
+
+func pickUpgrade(taken:Array)->String:
+	var open:Array = upgrades.keys().filter(func(id): return isAvailable(id) and not taken.has(id))
+	if open.is_empty():
+		return ""
+	var tier := rollRarity()
+	var inTier:Array = open.filter(func(id): return upgrades[id].rarity == tier)
+	# tier is empty or maxed out, so fall back to whatever is left
+	var pool:Array = inTier if not inTier.is_empty() else open
+	return pool[randi() % pool.size()]
+
+
 func offerChoices()->void:
-	var pool:Array = upgrades.keys().filter(func(id): return upgradeLevels.get(id, 0) < upgrades[id].values.size())
-	if pool.is_empty():
+	var taken := []
+	for i in choiceCount:
+		var id := pickUpgrade(taken)
+		if id.is_empty():
+			break
+		taken.append(id)
+	if taken.is_empty():
 		pendingLevelUps=0
 		return
-	pool.shuffle()
 
 	var choices := []
-	for id in pool.slice(0, choiceCount):
+	for id in taken:
 		var nextLevel:int=upgradeLevels.get(id,0)+1
-		choices.append({"id":id, "name":upgrades[id].name,"level":nextLevel, "text":upgrades[id].text[nextLevel-1]})
+		choices.append({"id":id, "name":upgrades[id].name, "rarity":upgrades[id].rarity, "icon":upgrades[id].icon,
+			"level":nextLevel, "maxLevel":upgrades[id].values.size(), "text":upgrades[id].text[nextLevel-1]})
 	choosing = true
 	choicesReady.emit(choices)
 
@@ -99,27 +148,31 @@ func choose(id:String) -> void:
 func apply(id:String, upgradeLevel:int)->void:
 	var value = upgrades[id].values[upgradeLevel-1]
 	match id:
-		"speedBoost":
-			player.movement_speed = base.speed*(1.0+value)
 		"quickHands":
 			player.fire_rate=base.fireRate*(1.0 + value)
 		"strength":
 			player.damageMultiplier = 1.0+value
-		"lightweight":
-			player.roll_cooldown = base.roll*(1.0-value)
-		"orbitingKnives":
-			if knives==null:
-				knives=knivesScript.new()
-				player.add_child(knives)
-			knives.setStats(value[0], 3.0*value[1], 5.0 if upgradeLevel>=5 else 3.5)
+		"vitality":
+			player.add_max_health(value)
+		"speedBoost":
+			player.movement_speed = base.speed*(1.0+value)
+		"slash":
+			player.slash_cooldown = value[0]
+			player.slash_damage_multiplier = value[1]
+			if upgradeLevel==1:
+				player.unlock_slash()
+		"splitGaze":
+			player.projectile_count = value
+		"piercingStare":
+			player.bullet_pierce = value
 
 
 func _process(delta:float) -> void:
-	var regenLevel:int = upgradeLevels.get("regeneration",0)
+	var regenLevel:int = upgradeLevels.get("bloodRegen",0)
 	if regenLevel==0 or player==null or player.current_health<=0.0:
 		return
 	regenTimer += delta
-	if regenTimer>=upgrades.regeneration.values[regenLevel-1]:
+	if regenTimer>=upgrades.bloodRegen.values[regenLevel-1]:
 		regenTimer=0.0
 		if player.current_health<player.max_health:
 			player.current_health = minf(player.current_health+1.0, player.max_health)

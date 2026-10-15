@@ -19,7 +19,6 @@ func _ready() -> void:
 	waves.wave_changed.connect(hud.update_wave)
 	waves.enemies_changed.connect(hud.update_enemies)
 	waves.wave_completed.connect(hud.show_wave_completed)
-	waves.wave_completed.connect($Player.on_wave_completed)
 	waves.wave_started.connect(hud.hide_wave_message)
 	waves.start($Player)
 
