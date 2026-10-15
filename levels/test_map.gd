@@ -12,10 +12,11 @@ func _ready() -> void:
 	var levelUi := preload("res://ui/level_up_ui.gd").new()
 	add_child(levelUi)
 	levelUi.bind(leveling)
+	var hud := $Player/PlayerHUD
+	leveling.xpChanged.connect(hud.update_xp)
 	leveling.setup($Player)
 
 	var waves := $WaveController
-	var hud := $Player/PlayerHUD
 	waves.wave_changed.connect(hud.update_wave)
 	waves.enemies_changed.connect(hud.update_enemies)
 	waves.wave_completed.connect(hud.show_wave_completed)

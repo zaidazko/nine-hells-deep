@@ -1,15 +1,11 @@
 extends CanvasLayer
 
-const HEALTH_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/sprites/heart sprites/health1-5.png"),
-	preload("res://assets/sprites/heart sprites/health2-5.png"),
-	preload("res://assets/sprites/heart sprites/health3-5.png"),
-	preload("res://assets/sprites/heart sprites/health4-5.png"),
-	preload("res://assets/sprites/heart sprites/health5-5.png"),
-]
-
-@onready var health_sprite: TextureRect = $HealthSprite
+@onready var health_bar: Panel = $HealthBar
+@onready var health_fill: ColorRect = $HealthBar/Fill
 @onready var health_label: Label = $HealthLabel
+@onready var xp_bar: Panel = $XpBar
+@onready var xp_fill: ColorRect = $XpBar/Fill
+@onready var level_label: Label = $LevelLabel
 @onready var death_screen: ColorRect = $DeathScreen
 @onready var restart_button: Button = $DeathScreen/Center/Content/RestartButton
 @onready var wave_counter: Label = $WaveCounters/WaveCounter
@@ -50,12 +46,20 @@ func _ready() -> void:
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
-	# The heart has 5 fill frames, but max HP can grow past 5, so fill by ratio.
-	var fill := clampi(ceili(current / maxf(maximum, 1.0) * HEALTH_TEXTURES.size()), 0, HEALTH_TEXTURES.size())
-	health_sprite.visible = fill > 0
-	if fill > 0:
-		health_sprite.texture = HEALTH_TEXTURES[fill - 1]
+	_set_fill(health_bar, health_fill, current / maxf(maximum, 1.0))
 	health_label.text = "%d/%d" % [ceili(current), roundi(maximum)]
+
+
+func update_xp(current: int, needed: int, level: int) -> void:
+	_set_fill(xp_bar, xp_fill, float(current) / maxf(float(needed), 1.0))
+	level_label.text = "LV %d" % level
+
+
+# Fills sit 1px inside the bar so the gray border stays visible.
+func _set_fill(bar: Control, fill: ColorRect, ratio: float) -> void:
+	var inner_width := bar.size.x - 2.0
+	fill.size.x = roundf(inner_width * clampf(ratio, 0.0, 1.0))
+	fill.visible = fill.size.x > 0.0
 
 
 func _on_player_died() -> void:

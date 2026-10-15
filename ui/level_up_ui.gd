@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-# xp bar + the pick-one-of-three upgrade screen, built in code
+# the pick-one-of-three upgrade screen, built in code
 
 const font:=preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
 const inputDelay = 0.35
@@ -17,8 +17,6 @@ const rarityColors := {
 }
 
 var leveling:Node
-var xpFill:ColorRect
-var levelLabel: Label
 var menu:Control
 var cardRow :HBoxContainer
 var cards:Array[Button]=[]
@@ -29,41 +27,13 @@ var picking := false
 func _ready()->void:
 	layer=105
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	buildXpBar()
 	buildMenu()
 
 
 func bind(newLeveling:Node) -> void:
 	leveling=newLeveling
-	leveling.xpChanged.connect(onXpChanged)
 	leveling.choicesReady.connect(showChoices)
 	leveling.levelUpDone.connect(closeMenu)
-
-
-func buildXpBar()->void:
-	var back := ColorRect.new()
-	back.color=Color(0.08,0.03, 0.05, 0.85)
-	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	back.anchor_top=1.0
-	back.anchor_right = 1.0
-	back.anchor_bottom=1.0
-	back.offset_top = -3.0
-	add_child(back)
-
-	xpFill=ColorRect.new()
-	xpFill.color = Color(0.98, 0.95,0.21)
-	xpFill.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	xpFill.anchor_bottom = 1.0
-	xpFill.anchor_right=0.0
-	back.add_child(xpFill)
-
-	levelLabel = makeLabel("LV 1", Color(0.98,0.95, 0.21))
-	levelLabel.anchor_top=1.0
-	levelLabel.anchor_bottom = 1.0
-	levelLabel.offset_left=6.0
-	levelLabel.offset_top = -14.0
-	levelLabel.offset_bottom=-5.0
-	add_child(levelLabel)
 
 
 func buildMenu() -> void:
@@ -338,11 +308,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if index>=0 and index < cards.size():
 		pick(index)
 		get_viewport().set_input_as_handled()
-
-
-func onXpChanged(current:int, needed: int, level:int) -> void:
-	xpFill.anchor_right = float(current)/float(needed)
-	levelLabel.text="LV %d" % level
 
 
 func makeLabel(text:String, color: Color, size:int=8)->Label:
