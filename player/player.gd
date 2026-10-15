@@ -7,6 +7,7 @@ signal slash_unlocked
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
 const ROLL_SPRITE_ALPHA := 0.55
+const ENEMY_BODY_LAYER := 6
 
 @export var max_health: float = 5.0
 @export var movement_speed: float = 80.0
@@ -25,6 +26,7 @@ const ROLL_SPRITE_ALPHA := 0.55
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var projectile_spawn: Marker2D = $ProjectileSpawn
 @onready var hurtbox: Area2D = $Hurtbox
+@onready var body_shape: CollisionShape2D = $CollisionShape2D
 
 var current_health: float
 var facing_direction := Vector2.DOWN
@@ -46,6 +48,7 @@ var damageMultiplier:=1.0
 
 func _ready() -> void:
 	add_to_group("player")
+	set_collision_mask_value(ENEMY_BODY_LAYER, true)
 	current_health = max_health
 	_sprite_modulate_rest = animated_sprite.modulate
 	health_changed.emit(current_health, max_health)
@@ -92,6 +95,7 @@ func _physics_process(delta: float) -> void:
 	var animation_state := "run" if input_direction != Vector2.ZERO or _is_rolling() else "idle"
 	_play_directional_animation(animation_state)
 
+	_update_enemy_collision()
 	move_and_slide()
 	_update_timers(delta)
 
@@ -179,6 +183,25 @@ func _update_timers(delta: float) -> void:
 
 	if was_invulnerable and not is_invulnerable():
 		_set_hurtbox_monitorable(true)
+
+
+# Rolling passes through enemies. Collision only comes back once the player
+# is clear of every enemy, otherwise ending a roll inside one shoves them out.
+func _update_enemy_collision() -> void:
+	var blocked_by_enemies := get_collision_mask_value(ENEMY_BODY_LAYER)
+	if _is_rolling():
+		if blocked_by_enemies:
+			set_collision_mask_value(ENEMY_BODY_LAYER, false)
+	elif not blocked_by_enemies and not _is_overlapping_enemy():
+		set_collision_mask_value(ENEMY_BODY_LAYER, true)
+
+
+func _is_overlapping_enemy() -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body_shape.shape
+	query.transform = body_shape.global_transform
+	query.collision_mask = 1 << (ENEMY_BODY_LAYER - 1)
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _update_flash(delta: float) -> void:

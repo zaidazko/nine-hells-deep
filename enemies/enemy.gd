@@ -32,6 +32,7 @@ var _fire_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group("enemies")
 	current_health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node2D
 
@@ -76,12 +77,21 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 	_request_hit_pause()
 
 	if current_health <= 0.0:
-		died.emit()
-		sfx.play("enemyDeath",global_position)
-		get_tree().call_group("leveling", "dropXp",global_position, xpValue)
-		queue_free()
+		_die()
 	else:
 		sfx.play("enemyHit", global_position)
+
+
+func _die() -> void:
+	died.emit()
+	sfx.play("enemyDeath",global_position)
+	get_tree().call_group("leveling", "dropXp",global_position, xpValue)
+	_despawn()
+
+
+# Override to play a death animation before freeing.
+func _despawn() -> void:
+	queue_free()
 
 
 func _update_flash(delta: float) -> void:

@@ -5,9 +5,12 @@ signal enemies_changed(remaining: int)
 signal wave_completed(wave: int)
 signal wave_started
 
-const ENEMY_SCENE := preload("res://enemies/enemy.tscn")
-const WAVE_SIZES: Array[int] = [5, 10]
+const WAVE_SIZES: Array[int] = [15, 30]
 
+@export var enemy_scene: PackedScene = preload("res://enemies/swarmer.tscn")
+## Enemies spawn in clusters of this many around one point.
+@export var pack_size: int = 5
+@export var pack_spread: float = 20.0
 @export var spawn_interval: float = 0.8
 @export var completion_duration: float = 2.0
 @export var map_size: float = 3200.0
@@ -43,17 +46,20 @@ func _start_next_wave() -> void:
 	wave_started.emit()
 	wave_changed.emit(current_wave, WAVE_SIZES.size())
 	enemies_changed.emit(enemies_remaining)
-	_spawn_enemy()
+	_spawn_pack()
 
 
-func _spawn_enemy() -> void:
-	var enemy := ENEMY_SCENE.instantiate() as CharacterBody2D
-	enemy.position = _spawn_position()
-	# Wave enemies keep pursuing even if the player moves beyond detection range.
-	enemy.detection_range = INF
-	enemy.died.connect(_on_enemy_died)
-	get_parent().add_child(enemy)
-	_pending_spawns -= 1
+func _spawn_pack() -> void:
+	var center := _spawn_position()
+	var count := mini(pack_size, _pending_spawns)
+	for i in count:
+		var enemy := enemy_scene.instantiate() as CharacterBody2D
+		enemy.position = center + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(0.0, pack_spread)
+		# Wave enemies keep pursuing even if the player moves beyond detection range.
+		enemy.detection_range = INF
+		enemy.died.connect(_on_enemy_died)
+		get_parent().add_child(enemy)
+	_pending_spawns -= count
 	if _pending_spawns > 0:
 		_timer.start(spawn_interval)
 
@@ -68,8 +74,8 @@ func _spawn_position() -> Vector2:
 	return (_player.global_position + inward * 180.0).clamp(bounds.position, bounds.end)
 
 
-# True when nothing on the World physics layer (trees, ponds, cliffs, other
-# enemies) overlaps an enemy-sized box at this point.
+# True when nothing on the World physics layer (trees, ponds, cliffs) or the
+# enemy body layer overlaps an enemy-sized box at this point.
 func _is_open(point: Vector2) -> bool:
 	if _spawn_check_shape == null:
 		_spawn_check_shape = RectangleShape2D.new()
@@ -77,7 +83,7 @@ func _is_open(point: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _spawn_check_shape
 	query.transform = Transform2D(0.0, point)
-	query.collision_mask = 1
+	query.collision_mask = 1 | 32
 	return _player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
@@ -92,6 +98,6 @@ func _on_enemy_died() -> void:
 
 func _on_timeout() -> void:
 	if _pending_spawns > 0:
-		_spawn_enemy()
+		_spawn_pack()
 	elif enemies_remaining == 0 and current_wave < WAVE_SIZES.size():
 		_start_next_wave()
