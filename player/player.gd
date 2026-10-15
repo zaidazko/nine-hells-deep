@@ -343,31 +343,23 @@ func _process_shooting(delta: float) -> void:
 		fire_cooldown = 1.0 / maxf(fire_rate, 0.01)
 
 
+# The sprite only has down, right and up rows, so facing snaps to the nearest of four
+# directions (left is right mirrored). Movement itself stays 8-directional.
 func _play_directional_animation(prefix: String) -> void:
 	var direction_name := "down"
 	var should_flip := false
-	var octant := wrapi(roundi(facing_direction.angle() / (PI / 4.0)), 0, 8)
+	var quadrant := wrapi(roundi(facing_direction.angle() / (PI / 2.0)), 0, 4)
 
-	match octant:
+	match quadrant:
 		0:
 			direction_name = "right"
 		1:
-			direction_name = "down_right"
-		2:
 			direction_name = "down"
-		3:
-			direction_name = "down_right"
-			should_flip = true
-		4:
+		2:
 			direction_name = "right"
 			should_flip = true
-		5:
-			direction_name = "up_right"
-			should_flip = true
-		6:
+		3:
 			direction_name = "up"
-		7:
-			direction_name = "up_right"
 
 	animated_sprite.flip_h = should_flip
 	animated_sprite.play("%s_%s" % [prefix, direction_name])

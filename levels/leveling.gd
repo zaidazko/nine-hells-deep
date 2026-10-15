@@ -27,7 +27,7 @@ const upgrades := {
 		"icon":{"texture":heartIcon},
 		"text":["+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal"]},
 	"speedBoost":{"name":"Speed Boost", "rarity":"common", "values":[0.08,0.16,0.24,0.32,0.40],
-		"icon":{"texture":"res://assets/sprites/player/16x16 Run-Sheet.png", "region":Rect2(4,8,16,16)},
+		"icon":{"texture":"res://assets/sprites/player/inanis_run.png", "region":Rect2(4,4,16,16)},
 		"text":["+8% move speed","+16% move speed","+24% move speed","+32% move speed","+40% move speed"]},
 	"slash":{"name":"Slash", "rarity":"rare", "values":[[1.0,1.0],[0.8,1.2],[0.65,1.4],[0.5,1.6]],
 		"icon":{"texture":"res://assets/sprites/abilities/slash-ability/slash2-3.png"},
