@@ -4,6 +4,11 @@
 [ext_resource type="SpriteFrames" uid="uid://bqu246pfndvsn" path="res://player/player_frames.tres" id="2_frames"]
 [ext_resource type="PackedScene" path="res://ui/player_hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://player/companion.tscn" id="4_companion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/shadow.png" id="5_shadow"]
+[ext_resource type="Shader" path="res://shaders/clamp_color.gdshader" id="6_clamp"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_clamp"]
+shader = ExtResource("6_clamp")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(10, 8)
@@ -16,7 +21,12 @@ groups=["player"]
 motion_mode = 1
 script = ExtResource("1_script")
 
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 11)
+texture = ExtResource("5_shadow")
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=575617149]
+material = SubResource("ShaderMaterial_clamp")
 sprite_frames = ExtResource("2_frames")
 animation = &"idle_down"
 autoplay = "idle_down"

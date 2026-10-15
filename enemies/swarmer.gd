@@ -106,6 +106,7 @@ func _despawn() -> void:
 	$CollisionShape2D.set_deferred("disabled", true)
 	$Hurtbox.set_deferred("monitorable", false)
 	hitbox.set_deferred("monitoring", false)
+	$Shadow.hide()
 	sprite.modulate = NORMAL_MODULATE
 	sprite.play("death")
 	await sprite.animation_finished

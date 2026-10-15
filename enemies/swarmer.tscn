@@ -1,7 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://enemies/swarmer.gd" id="1_script"]
 [ext_resource type="SpriteFrames" path="res://enemies/blood_monster_b_frames.tres" id="2_frames"]
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="3_outline"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/shadow.png" id="4_shadow"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+shader = ExtResource("3_outline")
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 5.0
@@ -21,7 +26,12 @@ max_health = 4.0
 movement_speed = 65.0
 knockback_decay = 600.0
 
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 10)
+texture = ExtResource("4_shadow")
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+material = SubResource("ShaderMaterial_outline")
 sprite_frames = ExtResource("2_frames")
 animation = &"run"
 autoplay = "run"

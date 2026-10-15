@@ -5,6 +5,8 @@ extends Node2D
 
 
 func _ready() -> void:
+	# Lets colors brighter than white (lava highlights, bullets, embers) feed the glow.
+	get_viewport().use_hdr_2d = true
 	var leveling:=preload("res://levels/leveling.gd").new()
 	add_child(leveling)
 	var levelUi := preload("res://ui/level_up_ui.gd").new()

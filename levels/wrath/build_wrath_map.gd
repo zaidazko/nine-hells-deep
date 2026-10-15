@@ -16,7 +16,11 @@ const PLAYER_SCENE := "res://player/player.tscn"
 const CROSSHAIR_SCENE := "res://ui/crosshair.tscn"
 const TILE := 16
 const DECOR_SEED := 7
-const DECOR_CHANCE := 0.09
+## Decor clusters around rocks and water; open ground stays mostly clean so units read clearly.
+const DECOR_CHANCE_NEAR_FEATURE := 0.14
+const DECOR_CHANCE_OPEN := 0.012
+## Values above 1 push the lava highlights past the glow threshold.
+const WATER_GLOW := Color(1.25, 1.2, 1.15)
 
 const TERRAIN := 0
 const DETAILS := 1
@@ -97,6 +101,7 @@ func _build_scene() -> Node2D:
 	var tile_set := load(TILE_SET_PATH) as TileSet
 	var ground := _add_layer(root, "Ground", tile_set, -4)
 	var water := _add_layer(root, "Water", tile_set, -3)
+	water.modulate = WATER_GLOW
 	var walls := _add_layer(root, "Walls", tile_set, -2)
 	var bridges := _add_layer(root, "Bridges", tile_set, -2)
 	var decor := _add_layer(root, "Decor", tile_set, -1)
@@ -242,7 +247,8 @@ func _scatter_decor(decor: TileMapLayer, tall: TileMapLayer, rng: RandomNumberGe
 	for y in height:
 		for x in width:
 			var cell := Vector2i(x, y)
-			if _at(x, y) != "." or blocked.has(cell) or rng.randf() >= DECOR_CHANCE:
+			var chance := DECOR_CHANCE_NEAR_FEATURE if _near_feature(x, y) else DECOR_CHANCE_OPEN
+			if _at(x, y) != "." or blocked.has(cell) or rng.randf() >= chance:
 				continue
 			if cell.distance_to(player_cell) < 4.0 or _near_bridge(x, y):
 				continue
@@ -254,6 +260,14 @@ func _scatter_decor(decor: TileMapLayer, tall: TileMapLayer, rng: RandomNumberGe
 			else:
 				decor.set_cell(cell, DETAILS, SMALL_DECOR[rng.randi() % SMALL_DECOR.size()])
 			blocked[cell] = true
+
+
+func _near_feature(x: int, y: int) -> bool:
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			if _at(x + dx, y + dy) in ["~", "M", "o", "r", "T", ""]:
+				return true
+	return false
 
 
 # Keeps bridge approaches clear so the crossings read cleanly.
@@ -268,8 +282,36 @@ func _near_bridge(x: int, y: int) -> bool:
 func _add_atmosphere(root: Node2D, player: Node2D) -> void:
 	var tint := CanvasModulate.new()
 	tint.name = "HellTint"
-	tint.color = Color(1.0, 0.8, 0.74)
+	tint.color = Color(0.9, 0.9, 0.96)
 	_add(root, tint)
+
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_CANVAS
+	environment.glow_enabled = true
+	environment.glow_hdr_threshold = 1.0
+	environment.glow_intensity = 0.7
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	var world_environment := WorldEnvironment.new()
+	world_environment.name = "Glow"
+	world_environment.environment = environment
+	_add(root, world_environment)
+
+	var light_falloff := Gradient.new()
+	light_falloff.set_color(0, Color(1, 1, 1, 1))
+	light_falloff.set_color(1, Color(1, 1, 1, 0))
+	var light_texture := GradientTexture2D.new()
+	light_texture.gradient = light_falloff
+	light_texture.fill = GradientTexture2D.FILL_RADIAL
+	light_texture.fill_from = Vector2(0.5, 0.5)
+	light_texture.fill_to = Vector2(0.5, 0.0)
+	light_texture.width = 256
+	light_texture.height = 256
+	var player_light := PointLight2D.new()
+	player_light.name = "PlayerLight"
+	player_light.texture = light_texture
+	player_light.color = Color(1.0, 0.85, 0.65)
+	player_light.energy = 0.35
+	_add(player, player_light, root)
 
 	# Lives on the player so embers always fill the screen; world coordinates
 	# let them drift independently once emitted.
@@ -290,9 +332,9 @@ func _add_atmosphere(root: Node2D, player: Node2D) -> void:
 	embers.scale_amount_min = 1.0
 	embers.scale_amount_max = 2.0
 	var fade := Gradient.new()
-	fade.set_color(0, Color(1.0, 0.75, 0.3, 0.0))
-	fade.set_color(1, Color(0.9, 0.2, 0.1, 0.0))
-	fade.add_point(0.2, Color(1.0, 0.6, 0.2, 0.9))
-	fade.add_point(0.7, Color(0.95, 0.3, 0.1, 0.6))
+	fade.set_color(0, Color(2.0, 1.5, 0.6, 0.0))
+	fade.set_color(1, Color(1.8, 0.4, 0.2, 0.0))
+	fade.add_point(0.2, Color(2.0, 1.2, 0.4, 0.8))
+	fade.add_point(0.7, Color(1.9, 0.6, 0.2, 0.5))
 	embers.color_ramp = fade
 	_add(player, embers, root)

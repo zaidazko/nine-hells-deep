@@ -2,8 +2,13 @@
 
 Each pixel is sorted into a hue class (green, blue, warm, gray) and its
 brightness is mapped onto that class's gradient, so shading survives but the
-colors change: grass -> ash, water -> blood, dirt/rock/wood -> dark red earth,
-gray stone -> basalt.
+colors change: grass -> cool slate, water -> glowing molten Styx,
+dirt/rock/wood -> basalt shading up to warm stone, gray stone -> light basalt.
+
+The world stays cool and mid-toned so the hot Styx, characters and bullets
+stand out against it.
+
+Also makes the magenta enemy bullet sheet from the player's bullet.
 
 Run from the project root:  python3 tools/recolor_hell.py
 """
@@ -22,11 +27,16 @@ SHEETS = {
 
 # (brightness 0..1, rgb) stops. Brightness is normalized per class per sheet.
 GRADIENTS = {
-    "green": [(0.0, (22, 17, 19)), (0.5, (52, 43, 45)), (1.0, (96, 84, 82))],
-    "blue": [(0.0, (48, 6, 10)), (0.45, (112, 16, 20)), (0.8, (176, 40, 28)), (1.0, (236, 118, 52))],
-    "warm": [(0.0, (16, 7, 8)), (0.4, (58, 24, 22)), (0.75, (104, 48, 38)), (1.0, (160, 92, 70))],
-    "gray": [(0.0, (16, 12, 14)), (0.5, (64, 54, 56)), (1.0, (150, 132, 128))],
+    "green": [(0.0, (46, 44, 60)), (0.5, (78, 76, 94)), (1.0, (116, 113, 132))],
+    "blue": [(0.0, (120, 22, 12)), (0.35, (196, 52, 18)), (0.7, (246, 122, 36)), (1.0, (255, 222, 128))],
+    "warm": [(0.0, (20, 18, 28)), (0.35, (48, 44, 60)), (0.7, (104, 88, 94)), (1.0, (172, 142, 118))],
+    "gray": [(0.0, (34, 33, 46)), (0.5, (96, 96, 114)), (1.0, (174, 174, 190))],
 }
+
+BULLET_SOURCE = "assets/sprites/projectiles/Bullet.png"
+ENEMY_BULLET_OUTPUT = "assets/sprites/projectiles/enemy_bullet.png"
+## Enemy shots are the only magenta thing on screen, so danger reads instantly.
+ENEMY_BULLET_GRADIENT = [(0.0, (70, 8, 60)), (0.5, (214, 40, 170)), (1.0, (255, 190, 245))]
 
 
 def classify(r, g, b):
@@ -78,10 +88,23 @@ def recolor(path_in, path_out):
     print("wrote", path_out)
 
 
+def recolor_enemy_bullet():
+    im = Image.open(BULLET_SOURCE).convert("RGBA")
+    pixels = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = pixels[x, y]
+            if a > 0:
+                pixels[x, y] = (*sample(ENEMY_BULLET_GRADIENT, luminance(r, g, b)), a)
+    im.save(ENEMY_BULLET_OUTPUT)
+    print("wrote", ENEMY_BULLET_OUTPUT)
+
+
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     for source, output in SHEETS.items():
         recolor(SOURCE_DIR + source, OUTPUT_DIR + output)
+    recolor_enemy_bullet()
 
 
 if __name__ == "__main__":
