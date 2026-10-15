@@ -92,7 +92,7 @@ func buildMenu() -> void:
 
 func makeCard(choice:Dictionary, index: int) -> Button:
 	var card:=Button.new()
-	card.custom_minimum_size = Vector2(118, 86)
+	card.custom_minimum_size = Vector2(98, 86)
 	card.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	card.add_theme_stylebox_override("normal", makeStyle(Color(0.42,0.09, 0.12),Color(0.72,0.25,0.28)))
 	card.add_theme_stylebox_override("hover",makeStyle(Color(0.55, 0.13,0.16), Color(1,0.75,0.55)))
@@ -117,7 +117,7 @@ func makeCard(choice:Dictionary, index: int) -> Button:
 	for line in [[choice.name, Color(1,0.8, 0.5)], [levelText,Color(0.45, 0.95,1.0)], [choice.text, Color(0.92,0.86,0.82)]]:
 		var label:=makeLabel(line[0], line[1])
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size.x=108
+		label.custom_minimum_size.x=88
 		column.add_child(label)
 	return card
 

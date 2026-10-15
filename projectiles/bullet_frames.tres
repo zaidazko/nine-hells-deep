@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" load_steps=6 format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://w2apcuth1f6"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/Bullet.png" id="1_bullet"]
+[ext_resource type="Texture2D" uid="uid://bamqpaclx0kbd" path="res://assets/sprites/projectiles/Bullet.png" id="1_bullet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_bullet")
@@ -33,7 +33,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3")
 }],
-"loop": true,
+"loop": 1,
 "name": &"travel",
 "speed": 12.0
 }]

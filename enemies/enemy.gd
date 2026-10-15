@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 signal died
 
-@export var max_health: float = 30.0
+@export var max_health: float = 10.0
 @export var xpValue:int = 1
 @export var movement_speed: float = 40.0
 @export var detection_range: float = 500.0

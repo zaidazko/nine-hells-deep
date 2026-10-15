@@ -11,12 +11,15 @@ const WAVE_SIZES: Array[int] = [5, 10]
 @export var spawn_interval: float = 0.8
 @export var completion_duration: float = 2.0
 @export var map_size: float = 3200.0
+## Enemies never spawn closer than this to the map edge.
+@export var spawn_margin: float = 32.0
 
 var current_wave: int = 0
 var enemies_remaining: int = 0
 var _pending_spawns: int = 0
 var _timer: Timer
 var _player: Node2D
+var _spawn_check_shape: RectangleShape2D
 
 
 func _ready() -> void:
@@ -56,13 +59,26 @@ func _spawn_enemy() -> void:
 
 
 func _spawn_position() -> Vector2:
-	var bounds := Rect2(32.0, 32.0, map_size - 64.0, map_size - 64.0)
+	var bounds := Rect2(spawn_margin, spawn_margin, map_size - spawn_margin * 2.0, map_size - spawn_margin * 2.0)
 	for attempt in range(32):
 		var candidate := _player.global_position + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(160.0, 200.0)
-		if bounds.has_point(candidate):
+		if bounds.has_point(candidate) and _is_open(candidate):
 			return candidate
 	var inward := _player.global_position.direction_to(Vector2.ONE * map_size * 0.5)
 	return (_player.global_position + inward * 180.0).clamp(bounds.position, bounds.end)
+
+
+# True when nothing on the World physics layer (trees, ponds, cliffs, other
+# enemies) overlaps an enemy-sized box at this point.
+func _is_open(point: Vector2) -> bool:
+	if _spawn_check_shape == null:
+		_spawn_check_shape = RectangleShape2D.new()
+		_spawn_check_shape.size = Vector2(16.0, 16.0)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = _spawn_check_shape
+	query.transform = Transform2D(0.0, point)
+	query.collision_mask = 1
+	return _player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _on_enemy_died() -> void:
