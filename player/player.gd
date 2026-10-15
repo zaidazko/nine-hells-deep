@@ -10,6 +10,8 @@ const ROLL_SPRITE_ALPHA := 0.55
 const ENEMY_BODY_LAYER := 6
 ## The Styx; only the player collides with it, flying demons cross freely.
 const WATER_LAYER := 7
+## Where the feet touch the ground, matching the drop shadow.
+const FOOT_OFFSET := Vector2(-1, 11)
 
 @export var max_health: float = 5.0
 @export var movement_speed: float = 120.0
@@ -26,6 +28,10 @@ const WATER_LAYER := 7
 @export var knockback_decay: float = 450.0
 @export var slash_cooldown: float = 1.0
 @export var slash_distance: float = 36.0
+## Distance walked between footprints.
+@export var footstep_spacing: float = 10.0
+@export var footprint_color := Color(0.05, 0.04, 0.07, 0.6)
+@export var footprint_fade_time: float = 1.5
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var companion: Node2D = $Companion
@@ -53,6 +59,8 @@ var projectile_count := 1
 ## Angle between neighboring bullets in a multishot fan.
 var spread_degrees := 10.0
 var bullet_pierce := 0
+var _step_distance: float = 0.0
+var _step_side: float = 1.0
 
 
 func _ready() -> void:
@@ -105,8 +113,37 @@ func _physics_process(delta: float) -> void:
 	_play_directional_animation(animation_state)
 
 	_update_enemy_collision()
+	var previous_position := global_position
 	move_and_slide()
+	_leave_footprints(global_position - previous_position, not input_direction.is_zero_approx())
 	_update_timers(delta)
+
+
+# Knockback alone doesn't count as walking, and rolls tumble rather than step.
+func _leave_footprints(moved: Vector2, walking: bool) -> void:
+	if not walking or _is_rolling() or moved.is_zero_approx():
+		return
+	_step_distance += moved.length()
+	if _step_distance < footstep_spacing:
+		return
+	_step_distance = 0.0
+	_step_side = -_step_side
+	var footprint_parent := get_tree().current_scene
+	if footprint_parent == null:
+		return
+
+	var footprint := ColorRect.new()
+	footprint.size = Vector2(2, 2)
+	footprint.color = footprint_color
+	footprint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footprint.z_as_relative = false
+	footprint.z_index = -1
+	var side_offset := moved.normalized().orthogonal() * 2.0 * _step_side
+	footprint.position = footprint_parent.to_local(global_position + FOOT_OFFSET + side_offset)
+	footprint_parent.add_child(footprint)
+	var fade := footprint.create_tween()
+	fade.tween_property(footprint, "modulate:a", 0.0, footprint_fade_time).set_delay(footprint_fade_time * 0.5)
+	fade.tween_callback(footprint.queue_free)
 
 
 func unlock_slash() -> void:

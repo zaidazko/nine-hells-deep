@@ -21,9 +21,6 @@ HitStop="*res://autoload/hit_stop.gd"
 sfx="*res://autoload/sfx.gd"
 music="*res://autoload/music.gd"
 SceneFader="*res://autoload/scene_fader.gd"
-MCPRuntimeBridge="*res://addons/godot_mcp/services/mcp_runtime_bridge.gd"
-MCPInputBridge="*res://addons/godot_mcp/services/mcp_input_bridge.gd"
-MCPScreenshotBridge="*res://addons/godot_mcp/services/mcp_screenshot_bridge.gd"
 
 [display]
 
@@ -91,9 +88,9 @@ slash={
 
 [rendering]
 
-2d/snap/snap_2d_transforms_to_pixel=true
 textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
+2d/snap/snap_2d_transforms_to_pixel=true
 
 [run]
 
