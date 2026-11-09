@@ -2,11 +2,14 @@ extends CharacterBody2D
 
 signal health_changed(current: float, maximum: float)
 signal died
-signal slash_unlocked
+signal rare_unlocked
 
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
+const HEAVEN_BEAM_SCENE := preload("res://projectiles/heaven_beam.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
+const SHIELD_AURA_SCRIPT := preload("res://player/shield_aura.gd")
 const ROLL_SPRITE_ALPHA := 0.55
+const SHIELD_MODULATE := Color(0.55, 0.95, 1.35)
 const WORLD_LAYER := 1
 const ENEMY_BODY_LAYER := 6
 ## The Styx; only the player collides with it, flying demons cross freely.
@@ -57,15 +60,26 @@ var _knockback_velocity := Vector2.ZERO
 var _sprite_modulate_rest: Color = Color.WHITE
 var _is_dead: bool = false
 var has_slash: bool = false
-var _slash_cooldown_remaining: float = 0.0
+var active_rare_id := ""
+var rare_cooldown: float = 0.0
+var _rare_cooldown_remaining: float = 0.0
+var emergency_heal_amount: float = 0.0
+var guardian_shield_duration: float = 0.0
+var _shield_time_remaining: float = 0.0
 var damageMultiplier:=1.0
 var slash_damage_multiplier := 1.0
 var projectile_count := 1
 ## Angle between neighboring bullets in a multishot fan.
 var spread_degrees := 10.0
 var bullet_pierce := 0
+## 0 = off; otherwise fire Bullet Heaven beams every Nth volley (4 / 3 / 2).
+var bullet_heaven_interval := 0
+var explosion_damage_ratio := 0.0
+var has_second_chance := false
+var _shots_fired := 0
 var _step_distance: float = 0.0
 var _step_side: float = 1.0
+var _shield_aura: Node2D
 
 
 func _ready() -> void:
@@ -80,7 +94,18 @@ func _ready() -> void:
 	set_collision_mask_value(COVER_LAYER, true)
 	current_health = max_health
 	_sprite_modulate_rest = animated_sprite.modulate
+	_shield_aura = SHIELD_AURA_SCRIPT.new()
+	_shield_aura.position = Vector2(0, 4)
+	add_child(_shield_aura)
 	health_changed.emit(current_health, max_health)
+
+
+func get_rare_cooldown_remaining() -> float:
+	return _rare_cooldown_remaining
+
+
+func get_shield_time_remaining() -> float:
+	return _shield_time_remaining
 
 
 func _physics_process(delta: float) -> void:
@@ -116,9 +141,9 @@ func _physics_process(delta: float) -> void:
 		facing_direction = aim_direction.normalized()
 
 	_process_shooting(delta)
-	_slash_cooldown_remaining = maxf(_slash_cooldown_remaining - delta, 0.0)
+	_rare_cooldown_remaining = maxf(_rare_cooldown_remaining - delta, 0.0)
 	if Input.is_action_just_pressed("slash"):
-		_try_slash()
+		_try_active_rare()
 
 	var animation_state := "run" if input_direction != Vector2.ZERO or _is_rolling() else "idle"
 	_play_directional_animation(animation_state)
@@ -157,11 +182,27 @@ func _leave_footprints(moved: Vector2, walking: bool) -> void:
 	fade.tween_callback(footprint.queue_free)
 
 
-func unlock_slash() -> void:
-	if has_slash:
-		return
-	has_slash = true
-	slash_unlocked.emit()
+func unlock_rare(id: String) -> void:
+	var previous := active_rare_id
+	active_rare_id = id
+	has_slash = id == "slash"
+	if previous != id:
+		rare_unlocked.emit()
+
+
+func clear_rare() -> void:
+	active_rare_id = ""
+	has_slash = false
+	slash_damage_multiplier = 1.0
+	slash_cooldown = 1.0
+	rare_cooldown = 0.0
+	_rare_cooldown_remaining = 0.0
+	emergency_heal_amount = 0.0
+	guardian_shield_duration = 0.0
+	if _shield_time_remaining > 0.0:
+		_shield_time_remaining = 0.0
+		_apply_shield_visual(false)
+		_restore_hurtbox_if_clear()
 
 
 func add_max_health(amount: float) -> void:
@@ -170,8 +211,18 @@ func add_max_health(amount: float) -> void:
 	health_changed.emit(current_health, max_health)
 
 
+func _try_active_rare() -> void:
+	match active_rare_id:
+		"slash":
+			_try_slash()
+		"emergencyHeal":
+			_try_emergency_heal()
+		"guardianShield":
+			_try_guardian_shield()
+
+
 func _try_slash() -> void:
-	if not has_slash or _is_dead or _slash_cooldown_remaining > 0.0:
+	if active_rare_id != "slash" or _is_dead or _rare_cooldown_remaining > 0.0:
 		return
 	var attack_parent := get_tree().current_scene
 	if attack_parent == null:
@@ -186,7 +237,28 @@ func _try_slash() -> void:
 	# Place before adding so physics never sees the attack at the origin.
 	slash.position = attack_parent.to_local(global_position + aim_direction * slash_distance)
 	attack_parent.add_child(slash)
-	_slash_cooldown_remaining = slash_cooldown
+	_rare_cooldown_remaining = rare_cooldown
+
+
+func _try_emergency_heal() -> void:
+	if active_rare_id != "emergencyHeal" or _is_dead or _rare_cooldown_remaining > 0.0:
+		return
+	if current_health >= max_health or emergency_heal_amount <= 0.0:
+		return
+	current_health = minf(current_health + emergency_heal_amount, max_health)
+	health_changed.emit(current_health, max_health)
+	_rare_cooldown_remaining = rare_cooldown
+
+
+func _try_guardian_shield() -> void:
+	if active_rare_id != "guardianShield" or _is_dead or _rare_cooldown_remaining > 0.0:
+		return
+	if _shield_time_remaining > 0.0 or guardian_shield_duration <= 0.0:
+		return
+	_shield_time_remaining = guardian_shield_duration
+	_rare_cooldown_remaining = rare_cooldown
+	_set_hurtbox_monitorable(false)
+	_apply_shield_visual(true)
 
 
 func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
@@ -200,6 +272,8 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 	_start_hit_invulnerability(hit_invulnerability_duration)
 
 	if current_health <= 0.0:
+		if _try_second_chance():
+			return
 		sfx.play("playerDeath")
 		_die()
 	else:
@@ -207,7 +281,11 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 
 
 func is_invulnerable() -> bool:
-	return _roll_invuln_time_remaining > 0.0 or _hit_invuln_time_remaining > 0.0
+	return (
+		_roll_invuln_time_remaining > 0.0
+		or _hit_invuln_time_remaining > 0.0
+		or _shield_time_remaining > 0.0
+	)
 
 
 func _is_rolling() -> bool:
@@ -236,14 +314,19 @@ func _try_start_roll(input_direction: Vector2) -> void:
 func _update_timers(delta: float) -> void:
 	var was_rolling := _is_rolling()
 	var was_invulnerable := is_invulnerable()
+	var was_shielded := _shield_time_remaining > 0.0
 
 	_roll_time_remaining = maxf(_roll_time_remaining - delta, 0.0)
 	_roll_cooldown_remaining = maxf(_roll_cooldown_remaining - delta, 0.0)
 	_roll_invuln_time_remaining = maxf(_roll_invuln_time_remaining - delta, 0.0)
 	_hit_invuln_time_remaining = maxf(_hit_invuln_time_remaining - delta, 0.0)
+	_shield_time_remaining = maxf(_shield_time_remaining - delta, 0.0)
 
 	if was_rolling and not _is_rolling():
 		_apply_roll_visual(false)
+
+	if was_shielded and _shield_time_remaining <= 0.0:
+		_apply_shield_visual(false)
 
 	if was_invulnerable and not is_invulnerable():
 		_restore_hurtbox_if_clear()
@@ -315,7 +398,18 @@ func _apply_roll_visual(active: bool) -> void:
 		roll_modulate.a = ROLL_SPRITE_ALPHA
 		animated_sprite.modulate = roll_modulate
 	else:
-		animated_sprite.modulate = _sprite_modulate_rest
+		_restore_sprite_modulate()
+
+
+func _apply_shield_visual(active: bool) -> void:
+	if _shield_aura and _shield_aura.has_method("set_active"):
+		_shield_aura.call("set_active", active)
+	if _flash_time_remaining > 0.0:
+		return
+	if active:
+		animated_sprite.modulate = SHIELD_MODULATE
+	else:
+		_restore_sprite_modulate()
 
 
 func _play_hit_flash() -> void:
@@ -328,6 +422,8 @@ func _restore_sprite_modulate() -> void:
 		var roll_modulate := _sprite_modulate_rest
 		roll_modulate.a = ROLL_SPRITE_ALPHA
 		animated_sprite.modulate = roll_modulate
+	elif _shield_time_remaining > 0.0:
+		animated_sprite.modulate = SHIELD_MODULATE
 	else:
 		animated_sprite.modulate = _sprite_modulate_rest
 
@@ -337,6 +433,19 @@ func _apply_hit_knockback(hit_direction: Vector2) -> void:
 		return
 
 	_knockback_velocity += hit_direction.normalized() * hit_knockback_strength
+
+
+func _try_second_chance() -> bool:
+	if not has_second_chance:
+		return false
+	has_second_chance = false
+	get_tree().call_group("leveling", "consume_second_chance")
+	current_health = maxf(1.0, max_health * 0.7)
+	health_changed.emit(current_health, max_health)
+	_knockback_velocity = Vector2.ZERO
+	_start_hit_invulnerability(1.0)
+	sfx.play("playerHurt")
+	return true
 
 
 func _die() -> void:
@@ -398,11 +507,34 @@ func _shoot() -> void:
 
 	var first_angle := -deg_to_rad(spread_degrees) * (projectile_count - 1) * 0.5
 	for i in projectile_count:
+		var aim := shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i)
 		var bullet := BULLET_SCENE.instantiate() as Area2D
 		bullet.damage *= damageMultiplier
 		bullet.pierce = bullet_pierce
+		if explosion_damage_ratio > 0.0:
+			bullet.explosive = true
+			bullet.explosion_damage_ratio = explosion_damage_ratio
 		projectile_parent.add_child(bullet)
 		bullet.global_position = muzzle_position
-		bullet.call("setup", shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i))
+		bullet.call("setup", aim)
+
+	_shots_fired += 1
+	if bullet_heaven_interval > 0 and _shots_fired % bullet_heaven_interval == 0:
+		_shoot_heaven_beams(projectile_parent, muzzle_position, shot_direction, first_angle)
+
 	companion.on_shot(shot_direction)
 	sfx.play("playerShoot" )
+
+
+func _shoot_heaven_beams(projectile_parent: Node, muzzle_position: Vector2, shot_direction: Vector2, first_angle: float) -> void:
+	for i in projectile_count:
+		var aim := shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i)
+		var beam := HEAVEN_BEAM_SCENE.instantiate() as Area2D
+		beam.damage *= damageMultiplier
+		beam.pierce = bullet_pierce
+		if explosion_damage_ratio > 0.0:
+			beam.explosive = true
+			beam.explosion_damage_ratio = explosion_damage_ratio
+		projectile_parent.add_child(beam)
+		beam.global_position = muzzle_position
+		beam.call("setup", aim)

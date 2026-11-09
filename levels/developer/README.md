@@ -15,7 +15,7 @@ Damage is enabled by default. The health bar and HP count stay visible during
 combat and update on damage, healing, regeneration, and health upgrades.
 Invincibility can still be enabled from the tools menu.
 
-The arena uses a generated 100 × 100 white TileMapLayer with subtle grid lines
+The arena uses a generated 100 × 100 dark-gray TileMapLayer with subtle grid lines
 and boundary walls. No wave progression or XP selection runs here.
 
 Add future enemy scenes to `ENEMIES` in `developer_arena.gd`. Upgrade buttons

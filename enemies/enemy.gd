@@ -14,6 +14,8 @@ signal died
 @export var hit_pause_duration: float = 0.0
 @export var death_sound: String = "enemyDeath"
 
+const DAMAGE_NUMBER_SCENE := preload("res://ui/damage_number.tscn")
+
 # The chort sprite (replaced the old red square "Visual" Polygon2D).
 # Its animations ("idle" and "run") live in enemies/chort_frames.tres.
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -72,7 +74,9 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 	if amount <= 0.0 or current_health <= 0.0:
 		return
 
+	var dealt := minf(amount, current_health)
 	_apply_damage(amount)
+	_spawn_damage_number(dealt)
 	_play_hit_flash()
 	_apply_knockback(hit_direction, knockback_strength)
 	_request_hit_pause()
@@ -153,6 +157,16 @@ func _get_chase_velocity() -> Vector2:
 
 func _apply_damage(amount: float) -> void:
 	current_health = maxf(current_health - amount, 0.0)
+
+
+func _spawn_damage_number(amount: float) -> void:
+	var parent := get_tree().current_scene
+	if parent == null or amount <= 0.0:
+		return
+	var marker := DAMAGE_NUMBER_SCENE.instantiate() as Node2D
+	parent.add_child(marker)
+	marker.global_position = global_position + Vector2(0.0, -8.0)
+	marker.call("setup", amount)
 
 
 func _play_hit_flash() -> void:

@@ -14,6 +14,7 @@ const rarityColors := {
 	"common": Color(0.604, 0.604, 0.69),
 	"rare": Color(0.373, 0.816, 0.91),
 	"epic": Color(0.941, 0.478, 0.141),
+	"legendary": Color(1.0, 0.82, 0.28),
 }
 const MUSIC_DUCK_LINEAR := 0.18
 
@@ -26,6 +27,9 @@ var picking := false
 var music_bus_index := -1
 var music_volume_before_duck := 0.0
 var music_is_ducked := false
+var confirmPanel: Control
+var confirmLabel: Label
+var _confirmResolve: Callable = Callable()
 
 
 func _ready()->void:
@@ -75,6 +79,99 @@ func buildMenu() -> void:
 	var hint:=makeLabel("click or press 1-3", Color(0.75,0.75, 0.82))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
+
+	confirmPanel = Control.new()
+	confirmPanel.visible = false
+	confirmPanel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	confirmPanel.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu.add_child(confirmPanel)
+
+	var confirmDim := ColorRect.new()
+	confirmDim.color = Color(0.02, 0.02, 0.04, 0.72)
+	confirmDim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	confirmPanel.add_child(confirmDim)
+
+	var confirmCenter := CenterContainer.new()
+	confirmCenter.set_anchors_preset(Control.PRESET_FULL_RECT)
+	confirmPanel.add_child(confirmCenter)
+
+	var box := PanelContainer.new()
+	var boxStyle := StyleBoxFlat.new()
+	boxStyle.bg_color = cardBackground
+	boxStyle.border_color = rarityColors.rare
+	boxStyle.set_border_width_all(2)
+	boxStyle.set_corner_radius_all(2)
+	boxStyle.set_content_margin_all(10)
+	box.add_theme_stylebox_override("panel", boxStyle)
+	confirmCenter.add_child(box)
+
+	var confirmColumn := VBoxContainer.new()
+	confirmColumn.add_theme_constant_override("separation", 10)
+	box.add_child(confirmColumn)
+
+	var warnTitle := makeLabel("REPLACE RARE?", Color(1, 0.85, 0.5), 10)
+	warnTitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	confirmColumn.add_child(warnTitle)
+
+	confirmLabel = makeLabel("", textColor, 8)
+	confirmLabel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	confirmLabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	confirmLabel.custom_minimum_size.x = 220
+	confirmColumn.add_child(confirmLabel)
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 8)
+	confirmColumn.add_child(buttons)
+
+	var cancelBtn := Button.new()
+	cancelBtn.text = "CANCEL"
+	cancelBtn.focus_mode = Control.FOCUS_ALL
+	_styleConfirmButton(cancelBtn, rarityColors.common)
+	cancelBtn.pressed.connect(_resolveConfirm.bind(false))
+	buttons.add_child(cancelBtn)
+
+	var confirmBtn := Button.new()
+	confirmBtn.text = "REPLACE"
+	confirmBtn.focus_mode = Control.FOCUS_ALL
+	_styleConfirmButton(confirmBtn, rarityColors.rare)
+	confirmBtn.pressed.connect(_resolveConfirm.bind(true))
+	buttons.add_child(confirmBtn)
+
+
+func _styleConfirmButton(button: Button, border: Color) -> void:
+	var normal := makeCardStyle(border)
+	var hover := makeCardStyle(border.lerp(Color.WHITE, 0.45))
+	button.add_theme_font_override("font", font)
+	button.add_theme_font_size_override("font_size", 8)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", hover)
+	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	button.custom_minimum_size = Vector2(84, 28)
+
+
+func _askReplaceRare(newId: String) -> bool:
+	var owned: String = leveling.get_owned_rare()
+	var newName: String = leveling.upgrades[newId].name
+	var oldName: String = leveling.upgrades[owned].name
+	confirmLabel.text = "Selecting %s will remove your rare ability (%s)." % [newName, oldName]
+	confirmPanel.visible = true
+	var result: Array = [false]
+	var done: Array = [false]
+	_confirmResolve = func(accepted: bool) -> void:
+		result[0] = accepted
+		done[0] = true
+	while not done[0]:
+		await get_tree().process_frame
+	confirmPanel.visible = false
+	_confirmResolve = Callable()
+	return result[0]
+
+
+func _resolveConfirm(accepted: bool) -> void:
+	if _confirmResolve.is_valid():
+		_confirmResolve.call(accepted)
 
 
 # The card sits in a plain slot so it can be lifted and slid without the row's layout snapping it back.
@@ -129,7 +226,7 @@ func makeCard(choice:Dictionary, index: int) -> Control:
 	description.custom_minimum_size.x = cardSize.x - 8
 	column.add_child(description)
 
-	if choice.rarity == "epic":
+	if choice.rarity == "epic" or choice.rarity == "legendary":
 		var pulse := card.create_tween().set_loops()
 		pulse.tween_property(normal, "border_color", rarityColor.lerp(Color(1, 0.9, 0.6), 0.6), 0.5)
 		pulse.tween_property(normal, "border_color", rarityColor, 0.5)
@@ -191,6 +288,7 @@ func makeIcon(icon:Dictionary) -> Control:
 	var image := TextureRect.new()
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	image.texture = texture
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.custom_minimum_size = sourceSize * iconScale
@@ -227,6 +325,9 @@ func makePips(offeredLevel:int, maxLevel:int, color:Color) -> Control:
 
 func showChoices(choices:Array)->void:
 	duckMusic()
+	if confirmPanel:
+		confirmPanel.visible = false
+	_confirmResolve = Callable()
 	for slot in cardRow.get_children():
 		slot.queue_free()
 	cards.clear()
@@ -273,6 +374,18 @@ func pick(index:int) -> void:
 	for card in cards:
 		card.disabled = true
 
+	var chosenId: String = cardIds[index]
+	if leveling.would_replace_rare(chosenId):
+		var accepted: bool = await _askReplaceRare(chosenId)
+		if not accepted:
+			picking = false
+			for card in cards:
+				if is_instance_valid(card):
+					card.disabled = false
+			if index < cards.size() and is_instance_valid(cards[index]):
+				cards[index].grab_focus()
+			return
+
 	var chosen := cards[index]
 	var flash := ColorRect.new()
 	flash.color = Color(1, 1, 1, 0.8)
@@ -288,10 +401,13 @@ func pick(index:int) -> void:
 		if card != chosen:
 			outro.tween_property(card, "modulate:a", 0.0, 0.15)
 	await outro.finished
-	leveling.choose(cardIds[index])
+	leveling.choose(chosenId)
 
 
 func closeMenu()->void:
+	if confirmPanel:
+		confirmPanel.visible = false
+	_confirmResolve = Callable()
 	restoreMusic()
 	menu.visible=false
 	setHudVisible(true)

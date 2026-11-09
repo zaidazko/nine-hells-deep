@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 const UNLOCK_MESSAGE_TIME := 3.0
+const LEVELING := preload("res://levels/leveling.gd")
+const SLOT_SIZE := 36
+const TINY_FONT := preload("res://assets/fonts/tiny/tiny_3x5.fnt")
 
 @onready var health_bar: Panel = $HealthBar
 @onready var health_fill: ColorRect = $HealthBar/Fill
@@ -13,6 +16,15 @@ const UNLOCK_MESSAGE_TIME := 3.0
 @onready var wave_counter: Label = $WaveCounters/WaveCounter
 @onready var enemy_counter: Label = $WaveCounters/EnemyCounter
 @onready var wave_message: Label = $WaveMessage
+
+var _player: Node
+var _rare_slot: Control
+var _rare_icon: TextureRect
+var _rare_overlay: ColorRect
+var _rare_status: Label
+var _rare_name: Label
+var _rare_key: Label
+var _shown_rare_id := ""
 
 
 func update_wave(current: int, total: int) -> void:
@@ -48,18 +60,157 @@ func hide_wave_counters() -> void:
 	$WaveCounters.hide()
 
 
-func _on_slash_unlocked() -> void:
+func _on_rare_unlocked() -> void:
+	_refresh_rare_slot(true)
 	$UnlockMessage.show()
 	await get_tree().create_timer(UNLOCK_MESSAGE_TIME).timeout
 	$UnlockMessage.hide()
 
 
 func _ready() -> void:
-	var player := get_parent()
-	player.connect("health_changed", _on_health_changed)
-	player.connect("died", _on_player_died)
-	player.connect("slash_unlocked", _on_slash_unlocked)
+	_player = get_parent()
+	_player.connect("health_changed", _on_health_changed)
+	_player.connect("died", _on_player_died)
+	_player.connect("rare_unlocked", _on_rare_unlocked)
 	restart_button.pressed.connect(_restart)
+	_build_rare_slot()
+	_refresh_rare_slot(true)
+
+
+func _process(_delta: float) -> void:
+	if _player == null:
+		return
+	_refresh_rare_slot(false)
+
+
+func _build_rare_slot() -> void:
+	_rare_slot = Control.new()
+	_rare_slot.name = "RareAbilitySlot"
+	_rare_slot.visible = false
+	_rare_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rare_slot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_rare_slot.offset_left = 8.0
+	_rare_slot.offset_top = -52.0
+	_rare_slot.offset_right = 8.0 + SLOT_SIZE + 70.0
+	_rare_slot.offset_bottom = -8.0
+	add_child(_rare_slot)
+
+	var well := Panel.new()
+	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	well.position = Vector2.ZERO
+	well.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	var well_style := StyleBoxFlat.new()
+	well_style.bg_color = Color(0.08, 0.07, 0.11, 0.92)
+	well_style.border_color = Color(0.373, 0.816, 0.91, 1)
+	well_style.set_border_width_all(1)
+	well_style.set_corner_radius_all(2)
+	well.add_theme_stylebox_override("panel", well_style)
+	_rare_slot.add_child(well)
+
+	_rare_icon = TextureRect.new()
+	_rare_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rare_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rare_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_rare_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_rare_icon.position = Vector2(2, 2)
+	_rare_icon.size = Vector2(SLOT_SIZE - 4, SLOT_SIZE - 4)
+	well.add_child(_rare_icon)
+
+	_rare_overlay = ColorRect.new()
+	_rare_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rare_overlay.color = Color(0.02, 0.02, 0.05, 0.72)
+	_rare_overlay.position = Vector2(1, 1)
+	_rare_overlay.size = Vector2(SLOT_SIZE - 2, 0)
+	well.add_child(_rare_overlay)
+
+	_rare_status = Label.new()
+	_rare_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rare_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rare_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_rare_status.position = Vector2(0, 0)
+	_rare_status.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	_rare_status.add_theme_font_override("font", TINY_FONT)
+	_rare_status.add_theme_font_size_override("font_size", 6)
+	_rare_status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	_rare_status.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
+	well.add_child(_rare_status)
+
+	_rare_name = Label.new()
+	_rare_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rare_name.position = Vector2(SLOT_SIZE + 4, 4)
+	_rare_name.size = Vector2(64, 12)
+	_rare_name.add_theme_font_override("font", TINY_FONT)
+	_rare_name.add_theme_font_size_override("font_size", 6)
+	_rare_name.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
+	_rare_name.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
+	_rare_slot.add_child(_rare_name)
+
+	_rare_key = Label.new()
+	_rare_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rare_key.position = Vector2(SLOT_SIZE + 4, 18)
+	_rare_key.size = Vector2(64, 12)
+	_rare_key.add_theme_font_override("font", TINY_FONT)
+	_rare_key.add_theme_font_size_override("font_size", 6)
+	_rare_key.add_theme_color_override("font_color", Color(0.373, 0.816, 0.91))
+	_rare_key.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
+	_rare_key.text = "RMB"
+	_rare_slot.add_child(_rare_key)
+
+
+func _refresh_rare_slot(force_icon: bool) -> void:
+	var rare_id: String = str(_player.get("active_rare_id"))
+	if rare_id.is_empty():
+		_rare_slot.visible = false
+		_shown_rare_id = ""
+		return
+
+	_rare_slot.visible = true
+	if force_icon or rare_id != _shown_rare_id:
+		_shown_rare_id = rare_id
+		_apply_rare_icon(rare_id)
+		var data: Dictionary = LEVELING.upgrades.get(rare_id, {})
+		_rare_name.text = str(data.get("name", rare_id)).to_upper()
+		_rare_key.text = "PASSIVE" if rare_id == "bloodRegen" else "RMB"
+
+	var shield_left: float = float(_player.call("get_shield_time_remaining"))
+	var cd_left: float = float(_player.call("get_rare_cooldown_remaining"))
+	var cd_total: float = float(_player.get("rare_cooldown"))
+
+	if rare_id == "bloodRegen":
+		_rare_overlay.size.y = 0.0
+		_rare_status.text = ""
+		return
+
+	if shield_left > 0.0:
+		_rare_overlay.size.y = 0.0
+		_rare_status.text = "ON"
+		_rare_status.add_theme_color_override("font_color", Color(0.75, 1.0, 1.0))
+		return
+
+	if cd_left > 0.0 and cd_total > 0.0:
+		var ratio := clampf(cd_left / cd_total, 0.0, 1.0)
+		_rare_overlay.size.y = (SLOT_SIZE - 2) * ratio
+		_rare_overlay.position.y = 1.0 + (SLOT_SIZE - 2) * (1.0 - ratio)
+		if cd_left >= 10.0:
+			_rare_status.text = "%d" % ceili(cd_left)
+		else:
+			_rare_status.text = "%.1f" % cd_left
+		_rare_status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	else:
+		_rare_overlay.size.y = 0.0
+		_rare_status.text = "RDY"
+		_rare_status.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
+
+
+func _apply_rare_icon(rare_id: String) -> void:
+	var data: Dictionary = LEVELING.upgrades.get(rare_id, {})
+	if data.is_empty():
+		_rare_icon.texture = null
+		return
+	var icon: Dictionary = LEVELING.icon_for_upgrade(data)
+	var texture: Texture2D = load(icon.texture)
+	_rare_icon.texture = texture
+	_rare_icon.modulate = Color.WHITE
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

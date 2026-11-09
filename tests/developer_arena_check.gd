@@ -19,7 +19,11 @@ func check() -> void:
 	for id in arena.LEVELING.upgrades:
 		while arena.leveling.isAvailable(id):
 			arena._upgrade(id)
+	# Rares are single-slot; re-equip slash after the full catalog pass.
+	while arena.leveling.isAvailable("slash"):
+		arena._upgrade("slash")
 	assert(arena.player.has_slash)
+	assert(arena.player.active_rare_id == "slash")
 	assert(arena.player.projectile_count == 5)
 	assert(arena.player.bullet_pierce == 4)
 	var health = arena.player.current_health

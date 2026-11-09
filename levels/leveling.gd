@@ -9,39 +9,70 @@ signal levelUpDone
 const orbScene:=preload("res://pickups/xp_orb.tscn")
 const choiceCount=3
 
-const rarityWeights := {"common": 65, "rare": 25, "epic": 10}
+const rarityWeights := {"common": 60, "rare": 24, "epic": 12, "legendary": 4}
 
-const bulletIcon := "res://assets/sprites/projectiles/Bullet.png"
-const heartIcon := "res://assets/sprites/heart sprites/health5-5.png"
-const eyeIcon := "res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Eyeball Monster/Eyeball Monster/Eyeball Monster_Idle.png"
+# jfranci_px Ability Icons — each upgrade sets icon_color + icon_index (e.g. Red 1 -> Red1.png).
+const ICON_DIR := "res://assets/sprites/abilities/icons/"
 
-# icon = texture path + optional crop region + tint, so real art can replace it later
 const upgrades := {
 	"quickHands": {"name":"Quick Hands", "rarity":"common", "values":[0.12,0.24,0.36,0.48,0.60],
-		"icon":{"texture":bulletIcon, "region":Rect2(0,0,16,16)},
+		"icon_color":"White", "icon_index":9,
 		"text":["+12% fire rate","+24% fire rate","+36% fire rate","+48% fire rate","+60% fire rate"]},
 	"strength":{"name":"Strength", "rarity":"common", "values":[0.12,0.24,0.36,0.48,0.60],
-		"icon":{"texture":bulletIcon, "region":Rect2(16,0,16,16), "tint":Color(1.0,0.45,0.4)},
+		"icon_color":"Red", "icon_index":1,
 		"text":["+12% damage","+24% damage","+36% damage","+48% damage","+60% damage"]},
 	"vitality":{"name":"Vitality", "rarity":"common", "values":[1,1,1,1,1],
-		"icon":{"texture":heartIcon},
+		"icon_color":"Green", "icon_index":2,
 		"text":["+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal"]},
 	"speedBoost":{"name":"Speed Boost", "rarity":"common", "values":[0.08,0.16,0.24,0.32,0.40],
-		"icon":{"texture":"res://assets/sprites/player/inanis_run.png", "region":Rect2(4,4,16,16)},
+		"icon_color":"White", "icon_index":12,
 		"text":["+8% move speed","+16% move speed","+24% move speed","+32% move speed","+40% move speed"]},
+	"soulHunger":{"name":"Soul Hunger", "rarity":"common", "values":[0.10,0.20,0.30,0.40,0.50],
+		"icon_color":"White", "icon_index":3,
+		"text":["+10% XP earned","+20% XP earned","+30% XP earned","+40% XP earned","+50% XP earned"]},
+	"lightweight":{"name":"Lightweight", "rarity":"common", "values":[0.05,0.10,0.15,0.20,0.30],
+		"icon_color":"Blue", "icon_index":2,
+		"text":["-5% roll cooldown","-10% roll cooldown","-15% roll cooldown","-20% roll cooldown","-30% roll cooldown"]},
+	"leaper":{"name":"Leaper", "rarity":"common", "values":[0.15,0.30,0.45,0.60,0.75],
+		"icon_color":"Blue", "icon_index":2,
+		"text":["+15% roll distance","+30% roll distance","+45% roll distance","+60% roll distance","+75% roll distance"]},
 	"slash":{"name":"Slash", "rarity":"rare", "values":[[1.0,1.0],[0.8,1.2],[0.65,1.4],[0.5,1.6]],
-		"icon":{"texture":"res://assets/sprites/abilities/slash-ability/slash2-3.png"},
+		"icon_color":"Yellow", "icon_index":15,
 		"text":["right click to slash","0.8s cooldown, +20% dmg","0.65s cooldown, +40% dmg","0.5s cooldown, +60% dmg"]},
 	"bloodRegen": {"name":"Blood Regen", "rarity":"rare", "values":[10.0,7.0,4.0],
-		"icon":{"texture":heartIcon, "tint":Color(0.45,1.0,0.5)},
+		"icon_color":"Red", "icon_index":12,
 		"text":["heal 1 hp every 10s","heal 1 hp every 7s","heal 1 hp every 4s"]},
+	"emergencyHeal":{"name":"Emergency Heal", "rarity":"rare", "values":[[5,90.0],[10,80.0],[15,70.0],[20,60.0],[25,50.0]],
+		"icon_color":"Green", "icon_index":1,
+		"text":["right click heal 5 hp, 90s cd","right click heal 10 hp, 80s cd","right click heal 15 hp, 70s cd","right click heal 20 hp, 60s cd","right click heal 25 hp, 50s cd"]},
+	"guardianShield":{"name":"Guardian Shield", "rarity":"rare", "values":[[2.0,30.0],[3.0,29.0],[4.0,28.0],[5.0,27.0],[6.0,26.0]],
+		"icon_color":"Green", "icon_index":3,
+		"text":["right click nullify 2s, 30s cd","right click nullify 3s, 29s cd","right click nullify 4s, 28s cd","right click nullify 5s, 27s cd","right click nullify 6s, 26s cd"]},
 	"splitGaze":{"name":"Split Gaze", "rarity":"epic", "values":[3,4,5],
-		"icon":{"texture":eyeIcon, "region":Rect2(42,44,16,16)},
+		"icon_color":"Yellow", "icon_index":13,
 		"text":["fire 3 shots","fire 4 shots","fire 5 shots"]},
 	"piercingStare":{"name":"Piercing Stare", "rarity":"epic", "values":[1,2,4],
-		"icon":{"texture":eyeIcon, "region":Rect2(42,44,16,16), "tint":Color(0.45,0.9,1.0)},
+		"icon_color":"Yellow", "icon_index":2,
 		"text":["shots pierce 1 enemy","shots pierce 2 enemies","shots pierce 4 enemies"]},
+	"bulletHeaven":{"name":"Bullet Heaven", "rarity":"epic", "values":[4,3,2],
+		"icon_color":"Yellow", "icon_index":7,
+		"text":["ricochet beam every 4th shot","ricochet beam every 3rd shot","ricochet beam every 2nd shot"]},
+	"explosiveShot":{"name":"Explosive Shot", "rarity":"epic", "values":[0.50,0.60,0.70,0.80],
+		"icon_color":"Yellow", "icon_index":8,
+		"text":["shots explode for 50% aoe","shots explode for 60% aoe","shots explode for 70% aoe","shots explode for 80% aoe"]},
+	"divineAscension":{"name":"Divine Ascension", "rarity":"legendary", "values":[1],
+		"icon_color":"Purple", "icon_index":15,
+		"text":["all owned common and rare abilities +1 level (max 5)"]},
+	"secondChance":{"name":"Second Chance", "rarity":"legendary", "values":[1],
+		"icon_color":"White", "icon_index":15,
+		"text":["on death, revive once at 70% hp"]},
 }
+
+
+static func icon_for_upgrade(upgrade: Dictionary) -> Dictionary:
+	var color: String = str(upgrade.get("icon_color", "White"))
+	var index: int = int(upgrade.get("icon_index", 1))
+	return {"texture": "%s%s%d.png" % [ICON_DIR, color, index]}
 
 var xp := 0
 var level:=1
@@ -51,6 +82,8 @@ var choosing := false
 var player:Node
 var regenTimer:=0.0
 var base := {}
+var xp_multiplier := 1.0
+var _xp_fraction := 0.0
 
 
 func _ready()->void:
@@ -59,7 +92,12 @@ func _ready()->void:
 
 func setup(newPlayer:Node) -> void:
 	player=newPlayer
-	base = {"speed":player.movement_speed, "fireRate":player.fire_rate}
+	base = {
+		"speed":player.movement_speed,
+		"fireRate":player.fire_rate,
+		"rollCooldown":player.roll_cooldown,
+		"rollSpeed":player.roll_speed,
+	}
 	xpChanged.emit(xp,xpNeeded(), level)
 
 
@@ -74,10 +112,17 @@ func dropXp(at: Vector2, amount:int = 1)->void:
 	get_parent().add_child.call_deferred(orb)
 
 
+func _scaled_xp(amount:int) -> int:
+	_xp_fraction += amount * xp_multiplier
+	var gained := int(_xp_fraction)
+	_xp_fraction -= gained
+	return gained
+
+
 func addXp(amount:int) -> void:
 	if player==null or player.current_health<=0.0:
 		return
-	xp+=amount
+	xp += _scaled_xp(amount)
 	while xp>=xpNeeded():
 		xp -= xpNeeded()
 		level+=1
@@ -128,7 +173,7 @@ func offerChoices()->void:
 	var choices := []
 	for id in taken:
 		var nextLevel:int=upgradeLevels.get(id,0)+1
-		choices.append({"id":id, "name":upgrades[id].name, "rarity":upgrades[id].rarity, "icon":upgrades[id].icon,
+		choices.append({"id":id, "name":upgrades[id].name, "rarity":upgrades[id].rarity, "icon":icon_for_upgrade(upgrades[id]),
 			"level":nextLevel, "maxLevel":upgrades[id].values.size(), "text":upgrades[id].text[nextLevel-1]})
 	choosing = true
 	sfx.play("levelUp")
@@ -136,9 +181,41 @@ func offerChoices()->void:
 	choicesReady.emit(choices)
 
 
-func choose(id:String) -> void:
-	upgradeLevels[id]=upgradeLevels.get(id, 0)+1
+func get_owned_rare() -> String:
+	for id in upgradeLevels:
+		if upgrades[id].rarity == "rare" and upgradeLevels[id] > 0:
+			return id
+	return ""
+
+
+func would_replace_rare(id: String) -> bool:
+	if upgrades[id].rarity != "rare":
+		return false
+	var owned := get_owned_rare()
+	return owned != "" and owned != id
+
+
+func remove_rare(id: String) -> void:
+	if id.is_empty() or upgradeLevels.get(id, 0) <= 0:
+		return
+	upgradeLevels.erase(id)
+	if id == "bloodRegen":
+		regenTimer = 0.0
+	if player != null and player.has_method("clear_rare"):
+		player.clear_rare()
+
+
+func grant(id: String) -> void:
+	if upgrades[id].rarity == "rare":
+		var owned := get_owned_rare()
+		if owned != "" and owned != id:
+			remove_rare(owned)
+	upgradeLevels[id] = upgradeLevels.get(id, 0) + 1
 	apply(id, upgradeLevels[id])
+
+
+func choose(id:String) -> void:
+	grant(id)
 	pendingLevelUps-=1
 	choosing=false
 	if pendingLevelUps>0:
@@ -158,15 +235,65 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.add_max_health(value)
 		"speedBoost":
 			player.movement_speed = base.speed*(1.0+value)
+		"soulHunger":
+			xp_multiplier = 1.0 + value
+		"lightweight":
+			player.roll_cooldown = base.rollCooldown * (1.0 - value)
+		"leaper":
+			player.roll_speed = base.rollSpeed * (1.0 + value)
 		"slash":
 			player.slash_cooldown = value[0]
+			player.rare_cooldown = value[0]
 			player.slash_damage_multiplier = value[1]
-			if upgradeLevel==1:
-				player.unlock_slash()
+			player.unlock_rare("slash")
+		"bloodRegen":
+			player.unlock_rare("bloodRegen")
+			regenTimer = 0.0
+		"emergencyHeal":
+			player.emergency_heal_amount = value[0]
+			player.rare_cooldown = value[1]
+			player.unlock_rare("emergencyHeal")
+		"guardianShield":
+			player.guardian_shield_duration = value[0]
+			player.rare_cooldown = value[1]
+			player.unlock_rare("guardianShield")
 		"splitGaze":
 			player.projectile_count = value
 		"piercingStare":
 			player.bullet_pierce = value
+		"bulletHeaven":
+			player.bullet_heaven_interval = value
+		"explosiveShot":
+			player.explosion_damage_ratio = value
+		"divineAscension":
+			_apply_divine_ascension()
+		"secondChance":
+			player.has_second_chance = true
+
+
+func _apply_divine_ascension() -> void:
+	# Bump every owned common/rare by one level, hard-capped at 5 (and the ability's own max).
+	var owned_ids: Array = upgradeLevels.keys()
+	for id in owned_ids:
+		if not upgrades.has(id):
+			continue
+		var rarity: String = upgrades[id].rarity
+		if rarity != "common" and rarity != "rare":
+			continue
+		var current: int = upgradeLevels.get(id, 0)
+		if current <= 0:
+			continue
+		var cap: int = mini(5, upgrades[id].values.size())
+		if current >= cap:
+			continue
+		upgradeLevels[id] = current + 1
+		apply(id, upgradeLevels[id])
+
+
+func consume_second_chance() -> void:
+	upgradeLevels.erase("secondChance")
+	if player != null:
+		player.has_second_chance = false
 
 
 func _process(delta:float) -> void:

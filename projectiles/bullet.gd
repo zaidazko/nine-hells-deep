@@ -4,10 +4,13 @@ extends Area2D
 @export var lifetime: float = 3.0
 @export var damage: float = 2.0
 @export var knockback_strength: float = 105.0
+@export var explosion_radius: float = 40.0
 
 var direction := Vector2.RIGHT
 ## How many more enemies this shot passes through before it's spent.
 var pierce := 0
+var explosive := false
+var explosion_damage_ratio := 0.0
 var _hit_targets: Dictionary = {}
 
 
@@ -44,7 +47,23 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	_hit_targets[target_id] = true
 	target.call("take_damage", damage, direction, knockback_strength)
+	if explosive and explosion_damage_ratio > 0.0:
+		_explode_around(target)
 	if pierce > 0:
 		pierce -= 1
 	else:
 		queue_free()
+
+
+func _explode_around(primary: Node) -> void:
+	var splash := damage * explosion_damage_ratio
+	if splash <= 0.0:
+		return
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy == primary or not is_instance_valid(enemy):
+			continue
+		if not enemy.has_method("take_damage"):
+			continue
+		if global_position.distance_to(enemy.global_position) > explosion_radius:
+			continue
+		enemy.call("take_damage", splash, direction, knockback_strength * 0.45)

@@ -64,10 +64,10 @@ func _ready() -> void:
 
 func _build_floor() -> void:
 	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
-	image.fill(Color.WHITE)
+	image.fill(Color(0.18, 0.18, 0.2, 1.0))
 	for i in 32:
-		image.set_pixel(i, 0, Color(0.94, 0.94, 0.94))
-		image.set_pixel(0, i, Color(0.94, 0.94, 0.94))
+		image.set_pixel(i, 0, Color(0.24, 0.24, 0.27, 1.0))
+		image.set_pixel(0, i, Color(0.24, 0.24, 0.27, 1.0))
 	var atlas := TileSetAtlasSource.new()
 	atlas.texture = ImageTexture.create_from_image(image)
 	atlas.texture_region_size = Vector2i(32, 32)
@@ -102,7 +102,7 @@ func _build_menu() -> void:
 	var hint := Label.new()
 	hint.text = "DEV LAB | Tab: tools | 1-8: spawn at cursor | C: clear | 0: menu"
 	hint.add_theme_font_size_override("font_size", 7)
-	hint.add_theme_color_override("font_color", Color.BLACK)
+	hint.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	hint.position = Vector2(4, 2)
 	ui.add_child(hint)
 	health_bar = ProgressBar.new()
@@ -114,7 +114,7 @@ func _build_menu() -> void:
 	health_label = Label.new()
 	health_label.position = Vector2(100, 12)
 	health_label.add_theme_font_size_override("font_size", 9)
-	health_label.add_theme_color_override("font_color", Color.BLACK)
+	health_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	ui.add_child(health_label)
 	player.health_changed.connect(_update_health)
 	_update_health(player.current_health, player.max_health)
@@ -176,7 +176,7 @@ func _build_menu() -> void:
 		upgrade_buttons[id] = button
 		_update_upgrade_button(id)
 	var note := Label.new()
-	note.text = "1 Chort / 2 Swarmer / 3 Demoness\n4 Knight / 5 Golem / 6 Hellhound / 7 Warlock\n8 Hellbat\nWASD move / LMB shoot / RMB slash / Space roll\nReset clears upgrades. Entering lab ends the current run."
+	note.text = "1 Chort / 2 Swarmer / 3 Demoness\n4 Knight / 5 Golem / 6 Hellhound / 7 Warlock\n8 Hellbat\nWASD move / LMB shoot / RMB rare ability / Space roll\nOne rare at a time. Reset clears upgrades. Entering lab ends the current run."
 	note.add_theme_font_size_override("font_size", 8)
 	rows.add_child(note)
 	menu.hide()
@@ -200,10 +200,15 @@ func _update_health(current: float, maximum: float) -> void:
 func _upgrade(id: String) -> void:
 	if not leveling.isAvailable(id):
 		return
-	var next: int = leveling.upgradeLevels.get(id, 0) + 1
-	leveling.upgradeLevels[id] = next
-	leveling.apply(id, next)
+	var replaced := ""
+	if leveling.upgrades[id].rarity == "rare":
+		replaced = leveling.get_owned_rare()
+		if replaced == id:
+			replaced = ""
+	leveling.grant(id)
 	_update_upgrade_button(id)
+	if replaced != "":
+		_update_upgrade_button(replaced)
 
 
 func _update_upgrade_button(id: String) -> void:
