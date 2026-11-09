@@ -28,18 +28,27 @@ func change_scene(path: String, duration: float = DEFAULT_DURATION) -> void:
 		return
 	_is_fading = true
 	_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	# Level-up / pause menus can leave the tree paused across a scene swap.
+	get_tree().paused = false
 
 	await _fade_to(1.0, duration)
 
+	get_tree().paused = false
 	var error := get_tree().change_scene_to_file(path)
 	if error != OK:
 		push_error("SceneFader: could not load %s: %s" % [path, error_string(error)])
-	else:
-		await get_tree().process_frame
-		await get_tree().process_frame
+		_overlay.color.a = 0.0
+		_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_is_fading = false
+		return
 
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	get_tree().paused = false
 	await _fade_to(0.0, duration)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.color.a = 0.0
 	_is_fading = false
 
 

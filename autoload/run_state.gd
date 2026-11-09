@@ -1,0 +1,101 @@
+extends Node
+
+# Persists player level/build across Limbo -> Lust -> Wrath in a single run.
+
+const STAGE_PATHS := [
+	"res://levels/limbo/limbo.tscn",
+	"res://levels/lust/lust.tscn",
+	"res://levels/wrath/wrath.tscn",
+]
+
+var stage_index := 0
+var has_pending_restore := false
+var _snapshot := {}
+
+
+func begin_run(new_stage_index: int = 0) -> void:
+	stage_index = clampi(new_stage_index, 0, STAGE_PATHS.size() - 1)
+	has_pending_restore = false
+	_snapshot.clear()
+
+
+func clear() -> void:
+	begin_run(0)
+
+
+func enemy_health_multiplier() -> float:
+	return 1.0 + 0.15 * float(stage_index)
+
+
+func next_stage_path() -> String:
+	var next := stage_index + 1
+	if next >= STAGE_PATHS.size():
+		return ""
+	return STAGE_PATHS[next]
+
+
+func capture(leveling: Node, player: Node) -> void:
+	if leveling == null or player == null:
+		return
+	_snapshot = {
+		"xp": leveling.xp,
+		"level": leveling.level,
+		"pendingLevelUps": leveling.pendingLevelUps,
+		"upgradeLevels": leveling.upgradeLevels.duplicate(true),
+		"xp_multiplier": leveling.xp_multiplier,
+		"_xp_fraction": leveling._xp_fraction,
+		"regenTimer": leveling.regenTimer,
+		"max_health": player.max_health,
+		"current_health": player.current_health,
+		"coins": player.coins,
+		"has_second_chance": player.has_second_chance,
+	}
+	has_pending_restore = true
+
+
+func advance_and_get_next_path() -> String:
+	var path := next_stage_path()
+	if path.is_empty():
+		return ""
+	stage_index += 1
+	return path
+
+
+func restore(leveling: Node, player: Node) -> void:
+	if not has_pending_restore or leveling == null or player == null or _snapshot.is_empty():
+		has_pending_restore = false
+		return
+
+	leveling.xp = int(_snapshot.get("xp", 0))
+	leveling.level = int(_snapshot.get("level", 1))
+	leveling.pendingLevelUps = int(_snapshot.get("pendingLevelUps", 0))
+	leveling.xp_multiplier = float(_snapshot.get("xp_multiplier", 1.0))
+	leveling._xp_fraction = float(_snapshot.get("_xp_fraction", 0.0))
+	leveling.regenTimer = float(_snapshot.get("regenTimer", 0.0))
+
+	var levels: Dictionary = _snapshot.get("upgradeLevels", {})
+	leveling.upgradeLevels = levels.duplicate(true)
+
+	for id in leveling.upgradeLevels.keys():
+		var owned_level: int = int(leveling.upgradeLevels[id])
+		if owned_level <= 0:
+			continue
+		if id == "divineAscension":
+			# Ascension bumps are already baked into upgradeLevels.
+			continue
+		if id == "vitality":
+			for step in range(1, owned_level + 1):
+				leveling.apply(id, step)
+		else:
+			leveling.apply(id, owned_level)
+
+	player.max_health = float(_snapshot.get("max_health", player.max_health))
+	player.current_health = float(_snapshot.get("current_health", player.current_health))
+	player.coins = int(_snapshot.get("coins", 0))
+	player.has_second_chance = bool(_snapshot.get("has_second_chance", false))
+	player.health_changed.emit(player.current_health, player.max_health)
+	player.coins_changed.emit(player.coins)
+	leveling.xpChanged.emit(leveling.xp, leveling.xpNeeded(), leveling.level)
+
+	has_pending_restore = false
+	_snapshot.clear()

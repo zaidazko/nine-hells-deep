@@ -82,6 +82,13 @@ func _on_map_selected(map: Dictionary) -> void:
 		limbo_button, lust_button, wrath_button, map_back_button,
 	]:
 		button.disabled = true
+	var stage_index := MAPS.find(map)
+	if stage_index < 0:
+		for i in MAPS.size():
+			if MAPS[i]["scene"] == map["scene"]:
+				stage_index = i
+				break
+	RunState.begin_run(maxi(stage_index, 0))
 	INTRO_SCRIPT.selected_level_path = String(map["scene"])
 	INTRO_SCRIPT.selected_level_name = String(map["name"])
 	SceneFader.change_scene(INTRO_SCENE)

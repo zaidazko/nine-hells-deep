@@ -4,13 +4,18 @@ signal health_changed(current: float, maximum: float)
 signal died
 signal rare_unlocked
 signal coins_changed(total: int)
+signal ability_announced(text: String, color: Color)
 
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const HEAVEN_BEAM_SCENE := preload("res://projectiles/heaven_beam.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
 const SHIELD_AURA_SCRIPT := preload("res://player/shield_aura.gd")
+const LEVELING := preload("res://levels/leveling.gd")
 const ROLL_SPRITE_ALPHA := 0.55
 const SHIELD_MODULATE := Color(0.55, 0.95, 1.35)
+const RARE_ANNOUNCE_COLOR := Color(0.373, 0.816, 0.91)
+const LEGENDARY_ANNOUNCE_COLOR := Color(1.0, 0.82, 0.28)
+const LONG_RARE_COOLDOWN := 15.0
 const WORLD_LAYER := 1
 const ENEMY_BODY_LAYER := 6
 ## The Styx; only the player collides with it, flying demons cross freely.
@@ -257,6 +262,7 @@ func _try_emergency_heal() -> void:
 	current_health = minf(current_health + emergency_heal_amount, max_health)
 	health_changed.emit(current_health, max_health)
 	_rare_cooldown_remaining = rare_cooldown
+	_announce_long_rare_activation()
 
 
 func _try_guardian_shield() -> void:
@@ -268,6 +274,19 @@ func _try_guardian_shield() -> void:
 	_rare_cooldown_remaining = rare_cooldown
 	_set_hurtbox_monitorable(false)
 	_apply_shield_visual(true)
+	_announce_long_rare_activation()
+
+
+func announce_ability(text: String, color: Color) -> void:
+	ability_announced.emit(text, color)
+
+
+func _announce_long_rare_activation() -> void:
+	if rare_cooldown <= LONG_RARE_COOLDOWN:
+		return
+	var data: Dictionary = LEVELING.upgrades.get(active_rare_id, {})
+	var ability_name: String = str(data.get("name", active_rare_id))
+	announce_ability("%s activated" % ability_name, RARE_ANNOUNCE_COLOR)
 
 
 func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
@@ -454,6 +473,7 @@ func _try_second_chance() -> bool:
 	_knockback_velocity = Vector2.ZERO
 	_start_hit_invulnerability(1.0)
 	sfx.play("playerHurt")
+	announce_ability("Second Chance", LEGENDARY_ANNOUNCE_COLOR)
 	return true
 
 

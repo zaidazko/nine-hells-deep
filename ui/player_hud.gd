@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const UNLOCK_MESSAGE_TIME := 3.0
+const ACTIVATION_BANNER_TIME := 1.2
 const LEVELING := preload("res://levels/leveling.gd")
 const SLOT_SIZE := 36
 const TINY_FONT := preload("res://assets/fonts/tiny/tiny_3x5.fnt")
@@ -25,6 +26,8 @@ var _rare_status: Label
 var _rare_name: Label
 var _rare_key: Label
 var _shown_rare_id := ""
+var _activation_label: Label
+var _activation_token := 0
 
 
 func update_progress(kills: int, target: int, alive: int) -> void:
@@ -64,11 +67,56 @@ func _ready() -> void:
 	_player.connect("health_changed", _on_health_changed)
 	_player.connect("died", _on_player_died)
 	_player.connect("rare_unlocked", _on_rare_unlocked)
+	_player.connect("ability_announced", show_activation_banner)
 	_player.coins_changed.connect(_on_coins_changed)
 	_on_coins_changed(_player.coins)
 	restart_button.pressed.connect(_restart)
+	_build_activation_banner()
 	_build_rare_slot()
 	_refresh_rare_slot(true)
+
+
+func _build_activation_banner() -> void:
+	# Own layer so banners stay visible above the level-up menu.
+	var layer := CanvasLayer.new()
+	layer.layer = 130
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	_activation_label = Label.new()
+	_activation_label.visible = false
+	_activation_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Sit in the lower third so the banner does not cover the player.
+	_activation_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_activation_label.offset_top = 148.0
+	_activation_label.offset_bottom = -24.0
+	_activation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_activation_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_activation_label.add_theme_font_override("font", TINY_FONT)
+	_activation_label.add_theme_font_size_override("font_size", 6)
+	_activation_label.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
+	_activation_label.add_theme_constant_override("shadow_offset_x", 1)
+	_activation_label.add_theme_constant_override("shadow_offset_y", 1)
+	layer.add_child(_activation_label)
+
+
+func show_activation_banner(text: String, color: Color, duration: float = ACTIVATION_BANNER_TIME) -> void:
+	if _activation_label == null:
+		return
+	_activation_token += 1
+	var token := _activation_token
+	_activation_label.text = text.to_upper()
+	_activation_label.add_theme_color_override("font_color", color)
+	_activation_label.modulate = Color(1, 1, 1, 1)
+	_activation_label.visible = true
+	var tween := create_tween()
+	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_interval(duration * 0.65)
+	tween.tween_property(_activation_label, "modulate:a", 0.0, duration * 0.35)
+	tween.tween_callback(func() -> void:
+		if token == _activation_token:
+			_activation_label.visible = false
+			_activation_label.modulate.a = 1.0
+	)
 
 
 func _process(_delta: float) -> void:
@@ -164,16 +212,11 @@ func _refresh_rare_slot(force_icon: bool) -> void:
 		_apply_rare_icon(rare_id)
 		var data: Dictionary = LEVELING.upgrades.get(rare_id, {})
 		_rare_name.text = str(data.get("name", rare_id)).to_upper()
-		_rare_key.text = "PASSIVE" if rare_id == "bloodRegen" else "RMB"
+		_rare_key.text = "RMB"
 
 	var shield_left: float = float(_player.call("get_shield_time_remaining"))
 	var cd_left: float = float(_player.call("get_rare_cooldown_remaining"))
 	var cd_total: float = float(_player.get("rare_cooldown"))
-
-	if rare_id == "bloodRegen":
-		_rare_overlay.size.y = 0.0
-		_rare_status.text = ""
-		return
 
 	if shield_left > 0.0:
 		_rare_overlay.size.y = 0.0
@@ -241,6 +284,7 @@ func _restart() -> void:
 
 
 func _restart_scene() -> void:
+	RunState.begin_run(RunState.stage_index)
 	var tree := get_tree()
 	var error := tree.reload_current_scene()
 	if error == OK:

@@ -19,8 +19,33 @@ func check() -> void:
 
 	assert(leveling.upgrades.has("bulletHeaven"))
 	assert(leveling.upgrades.has("explosiveShot"))
+	assert(leveling.upgrades.has("bloodRegen"))
+	assert(leveling.upgrades.bloodRegen.rarity == "epic")
+	assert(leveling.upgrades.bloodRegen.values == [2.0, 3.0, 4.0])
 	assert(leveling.upgrades.bulletHeaven.values == [4, 3, 2])
 	assert(leveling.upgrades.explosiveShot.values.size() == 4)
+
+	leveling.grant("bloodRegen")
+	assert(leveling.upgradeLevels.bloodRegen == 1)
+	assert(player.active_rare_id == "")
+	assert(not leveling.would_replace_rare("slash"))
+	player.current_health = 1.0
+	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
+	leveling._process(0.0)
+	assert(is_equal_approx(player.current_health, 3.0))
+	leveling.grant("bloodRegen")
+	assert(leveling.upgradeLevels.bloodRegen == 2)
+	player.current_health = 1.0
+	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
+	leveling._process(0.0)
+	assert(is_equal_approx(player.current_health, 4.0))
+	leveling.grant("bloodRegen")
+	assert(leveling.upgradeLevels.bloodRegen == 3)
+	player.current_health = 1.0
+	player.max_health = 10.0
+	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
+	leveling._process(0.0)
+	assert(is_equal_approx(player.current_health, 5.0))
 
 	leveling.grant("bulletHeaven")
 	assert(player.bullet_heaven_interval == 4)

@@ -8,6 +8,10 @@ signal levelUpDone
 
 const orbScene:=preload("res://pickups/xp_orb.tscn")
 const choiceCount=3
+## Global XP pace (20% slower across the sequential hell run).
+const GLOBAL_XP_RATE := 0.8
+## Fixed tick for Blood Regen; upgrade levels raise heal amount instead.
+const BLOOD_REGEN_INTERVAL := 10.0
 
 const rarityWeights := {"common": 60, "rare": 24, "epic": 12, "legendary": 4}
 
@@ -39,15 +43,15 @@ const upgrades := {
 	"slash":{"name":"Slash", "rarity":"rare", "values":[[1.0,1.0],[0.8,1.2],[0.65,1.4],[0.5,1.6]],
 		"icon_color":"Yellow", "icon_index":15,
 		"text":["right click to slash","0.8s cooldown, +20% dmg","0.65s cooldown, +40% dmg","0.5s cooldown, +60% dmg"]},
-	"bloodRegen": {"name":"Blood Regen", "rarity":"rare", "values":[10.0,7.0,4.0],
-		"icon_color":"Red", "icon_index":12,
-		"text":["heal 1 hp every 10s","heal 1 hp every 7s","heal 1 hp every 4s"]},
 	"emergencyHeal":{"name":"Emergency Heal", "rarity":"rare", "values":[[5,90.0],[10,80.0],[15,70.0],[20,60.0],[25,50.0]],
 		"icon_color":"Green", "icon_index":1,
 		"text":["right click heal 5 hp, 90s cd","right click heal 10 hp, 80s cd","right click heal 15 hp, 70s cd","right click heal 20 hp, 60s cd","right click heal 25 hp, 50s cd"]},
 	"guardianShield":{"name":"Guardian Shield", "rarity":"rare", "values":[[2.0,30.0],[3.0,29.0],[4.0,28.0],[5.0,27.0],[6.0,26.0]],
 		"icon_color":"Green", "icon_index":3,
 		"text":["right click nullify 2s, 30s cd","right click nullify 3s, 29s cd","right click nullify 4s, 28s cd","right click nullify 5s, 27s cd","right click nullify 6s, 26s cd"]},
+	"bloodRegen": {"name":"Blood Regen", "rarity":"epic", "values":[2.0,3.0,4.0],
+		"icon_color":"Red", "icon_index":12,
+		"text":["heal 2 hp every 10s","heal 3 hp every 10s","heal 4 hp every 10s"]},
 	"splitGaze":{"name":"Split Gaze", "rarity":"epic", "values":[3,4,5],
 		"icon_color":"Yellow", "icon_index":13,
 		"text":["fire 3 shots","fire 4 shots","fire 5 shots"]},
@@ -113,7 +117,7 @@ func dropXp(at: Vector2, amount:int = 1)->void:
 
 
 func _scaled_xp(amount:int) -> int:
-	_xp_fraction += amount * xp_multiplier
+	_xp_fraction += amount * xp_multiplier * GLOBAL_XP_RATE
 	var gained := int(_xp_fraction)
 	_xp_fraction -= gained
 	return gained
@@ -178,7 +182,6 @@ func offerChoices()->void:
 	choosing = true
 	sfx.play("levelUp")
 	choicesReady.emit(choices)
-	choicesReady.emit(choices)
 
 
 func get_owned_rare() -> String:
@@ -199,8 +202,6 @@ func remove_rare(id: String) -> void:
 	if id.is_empty() or upgradeLevels.get(id, 0) <= 0:
 		return
 	upgradeLevels.erase(id)
-	if id == "bloodRegen":
-		regenTimer = 0.0
 	if player != null and player.has_method("clear_rare"):
 		player.clear_rare()
 
@@ -246,9 +247,6 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.rare_cooldown = value[0]
 			player.slash_damage_multiplier = value[1]
 			player.unlock_rare("slash")
-		"bloodRegen":
-			player.unlock_rare("bloodRegen")
-			regenTimer = 0.0
 		"emergencyHeal":
 			player.emergency_heal_amount = value[0]
 			player.rare_cooldown = value[1]
@@ -257,6 +255,8 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.guardian_shield_duration = value[0]
 			player.rare_cooldown = value[1]
 			player.unlock_rare("guardianShield")
+		"bloodRegen":
+			regenTimer = 0.0
 		"splitGaze":
 			player.projectile_count = value
 		"piercingStare":
@@ -267,6 +267,8 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.explosion_damage_ratio = value
 		"divineAscension":
 			_apply_divine_ascension()
+			if player != null and player.has_method("announce_ability"):
+				player.announce_ability("Divine Ascension", Color(1.0, 0.82, 0.28))
 		"secondChance":
 			player.has_second_chance = true
 
@@ -301,8 +303,9 @@ func _process(delta:float) -> void:
 	if regenLevel==0 or player==null or player.current_health<=0.0:
 		return
 	regenTimer += delta
-	if regenTimer>=upgrades.bloodRegen.values[regenLevel-1]:
-		regenTimer=0.0
-		if player.current_health<player.max_health:
-			player.current_health = minf(player.current_health+1.0, player.max_health)
-			player.health_changed.emit(player.current_health,player.max_health)
+	if regenTimer >= BLOOD_REGEN_INTERVAL:
+		regenTimer = 0.0
+		var heal_amount: float = float(upgrades.bloodRegen.values[regenLevel - 1])
+		if player.current_health < player.max_health:
+			player.current_health = minf(player.current_health + heal_amount, player.max_health)
+			player.health_changed.emit(player.current_health, player.max_health)

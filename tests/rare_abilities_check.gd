@@ -63,10 +63,12 @@ func check() -> void:
 	assert(is_equal_approx(player.guardian_shield_duration, 0.0))
 	assert(player._shield_time_remaining <= 0.0)
 
+	# Blood Regen is epic/passive and must not occupy the rare slot.
+	assert(leveling.upgrades.bloodRegen.rarity == "epic")
 	leveling.grant("bloodRegen")
-	assert(leveling.get_owned_rare() == "bloodRegen")
-	assert(not player.has_slash)
-	assert(player.active_rare_id == "bloodRegen")
+	assert(leveling.get_owned_rare() == "slash")
+	assert(player.active_rare_id == "slash")
+	assert(leveling.upgradeLevels.bloodRegen == 1)
 
 	print("RARE ABILITIES CHECKS PASSED")
 	quit()

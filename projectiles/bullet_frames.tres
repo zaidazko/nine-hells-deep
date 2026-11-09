@@ -1,22 +1,22 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://w2apcuth1f6"]
 
-[ext_resource type="Texture2D" uid="uid://bamqpaclx0kbd" path="res://assets/sprites/projectiles/Bullet.png" id="1_bullet"]
+[ext_resource type="Texture2D" uid="uid://c7b53ixag2jl4" path="res://assets/sprites/projectiles/New_All_Fire_Bullet_Pixel_16x16/All_Fire_Bullet_Pixel_16x16_06.png" id="1_bullet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_bullet")
-region = Rect2(0, 0, 16, 16)
+region = Rect2(256, 160, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("1_bullet")
-region = Rect2(16, 0, 16, 16)
+region = Rect2(272, 160, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2"]
 atlas = ExtResource("1_bullet")
-region = Rect2(32, 0, 16, 16)
+region = Rect2(288, 160, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3"]
 atlas = ExtResource("1_bullet")
-region = Rect2(48, 0, 16, 16)
+region = Rect2(304, 160, 16, 16)
 
 [resource]
 animations = [{

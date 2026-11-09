@@ -4,8 +4,9 @@ extends CanvasLayer
 
 const font:=preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
 const inputDelay = 0.35
-const cardSize := Vector2(112, 140)
-const iconWell := 36
+## Tall enough for Press Start at native 8px with wrapped % descriptions.
+const cardSize := Vector2(120, 152)
+const iconWell := 32
 const pipSize := 6
 const cardBackground := Color(0.165, 0.17, 0.227)
 const wellBackground := Color(0.09, 0.09, 0.13)
@@ -203,27 +204,27 @@ func makeCard(choice:Dictionary, index: int) -> Control:
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	for side in ["left","top", "right","bottom"]:
-		margin.add_theme_constant_override("margin_"+side, 4)
+		margin.add_theme_constant_override("margin_"+side, 8)
 	card.add_child(margin)
 
 	var column:=VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation",3)
+	column.add_theme_constant_override("separation",2)
 	margin.add_child(column)
 
 	column.add_child(makeBanner(choice.name, rarityColor))
 	column.add_child(makeIcon(choice.icon))
 
-	var tag := makeLabel(String(choice.rarity).to_upper(), rarityColor)
+	var tag := makeLabel(String(choice.rarity).to_upper(), rarityColor, 8)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tag)
 
 	column.add_child(makePips(choice.level, choice.maxLevel, rarityColor))
 
-	var description := makeLabel(choice.text, textColor)
+	var description := makeLabel(choice.text, textColor, 8)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	description.custom_minimum_size.x = cardSize.x - 8
+	description.custom_minimum_size.x = cardSize.x - 16
 	column.add_child(description)
 
 	if choice.rarity == "epic" or choice.rarity == "legendary":
@@ -249,12 +250,13 @@ func makeCardStyle(border: Color) -> StyleBoxFlat:
 func makeBanner(text:String, color:Color) -> Control:
 	var banner := PanelContainer.new()
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	banner.custom_minimum_size.y = 20
+	banner.custom_minimum_size.y = 18
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
+	style.set_content_margin_all(2)
 	style.set_corner_radius_all(1)
 	banner.add_theme_stylebox_override("panel", style)
-	var label := makeLabel(text.to_upper(), wellBackground)
+	var label := makeLabel(text.to_upper(), wellBackground, 8)
 	label.remove_theme_constant_override("outline_size")
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -415,6 +417,7 @@ func closeMenu()->void:
 	Input.mouse_mode=Input.MOUSE_MODE_HIDDEN
 
 
+
 # the wave counters sit right where the title goes
 func setHudVisible(shown:bool) -> void:
 	var player := get_tree().get_first_node_in_group("player")
@@ -442,6 +445,7 @@ func makeLabel(text:String, color: Color, size:int=8)->Label:
 	label.add_theme_color_override("font_outline_color",Color(0.05, 0.02,0.02))
 	label.add_theme_constant_override("outline_size", 2)
 	return label
+
 
 func duckMusic() -> void:
 	if music_is_ducked:

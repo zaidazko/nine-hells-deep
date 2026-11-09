@@ -90,11 +90,13 @@ func _restart_game() -> void:
 	if scene_path.is_empty():
 		push_error("PauseMenu: current scene has no file path")
 		return
+	RunState.begin_run(RunState.stage_index)
 	_prepare_scene_change()
 	SceneFader.change_scene(scene_path)
 
 
 func _return_to_main_menu() -> void:
+	RunState.clear()
 	_prepare_scene_change()
 	SceneFader.change_scene(MAIN_MENU_SCENE)
 

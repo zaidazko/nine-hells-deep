@@ -112,6 +112,10 @@ func _spawn_enemy(id: String, at: Vector2) -> void:
 	var enemy := ENEMIES[id].instantiate() as CharacterBody2D
 	enemy.position = get_parent().to_local(at)
 	enemy.detection_range = INF
+	var health_mult := RunState.enemy_health_multiplier()
+	if health_mult != 1.0 and "max_health" in enemy:
+		enemy.max_health = enemy.max_health * health_mult
+		enemy.current_health = enemy.max_health
 	var instance := enemy.get_instance_id()
 	_living[instance] = enemy
 	enemy.died.connect(_on_enemy_died.bind(instance), CONNECT_ONE_SHOT)
