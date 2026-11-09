@@ -53,6 +53,7 @@ func _ready() -> void:
 		trigger.area_entered.connect(_on_boss_trigger_entered)
 
 	_add_map_bounds()
+	_hud.get_node("Minimap").setup(self, $Player, Rect2(0, 0, map_pixel_width, map_pixel_height))
 
 	if _camera == null:
 		return
