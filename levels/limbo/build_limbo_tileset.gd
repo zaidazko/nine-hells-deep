@@ -14,10 +14,12 @@ const TERRAIN_SOURCE := 0
 const DETAILS_TEMPERATE_SOURCE := 1
 const DETAILS_BOREAL_SOURCE := 2
 
-const WALL_PHYSICS := 0   # collision layer 1 (world)
+const WALL_PHYSICS := 0   # collision layer 1 (world): blocks bodies and bullets
 const WATER_PHYSICS := 1  # collision layer 7 (water): blocks only the player
+const COVER_PHYSICS := 2  # collision layer 8 (cover): blocks bodies; bullets fly over
 const WALL_LAYER_BITS := 1
 const WATER_LAYER_BITS := 1 << 6
+const COVER_LAYER_BITS := 1 << 7
 
 const WATER_NO_COLLISION_ALT := 1
 
@@ -57,6 +59,9 @@ func _initialize() -> void:
 	tile_set.add_physics_layer()
 	tile_set.set_physics_layer_collision_layer(WATER_PHYSICS, WATER_LAYER_BITS)
 	tile_set.set_physics_layer_collision_mask(WATER_PHYSICS, 0)
+	tile_set.add_physics_layer()
+	tile_set.set_physics_layer_collision_layer(COVER_PHYSICS, COVER_LAYER_BITS)
+	tile_set.set_physics_layer_collision_mask(COVER_PHYSICS, 0)
 
 	var terrain := _make_source(TERRAIN_TEXTURE)
 	var details_t := _make_source(DETAILS_TEMPERATE_TEXTURE)
@@ -72,15 +77,15 @@ func _initialize() -> void:
 	for coords in _cells(MESA):
 		_set_collision(terrain, coords, WALL_PHYSICS, full)
 	for coords in _cells(BOULDERS):
-		_set_collision(terrain, coords, WALL_PHYSICS, _rect_polygon(-7, -6, 7, 7))
+		_set_collision(terrain, coords, COVER_PHYSICS, _rect_polygon(-7, -6, 7, 7))
 
 	for coords in DETAIL_ROCKS:
-		_set_collision(details_t, coords, WALL_PHYSICS, full)
-		_set_collision(details_b, coords, WALL_PHYSICS, full)
+		_set_collision(details_t, coords, COVER_PHYSICS, full)
+		_set_collision(details_b, coords, COVER_PHYSICS, full)
 	for coords in TREE_TRUNKS_TEMPERATE:
-		_set_collision(details_t, coords, WALL_PHYSICS, _rect_polygon(-8, -2, 8, 6))
+		_set_collision(details_t, coords, COVER_PHYSICS, _rect_polygon(-8, -2, 8, 6))
 	for coords in TREE_TRUNKS_BOREAL:
-		_set_collision(details_b, coords, WALL_PHYSICS, _rect_polygon(-8, -2, 8, 6))
+		_set_collision(details_b, coords, COVER_PHYSICS, _rect_polygon(-8, -2, 8, 6))
 
 	for coords: Vector2i in DETAIL_SORT_ORIGINS_TEMPERATE:
 		if details_t.has_tile(coords):

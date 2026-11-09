@@ -7,9 +7,14 @@ signal slash_unlocked
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
 const ROLL_SPRITE_ALPHA := 0.55
+const WORLD_LAYER := 1
 const ENEMY_BODY_LAYER := 6
 ## The Styx; only the player collides with it, flying demons cross freely.
 const WATER_LAYER := 7
+## Rocks and low props: bodies collide, bullets fly over.
+const COVER_LAYER := 8
+## Player body layer. Cleared while rolling so enemies can't catch on us.
+const PLAYER_BODY_LAYER := 9
 ## Where the feet touch the ground, matching the drop shadow.
 const FOOT_OFFSET := Vector2(-1, 11)
 
@@ -19,7 +24,7 @@ const FOOT_OFFSET := Vector2(-1, 11)
 @export var roll_speed: float = 200.0
 @export var roll_duration: float = 0.2
 @export var roll_cooldown: float = 0.45
-@export var invulnerability_duration: float = 0.18
+@export var invulnerability_duration: float = 0.2
 @export var hit_invulnerability_duration: float = 0.5
 @export var hit_flash_duration: float = 0.15
 ## Values above 1 brighten that channel, so this tints the sprite a vivid red.
@@ -65,8 +70,14 @@ var _step_side: float = 1.0
 
 func _ready() -> void:
 	add_to_group("player")
+	# Dedicated body layer so rolling can leave it without also leaving World tiles.
+	collision_layer = 0
+	set_collision_layer_value(PLAYER_BODY_LAYER, true)
+	collision_mask = 0
+	set_collision_mask_value(WORLD_LAYER, true)
 	set_collision_mask_value(ENEMY_BODY_LAYER, true)
 	set_collision_mask_value(WATER_LAYER, true)
+	set_collision_mask_value(COVER_LAYER, true)
 	current_health = max_health
 	_sprite_modulate_rest = animated_sprite.modulate
 	health_changed.emit(current_health, max_health)
@@ -235,18 +246,27 @@ func _update_timers(delta: float) -> void:
 		_apply_roll_visual(false)
 
 	if was_invulnerable and not is_invulnerable():
-		_set_hurtbox_monitorable(true)
+		_restore_hurtbox_if_clear()
 
 
-# Rolling passes through enemies. Collision only comes back once the player
-# is clear of every enemy, otherwise ending a roll inside one shoves them out.
+# Rolling ghosts the player body layer so enemies (who mask that layer) can't
+# catch on us. Collision returns only once the player is clear of every enemy.
 func _update_enemy_collision() -> void:
-	var blocked_by_enemies := get_collision_mask_value(ENEMY_BODY_LAYER)
+	var solid_to_enemies := get_collision_layer_value(PLAYER_BODY_LAYER)
 	if _is_rolling():
-		if blocked_by_enemies:
+		if solid_to_enemies:
+			set_collision_layer_value(PLAYER_BODY_LAYER, false)
 			set_collision_mask_value(ENEMY_BODY_LAYER, false)
-	elif not blocked_by_enemies and not _is_overlapping_enemy():
+	elif not solid_to_enemies and not _is_overlapping_enemy():
+		set_collision_layer_value(PLAYER_BODY_LAYER, true)
 		set_collision_mask_value(ENEMY_BODY_LAYER, true)
+		_restore_hurtbox_if_clear()
+
+
+func _restore_hurtbox_if_clear() -> void:
+	if _is_dead or is_invulnerable() or _is_rolling() or _is_overlapping_enemy():
+		return
+	_set_hurtbox_monitorable(true)
 
 
 func _is_overlapping_enemy() -> bool:

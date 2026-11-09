@@ -110,6 +110,32 @@ text = "OPTIONS"
 layout_mode = 2
 text = "QUIT"
 
+[node name="MapPanel" type="VBoxContainer" parent="Center/Content"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MapLabel" type="Label" parent="Center/Content/MapPanel"]
+layout_mode = 2
+text = "SELECT CIRCLE"
+horizontal_alignment = 1
+
+[node name="LimboButton" type="Button" parent="Center/Content/MapPanel"]
+layout_mode = 2
+text = "LIMBO"
+
+[node name="LustButton" type="Button" parent="Center/Content/MapPanel"]
+layout_mode = 2
+text = "LUST"
+
+[node name="WrathButton" type="Button" parent="Center/Content/MapPanel"]
+layout_mode = 2
+text = "WRATH"
+
+[node name="BackButton" type="Button" parent="Center/Content/MapPanel"]
+layout_mode = 2
+text = "BACK"
+
 [node name="OptionsPanel" type="VBoxContainer" parent="Center/Content"]
 visible = false
 layout_mode = 2

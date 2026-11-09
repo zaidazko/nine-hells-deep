@@ -4,7 +4,7 @@ extends CanvasLayer
 
 const font:=preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
 const inputDelay = 0.35
-const cardSize := Vector2(96, 128)
+const cardSize := Vector2(112, 140)
 const iconWell := 36
 const pipSize := 6
 const cardBackground := Color(0.165, 0.17, 0.227)
@@ -63,7 +63,7 @@ func buildMenu() -> void:
 	column.add_theme_constant_override("separation", 6)
 	center.add_child(column)
 
-	var title := makeLabel("LEVEL UP!",Color(1, 0.85,0.5), 16)
+	var title := makeLabel("LEVEL UP!",Color(1, 0.85,0.5), 12)
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 

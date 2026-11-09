@@ -95,7 +95,8 @@ func _is_open(point: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _spawn_check_shape
 	query.transform = Transform2D(0.0, point)
-	query.collision_mask = 1 | 32
+	# World + Cover + EnemyBodies — don't spawn inside walls, rocks, or packs.
+	query.collision_mask = 1 | 128 | 32
 	return _player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 

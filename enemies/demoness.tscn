@@ -18,7 +18,7 @@ size = Vector2(14, 20)
 
 [node name="Demoness" type="CharacterBody2D" unique_id=422565666]
 collision_layer = 32
-collision_mask = 33
+collision_mask = 417
 motion_mode = 1
 script = ExtResource("1_script")
 max_health = 14.0

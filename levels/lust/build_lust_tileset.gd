@@ -16,10 +16,12 @@ const DETAILS_SOURCE := 1
 const SPECIALS_SOURCE := 2
 const CLIFF_SOURCE := 3
 
-const WALL_PHYSICS := 0
-const WATER_PHYSICS := 1
+const WALL_PHYSICS := 0   # collision layer 1 (world): blocks bodies and bullets
+const WATER_PHYSICS := 1  # collision layer 7 (water): blocks only the player
+const COVER_PHYSICS := 2  # collision layer 8 (cover): blocks bodies; bullets fly over
 const WALL_LAYER_BITS := 1
 const WATER_LAYER_BITS := 1 << 6
+const COVER_LAYER_BITS := 1 << 7
 
 const WATER_NO_COLLISION_ALT := 1
 
@@ -61,6 +63,9 @@ func _initialize() -> void:
 	tile_set.add_physics_layer()
 	tile_set.set_physics_layer_collision_layer(WATER_PHYSICS, WATER_LAYER_BITS)
 	tile_set.set_physics_layer_collision_mask(WATER_PHYSICS, 0)
+	tile_set.add_physics_layer()
+	tile_set.set_physics_layer_collision_layer(COVER_PHYSICS, COVER_LAYER_BITS)
+	tile_set.set_physics_layer_collision_mask(COVER_PHYSICS, 0)
 
 	var terrain := _make_source(TERRAIN_TEXTURE)
 	var details := _make_source(DETAILS_TEXTURE)
@@ -80,21 +85,21 @@ func _initialize() -> void:
 	for coords in _cells(MESA):
 		_set_collision(terrain, coords, WALL_PHYSICS, full)
 	for coords in _cells(BOULDERS):
-		_set_collision(terrain, coords, WALL_PHYSICS, _rect_polygon(-7, -6, 7, 7))
+		_set_collision(terrain, coords, COVER_PHYSICS, _rect_polygon(-7, -6, 7, 7))
 	for coords in SMALL_ROCKS:
-		_set_collision(terrain, coords, WALL_PHYSICS, _rect_polygon(-6, -5, 6, 6))
+		_set_collision(terrain, coords, COVER_PHYSICS, _rect_polygon(-6, -5, 6, 6))
 	for coords in ROCK_CLUSTER:
-		_set_collision(terrain, coords, WALL_PHYSICS, _rect_polygon(-6, -5, 6, 6))
+		_set_collision(terrain, coords, COVER_PHYSICS, _rect_polygon(-6, -5, 6, 6))
 	for coords in SPECIALS_ROCKS:
-		_set_collision(specials, coords, WALL_PHYSICS, _rect_polygon(-5, -4, 5, 5))
+		_set_collision(specials, coords, COVER_PHYSICS, _rect_polygon(-5, -4, 5, 5))
 	# Alpine's dedicated 3x3 atlas produces continuous rocky canyon corners.
 	for coords in _cells(Rect2i(0, 0, 3, 3)):
 		_set_collision(cliffs, coords, WALL_PHYSICS, full)
 
 	for coords in DETAIL_ROCKS:
-		_set_collision(details, coords, WALL_PHYSICS, full)
+		_set_collision(details, coords, COVER_PHYSICS, full)
 	for coords in TREE_TRUNKS:
-		_set_collision(details, coords, WALL_PHYSICS, _rect_polygon(-8, -2, 8, 6))
+		_set_collision(details, coords, COVER_PHYSICS, _rect_polygon(-8, -2, 8, 6))
 
 	for coords: Vector2i in DETAIL_SORT_ORIGINS:
 		if details.has_tile(coords):

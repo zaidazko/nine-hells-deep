@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-# Rock walls stop shots. The player's body shares that physics layer, so only tiles count.
+# Hard walls (mesas/cliffs) stop shots. Cover like rocks is on another layer, so shots fly over.
 func _on_body_entered(body: Node2D) -> void:
 	if body is TileMapLayer:
 		queue_free()

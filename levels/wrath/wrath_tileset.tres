@@ -1,7 +1,7 @@
-[gd_resource type="TileSet" format=3 uid="uid://j7xf1v5hu6po"]
+[gd_resource type="TileSet" format=3]
 
-[ext_resource type="Texture2D" uid="uid://bi4ospke4ueas" path="res://assets/tiles/wrath/wrath_terrain.png" id="1_pwaw2"]
-[ext_resource type="Texture2D" uid="uid://dv3erf1lgbl00" path="res://assets/tiles/wrath/wrath_details.png" id="2_nyl27"]
+[ext_resource type="Texture2D" path="res://assets/tiles/wrath/wrath_terrain.png" id="1_pwaw2"]
+[ext_resource type="Texture2D" path="res://assets/tiles/wrath/wrath_details.png" id="2_nyl27"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ehhou"]
 texture = ExtResource("1_pwaw2")
@@ -261,11 +261,11 @@ texture = ExtResource("1_pwaw2")
 10:14/0 = 0
 11:14/0 = 0
 12:14/0 = 0
-12:14/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
+12:14/0/physics_layer_2/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
 13:14/0 = 0
-13:14/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
+13:14/0/physics_layer_2/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
 14:14/0 = 0
-14:14/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
+14:14/0/physics_layer_2/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
 0:15/0 = 0
 1:15/0 = 0
 2:15/0 = 0
@@ -279,11 +279,11 @@ texture = ExtResource("1_pwaw2")
 10:15/0 = 0
 11:15/0 = 0
 12:15/0 = 0
-12:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
+12:15/0/physics_layer_2/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
 13:15/0 = 0
-13:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
+13:15/0/physics_layer_2/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
 14:15/0 = 0
-14:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
+14:15/0/physics_layer_2/polygon_0/points = PackedVector2Array(-7, -6, 7, -6, 7, 7, -7, 7)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fo4tu"]
 texture = ExtResource("2_nyl27")
@@ -327,9 +327,9 @@ texture = ExtResource("2_nyl27")
 1:2/0 = 0
 2:2/0 = 0
 3:2/0 = 0
-3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2, 8, -2, 8, 6, -8, 6)
+3:2/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -2, 8, -2, 8, 6, -8, 6)
 4:2/0 = 0
-4:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -2, 8, -2, 8, 6, -8, 6)
+4:2/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -2, 8, -2, 8, 6, -8, 6)
 5:2/0 = 0
 6:2/0 = 0
 7:2/0 = 0
@@ -390,9 +390,9 @@ texture = ExtResource("2_nyl27")
 14:5/0 = 0
 15:5/0 = 0
 0:6/0 = 0
-0:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:6/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 1:6/0 = 0
-1:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:6/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 2:6/0 = 0
 3:6/0 = 0
 4:6/0 = 0
@@ -501,9 +501,9 @@ texture = ExtResource("2_nyl27")
 14:13/0 = 0
 15:13/0 = 0
 0:14/0 = 0
-0:14/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:14/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 1:14/0 = 0
-1:14/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:14/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 2:14/0 = 0
 3:14/0 = 0
 5:14/0 = 0
@@ -515,9 +515,9 @@ texture = ExtResource("2_nyl27")
 13:14/0 = 0
 14:14/0 = 0
 0:15/0 = 0
-0:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:15/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 1:15/0 = 0
-1:15/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:15/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 2:15/0 = 0
 3:15/0 = 0
 4:15/0 = 0
@@ -534,5 +534,7 @@ physics_layer_0/collision_layer = 1
 physics_layer_0/collision_mask = 0
 physics_layer_1/collision_layer = 64
 physics_layer_1/collision_mask = 0
+physics_layer_2/collision_layer = 128
+physics_layer_2/collision_mask = 0
 sources/0 = SubResource("TileSetAtlasSource_ehhou")
 sources/1 = SubResource("TileSetAtlasSource_fo4tu")

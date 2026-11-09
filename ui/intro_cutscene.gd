@@ -1,9 +1,10 @@
 extends Control
 
-const GAME_SCENE := "res://levels/lust/lust.tscn"
+const DEFAULT_LEVEL_PATH := "res://levels/lust/lust.tscn"
+const DEFAULT_LEVEL_NAME := "LUST"
 const TEXT_FADE_TIME := 0.5
 const BEAT_HOLD_TIME := 2.8
-const SOUL_BASE_Y := 126.0
+const SOUL_BASE_Y := 168.0
 const STORY_BEATS := [
 	{
 		"title": "",
@@ -21,11 +22,10 @@ const STORY_BEATS := [
 		"title": "",
 		"body": "Nine tests will weigh what you were...\nand decide your eternal fate.",
 	},
-	{
-		"title": "NOW ENTERING",
-		"body": "WRATH",
-	},
 ]
+
+static var selected_level_path := DEFAULT_LEVEL_PATH
+static var selected_level_name := DEFAULT_LEVEL_NAME
 
 @onready var story: VBoxContainer = $StoryArea/Story
 @onready var title_label: Label = $StoryArea/Story/Title
@@ -61,7 +61,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _play_story() -> void:
-	for beat in STORY_BEATS:
+	var beats := STORY_BEATS.duplicate()
+	beats.append({
+		"title": "NOW ENTERING",
+		"body": selected_level_name,
+	})
+	for beat in beats:
 		if _finishing:
 			return
 		title_label.text = beat.title
@@ -86,4 +91,4 @@ func _finish_cutscene() -> void:
 	if _finishing:
 		return
 	_finishing = true
-	SceneFader.change_scene(GAME_SCENE, 0.7)
+	SceneFader.change_scene(selected_level_path, 0.7)

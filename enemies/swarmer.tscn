@@ -20,7 +20,7 @@ radius = 7.0
 
 [node name="Swarmer" type="CharacterBody2D" unique_id=1598770629]
 collision_layer = 32
-collision_mask = 33
+collision_mask = 417
 motion_mode = 1
 script = ExtResource("1_script")
 max_health = 4.0

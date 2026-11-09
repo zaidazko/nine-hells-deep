@@ -84,6 +84,10 @@ slash={
 2d_physics/layer_3="EnemyHurtboxes"
 2d_physics/layer_4="EnemyProjectiles"
 2d_physics/layer_5="PlayerHurtboxes"
+2d_physics/layer_6="EnemyBodies"
+2d_physics/layer_7="Water"
+2d_physics/layer_8="Cover"
+2d_physics/layer_9="PlayerBodies"
 
 [physics]
 
