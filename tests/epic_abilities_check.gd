@@ -9,7 +9,7 @@ func _initialize() -> void:
 func check() -> void:
 	var leveling_script = load("res://levels/leveling.gd")
 	var player_scene = load("res://player/player.tscn")
-	var enemy_scene = load("res://enemies/enemy.tscn")
+	var enemy_scene = load("res://enemies/swarmer.tscn")
 	var leveling = leveling_script.new()
 	var player = player_scene.instantiate()
 	root.add_child(leveling)

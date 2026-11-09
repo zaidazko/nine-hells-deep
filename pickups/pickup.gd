@@ -1,0 +1,54 @@
+extends Node2D
+
+const MAGNET_RADIUS := 48.0
+const COLLECT_RADIUS := 6.0
+const MAX_SPEED := 260.0
+const ACCELERATION := 600.0
+const SHADOW := preload("res://assets/sprites/fx/shadow.png")
+
+@onready var sprite: Node2D = get_child(0)
+var value := 1
+var target: Node2D
+var speed := 0.0
+var bob := randf() * TAU
+var _collected := false
+
+
+func _ready() -> void:
+	add_to_group("pickups")
+	# Grounded shadow stays still while the pickup sprite bobs above it.
+	var shadow := Sprite2D.new()
+	shadow.name = "Shadow"
+	shadow.texture = SHADOW
+	shadow.position = Vector2(0, 4)
+	shadow.scale = Vector2(7, 3) / SHADOW.get_size()
+	shadow.modulate.a = 0.3
+	shadow.show_behind_parent = true
+	add_child(shadow)
+	if sprite is AnimatedSprite2D:
+		sprite.frame = randi() % sprite.sprite_frames.get_frame_count("spin")
+
+
+func _process(delta: float) -> void:
+	if _collected:
+		return
+	if not is_instance_valid(target):
+		target = get_tree().get_first_node_in_group("player") as Node2D
+	if target == null or target.current_health <= 0:
+		return
+	var to_target := target.global_position - global_position
+	var distance := to_target.length()
+	if distance < COLLECT_RADIUS:
+		_collected = true
+		_award()
+		queue_free()
+		return
+	if speed > 0 or distance < MAGNET_RADIUS:
+		speed = minf(speed + ACCELERATION * delta, MAX_SPEED)
+		global_position += to_target.normalized() * minf(speed * delta, distance)
+	bob += delta * 6.0
+	sprite.position.y = roundf(sin(bob))
+
+
+func _award() -> void:
+	pass

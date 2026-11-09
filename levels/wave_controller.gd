@@ -1,130 +1,170 @@
 extends Node
 
-signal wave_changed(current: int, total: int)
-signal enemies_changed(remaining: int)
-signal wave_completed(wave: int)
-signal wave_started
-signal all_waves_completed
+# Keep this scene path so existing maps retain their authored spawn bounds.
+signal progress_changed(kills: int, target: int, alive: int)
+signal chances_changed(chances: Dictionary, multiplier: float)
+signal level_completed
 
-const WAVE_SIZES: Array[int] = [15, 30]
-## Ranged enemies per wave, on top of WAVE_SIZES. They spawn alone, never in packs.
-const WAVE_RANGED: Array[int] = [2, 4]
-const WAVE_HEAVY: Array[int] = [1, 1]
+const ENEMIES := {
+	"Swarmer": preload("res://enemies/swarmer.tscn"),
+	"Hellhound": preload("res://enemies/hellhound.tscn"),
+	"Demoness": preload("res://enemies/demoness.tscn"),
+	"Hellbat": preload("res://enemies/hellbat.tscn"),
+	"Warlock": preload("res://enemies/warlock.tscn"),
+	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
+}
+enum MapTier { LIMBO, LUST, WRATH }
+const PROFILES := [
+	{"common": {"Swarmer": 80.0}, "strong": {"Demoness": 10.0, "Hellhound": 10.0}},
+	{"common": {"Swarmer": 40.0, "Demoness": 25.0, "Hellhound": 20.0}, "strong": {"Warlock": 8.0, "Hellbat": 7.0}},
+	{"common": {"Swarmer": 30.0, "Demoness": 22.0, "Hellhound": 20.0, "Warlock": 12.0, "Hellbat": 11.0}, "strong": {"Flame Golem": 5.0}},
+]
 
-@export var enemy_scene: PackedScene = preload("res://enemies/swarmer.tscn")
-@export var ranged_scene: PackedScene = preload("res://enemies/demoness.tscn")
-@export var heavy_scene: PackedScene = preload("res://enemies/flame_golem.tscn")
-@export var hellhound_scene: PackedScene = preload("res://enemies/hellhound.tscn")
-@export var hellhound_start_wave: int = 2
-## Enemies spawn in clusters of this many around one point.
-@export var pack_size: int = 5
-@export var pack_spread: float = 20.0
-@export var spawn_interval: float = 0.8
-@export var completion_duration: float = 2.0
-## Enemies only spawn inside this pixel rect (the wave area, already inset from its edges).
+@export var map_tier: MapTier = MapTier.LIMBO
+
+@export_range(1, 10000, 1) var kill_target := 100
+@export_range(1, 100, 1) var max_alive := 14
+@export_range(1, 20, 1) var spawn_batch := 2
+@export_range(0.1, 10.0, 0.1) var spawn_interval := 0.9
+## Difficulty increases at 30%, 60%, and 90% of the kill target.
+@export_range(0.05, 1.0, 0.05) var difficulty_step := 0.3
+@export_range(1.0, 3.0, 0.1) var strong_chance_multiplier := 1.5
 @export var spawn_rect := Rect2(32, 32, 3136, 3136)
 
-var current_wave: int = 0
-var enemies_remaining: int = 0
-var _pending_spawns: int = 0
-var _pending_ranged: int = 0
-var _pending_heavy: int = 0
-var _timer: Timer
+var kills := 0
+var completed := false
+var _started := false
+var _elapsed := 0.0
 var _player: Node2D
-var _spawn_check_shape: RectangleShape2D
+var _living: Dictionary = {}
+var _shape: RectangleShape2D
+var _rng := RandomNumberGenerator.new()
 
 
-func _ready() -> void:
-	_timer = Timer.new()
-	_timer.one_shot = true
-	add_child(_timer)
-	_timer.timeout.connect(_on_timeout)
+func difficulty_multiplier() -> float:
+	var step := maxi(1, roundi(kill_target * difficulty_step))
+	var strong_total := _total(PROFILES[map_tier].strong)
+	return minf(pow(strong_chance_multiplier, floori(float(kills) / step)), 80.0 / strong_total)
+
+
+func _total(weights: Dictionary) -> float:
+	var total := 0.0
+	for weight in weights.values():
+		total += weight
+	return total
+
+
+func spawn_chances() -> Dictionary:
+	var result := {}
+	# Actual percentages, keeping at least 20% commons with extreme settings.
+	var multiplier := difficulty_multiplier()
+	var common: Dictionary = PROFILES[map_tier].common
+	var strong: Dictionary = PROFILES[map_tier].strong
+	for id in common:
+		result[id] = common[id] / _total(common) * (100.0 - _total(strong) * multiplier)
+	for id in strong:
+		result[id] = strong[id] * multiplier
+	return result
+
+
+func pick_enemy() -> String:
+	var roll := _rng.randf_range(0.0, 100.0)
+	var chances := spawn_chances()
+	for id in chances:
+		roll -= chances[id]
+		if roll <= 0:
+			return id
+	return chances.keys().back() # Rounding fallback must also belong to this map.
 
 
 func start(player: Node2D) -> void:
-	if current_wave != 0:
+	if _started:
 		return
+	_started = true
 	_player = player
-	_start_next_wave()
+	_rng.randomize()
+	_emit_progress()
+	_spawn_batch()
 
 
-func _start_next_wave() -> void:
-	current_wave += 1
-	_pending_spawns = WAVE_SIZES[current_wave - 1]
-	_pending_ranged = WAVE_RANGED[current_wave - 1]
-	_pending_heavy = WAVE_HEAVY[current_wave - 1] if heavy_scene != null else 0
-	enemies_remaining = _pending_spawns + _pending_ranged + _pending_heavy
-	wave_started.emit()
-	wave_changed.emit(current_wave, WAVE_SIZES.size())
-	enemies_changed.emit(enemies_remaining)
-	_spawn_pack()
+func _process(delta: float) -> void:
+	if not _started or completed or not is_instance_valid(_player) or _player.current_health <= 0:
+		return
+	_elapsed += delta
+	if _elapsed >= spawn_interval:
+		_elapsed = 0.0
+		_spawn_batch()
 
 
-func _spawn_pack() -> void:
-	var center := _spawn_position()
-	var count := mini(pack_size, _pending_spawns)
+func _spawn_batch() -> void:
+	if completed or not is_instance_valid(_player) or _player.current_health <= 0:
+		return
+	var count := mini(spawn_batch, mini(max_alive - _living.size(), kill_target - kills - _living.size()))
 	for i in count:
-		# Replace two common enemies per pack in later waves; total counts stay the same.
-		var scene := hellhound_scene if current_wave >= hellhound_start_wave and i < 2 and hellhound_scene != null else enemy_scene
-		_spawn_enemy(scene, center + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(0.0, pack_spread))
-	_pending_spawns -= count
-	# One ranged enemy joins alongside each pack until they've all arrived.
-	if _pending_ranged > 0 and ranged_scene != null:
-		_spawn_enemy(ranged_scene, _spawn_position())
-		_pending_ranged -= 1
-	# A single heavy joins late in each wave, outside the normal packs.
-	if _pending_spawns == 0 and _pending_heavy > 0:
-		_spawn_enemy(heavy_scene, _spawn_position())
-		_pending_heavy -= 1
-	if _pending_spawns > 0 or _pending_ranged > 0 or _pending_heavy > 0:
-		_timer.start(spawn_interval)
+		var point := _spawn_position()
+		if not point.is_finite():
+			break # Retry later rather than spawning inside obstacles.
+		_spawn_enemy(pick_enemy(), point)
+	progress_changed.emit(kills, kill_target, _living.size())
 
 
-func _spawn_enemy(scene: PackedScene, at: Vector2) -> void:
-	var enemy := scene.instantiate() as CharacterBody2D
-	enemy.position = at
-	# Wave enemies keep pursuing even if the player moves beyond detection range.
+func _spawn_enemy(id: String, at: Vector2) -> void:
+	var enemy := ENEMIES[id].instantiate() as CharacterBody2D
+	enemy.position = get_parent().to_local(at)
 	enemy.detection_range = INF
-	enemy.died.connect(_on_enemy_died)
+	var instance := enemy.get_instance_id()
+	_living[instance] = enemy
+	enemy.died.connect(_on_enemy_died.bind(instance), CONNECT_ONE_SHOT)
+	enemy.tree_exiting.connect(_on_enemy_removed.bind(instance), CONNECT_ONE_SHOT)
 	get_parent().add_child(enemy)
 
 
 func _spawn_position() -> Vector2:
-	for attempt in range(32):
-		var candidate := _player.global_position + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(160.0, 200.0)
-		if spawn_rect.has_point(candidate) and _is_open(candidate):
+	var camera := _player.get_viewport().get_camera_2d()
+	var half_view := _player.get_viewport_rect().size * 0.5
+	if camera != null:
+		half_view /= camera.zoom
+	var center := camera.get_screen_center_position() if camera != null else _player.global_position
+	var visible_rect := Rect2(center - half_view, half_view * 2).grow(24)
+	var radius := maxf(half_view.x, half_view.y) + 50.0
+	for attempt in 64:
+		var candidate := _player.global_position + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(radius, radius + 100)
+		if attempt >= 32:
+			candidate = Vector2(_rng.randf_range(spawn_rect.position.x, spawn_rect.end.x), _rng.randf_range(spawn_rect.position.y, spawn_rect.end.y))
+		if spawn_rect.has_point(candidate) and not visible_rect.has_point(candidate) and _is_open(candidate):
 			return candidate
-	var inward := _player.global_position.direction_to(spawn_rect.get_center())
-	return (_player.global_position + inward * 180.0).clamp(spawn_rect.position, spawn_rect.end)
+	return Vector2(INF, INF)
 
 
-# True when nothing on the World physics layer (trees, ponds, cliffs) or the
-# enemy body layer overlaps an enemy-sized box at this point.
 func _is_open(point: Vector2) -> bool:
-	if _spawn_check_shape == null:
-		_spawn_check_shape = RectangleShape2D.new()
-		_spawn_check_shape.size = Vector2(48.0, 48.0)
+	if _shape == null:
+		_shape = RectangleShape2D.new()
+		_shape.size = Vector2(48, 48)
 	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = _spawn_check_shape
-	query.transform = Transform2D(0.0, point)
-	# World + Cover + EnemyBodies — don't spawn inside walls, rocks, or packs.
-	query.collision_mask = 1 | 128 | 32
+	query.shape = _shape
+	query.transform = Transform2D(0, point)
+	query.collision_mask = 1 | 32 | 64 | 128 # World, enemies, water/lava, cover.
 	return _player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
-func _on_enemy_died() -> void:
-	enemies_remaining -= 1
-	enemies_changed.emit(enemies_remaining)
-	if enemies_remaining == 0:
-		wave_completed.emit(current_wave)
-		if current_wave < WAVE_SIZES.size():
-			_timer.start(completion_duration)
-		elif _pending_spawns == 0 and _pending_ranged == 0 and _pending_heavy == 0:
-			all_waves_completed.emit()
+func _on_enemy_died(instance: int) -> void:
+	if completed or not _living.has(instance):
+		return
+	_living.erase(instance)
+	kills += 1
+	if kills >= kill_target:
+		completed = true
+	_emit_progress()
+	if completed:
+		level_completed.emit()
 
 
-func _on_timeout() -> void:
-	if _pending_spawns > 0 or _pending_ranged > 0 or _pending_heavy > 0:
-		_spawn_pack()
-	elif enemies_remaining == 0 and current_wave < WAVE_SIZES.size():
-		_start_next_wave()
+func _on_enemy_removed(instance: int) -> void:
+	# Despawning does not award kills; the budget will replace removed enemies.
+	if _living.erase(instance) and is_inside_tree():
+		progress_changed.emit(kills, kill_target, _living.size())
+
+
+func _emit_progress() -> void:
+	progress_changed.emit(kills, kill_target, _living.size())
+	chances_changed.emit(spawn_chances(), difficulty_multiplier())

@@ -10,7 +10,7 @@ func check() -> void:
 	current_scene = arena
 	assert(not arena.player.god_mode)
 	for attack in 2:
-		arena.spawn_enemy(5, 1, Vector2.ZERO)
+		arena.spawn_enemy(arena.ENEMIES.keys().find("Hellhound"), 1, Vector2.ZERO)
 		var hound = get_nodes_in_group("enemies")[0]
 		arena.player.position = Vector2(28, 0) if attack == 0 else Vector2(65, 0)
 		arena.player._hit_invuln_time_remaining = 0
@@ -42,24 +42,6 @@ func check() -> void:
 		await create_timer(1.5).timeout
 		paused = true
 		assert(not is_instance_valid(hound))
-	var waves = load("res://levels/wave_controller.gd").new()
-	arena.add_child(waves)
-	waves.start(arena.player)
-	while waves._pending_spawns > 0:
-		waves._spawn_pack()
-	for enemy in get_nodes_in_group("enemies"):
-		assert(enemy.get_script() != load("res://enemies/hellhound.gd"))
-	arena.clear_arena()
-	await process_frame
-	waves._start_next_wave()
-	while waves._pending_spawns > 0:
-		waves._spawn_pack()
-	assert(waves.enemies_remaining == 35)
-	var hounds := 0
-	for enemy in get_nodes_in_group("enemies"):
-		if enemy.get_script() == load("res://enemies/hellhound.gd"):
-			hounds += 1
-	assert(hounds == 12)
 	# Default damage can defeat the player and opens the reset menu.
 	arena.player._hit_invuln_time_remaining = 0
 	arena.player.take_damage(100)

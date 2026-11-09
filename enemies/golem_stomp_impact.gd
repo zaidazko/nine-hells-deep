@@ -9,7 +9,7 @@ var cracks: Array[PackedVector2Array] = []
 
 func _ready() -> void:
 	add_to_group("combat_effects")
-	z_index = -1
+	z_index = 0 # Combat effects render over ground pickups.
 	for i in 9:
 		var direction := Vector2.RIGHT.rotated(TAU * i / 9.0 + randf_range(-0.15, 0.15))
 		var side := direction.orthogonal()
