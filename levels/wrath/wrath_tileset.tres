@@ -1,7 +1,7 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://j7xf1v5hu6po"]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/wrath/wrath_terrain.png" id="1_pwaw2"]
-[ext_resource type="Texture2D" path="res://assets/tiles/wrath/wrath_details.png" id="2_nyl27"]
+[ext_resource type="Texture2D" uid="uid://bi4ospke4ueas" path="res://assets/tiles/wrath/wrath_terrain.png" id="1_pwaw2"]
+[ext_resource type="Texture2D" uid="uid://dv3erf1lgbl00" path="res://assets/tiles/wrath/wrath_details.png" id="2_nyl27"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ehhou"]
 texture = ExtResource("1_pwaw2")
