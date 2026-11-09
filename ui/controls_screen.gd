@@ -3,7 +3,7 @@ extends Control
 
 
 # The level to load when the player is ready
-const GAME_SCENE := "res://levels/wrath/wrath.tscn"
+const GAME_SCENE := "res://levels/limbo/limbo.tscn"
 
 # Becomes true once we've started loading the game, so extra key presses
 # in the same moment don't try to switch scenes a second time.

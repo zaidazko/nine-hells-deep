@@ -52,6 +52,8 @@ func _ready() -> void:
 	if trigger != null:
 		trigger.area_entered.connect(_on_boss_trigger_entered)
 
+	_add_map_bounds()
+
 	if _camera == null:
 		return
 
@@ -65,8 +67,39 @@ func _ready() -> void:
 	_camera.make_current()
 
 
+## Invisible walls on the World physics layer so bodies can't walk off the tilemap.
+func _add_map_bounds() -> void:
+	if map_pixel_width <= 0 or map_pixel_height <= 0:
+		return
+	if get_node_or_null("MapBounds") != null:
+		return
+
+	var bounds := StaticBody2D.new()
+	bounds.name = "MapBounds"
+	bounds.collision_layer = 1
+	bounds.collision_mask = 0
+	add_child(bounds)
+
+	const THICKNESS := 64.0
+	var w := float(map_pixel_width)
+	var h := float(map_pixel_height)
+	_add_bound_rect(bounds, Rect2(-THICKNESS, -THICKNESS, w + THICKNESS * 2.0, THICKNESS))
+	_add_bound_rect(bounds, Rect2(-THICKNESS, h, w + THICKNESS * 2.0, THICKNESS))
+	_add_bound_rect(bounds, Rect2(-THICKNESS, 0.0, THICKNESS, h))
+	_add_bound_rect(bounds, Rect2(w, 0.0, THICKNESS, h))
+
+
+func _add_bound_rect(parent: StaticBody2D, rect: Rect2) -> void:
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = rect.size
+	shape.shape = box
+	shape.position = rect.get_center()
+	parent.add_child(shape)
+
+
 # Leaning instead of zooming out keeps every sprite pixel-perfect; at fractional zoom
-# the 320x180 viewport drops rows of pixels and sprites wobble as they move.
+# the 448x252 viewport drops rows of pixels and sprites wobble as they move.
 func _physics_process(delta: float) -> void:
 	if _camera == null or (_boss == null and _camera_lean.is_zero_approx()):
 		return
