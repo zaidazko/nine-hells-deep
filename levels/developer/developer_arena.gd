@@ -1,0 +1,257 @@
+extends Node2D
+
+# Add new enemy scenes here; upgrade buttons follow leveling.gd automatically.
+const ENEMIES := {
+	"Chort": preload("res://enemies/enemy.tscn"),
+	"Swarmer": preload("res://enemies/swarmer.tscn"),
+	"Demoness": preload("res://enemies/demoness.tscn"),
+	"Black Knight": preload("res://enemies/black_knight.tscn"),
+	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
+	"Hellhound": preload("res://enemies/hellhound.tscn"),
+	"Warlock": preload("res://enemies/warlock.tscn"),
+	"Hellbat": preload("res://enemies/hellbat.tscn"),
+}
+const PLAYER := preload("res://player/player.tscn")
+const TEST_PLAYER := preload("res://levels/developer/testing_player.gd")
+const LEVELING := preload("res://levels/leveling.gd")
+const KNIVES := preload("res://abilities/orbiting_knives.gd")
+const HALF_SIZE := 1600
+
+var player: CharacterBody2D
+var leveling: Node
+var menu: PanelContainer
+var status: Label
+var enemy_choice: OptionButton
+var spawn_count: SpinBox
+var knives: Node2D
+var upgrade_buttons := {}
+var health_label: Label
+var health_bar: ProgressBar
+
+
+func _ready() -> void:
+	music.stop(0.0)
+	_build_floor()
+	player = PLAYER.instantiate()
+	player.set_script(TEST_PLAYER)
+	# The lab supplies its own health readout and death/reset controls.
+	var hud := player.get_node("PlayerHUD")
+	player.remove_child(hud)
+	hud.free()
+	add_child(player)
+	var camera := player.get_node("Camera2D") as Camera2D
+	camera.limit_left = -HALF_SIZE
+	camera.limit_top = -HALF_SIZE
+	camera.limit_right = HALF_SIZE
+	camera.limit_bottom = HALF_SIZE
+	leveling = LEVELING.new()
+	add_child(leveling)
+	leveling.setup(player)
+	# No XP drops or random upgrade popups in the lab.
+	leveling.remove_from_group("leveling")
+	knives = KNIVES.new()
+	player.add_child(knives)
+	_build_menu()
+	player.died.connect(func():
+		menu.show()
+		get_tree().paused = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		status.text = "Player defeated. Reset arena to respawn."
+	)
+	add_child(preload("res://ui/crosshair.tscn").instantiate())
+	toggle_menu()
+
+
+func _build_floor() -> void:
+	var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	for i in 32:
+		image.set_pixel(i, 0, Color(0.94, 0.94, 0.94))
+		image.set_pixel(0, i, Color(0.94, 0.94, 0.94))
+	var atlas := TileSetAtlasSource.new()
+	atlas.texture = ImageTexture.create_from_image(image)
+	atlas.texture_region_size = Vector2i(32, 32)
+	atlas.create_tile(Vector2i.ZERO)
+	var tiles := TileSet.new()
+	tiles.tile_size = Vector2i(32, 32)
+	tiles.add_source(atlas, 0)
+	var floor_layer := TileMapLayer.new()
+	floor_layer.name = "WhiteTileMap"
+	floor_layer.tile_set = tiles
+	floor_layer.z_index = -10
+	for x in range(-50, 50):
+		for y in range(-50, 50):
+			floor_layer.set_cell(Vector2i(x, y), 0, Vector2i.ZERO)
+	add_child(floor_layer)
+	for side in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+		var wall := StaticBody2D.new()
+		wall.position = side * (HALF_SIZE + 16)
+		var shape := CollisionShape2D.new()
+		var rectangle := RectangleShape2D.new()
+		rectangle.size = Vector2(32, HALF_SIZE * 2 + 64) if side.x else Vector2(HALF_SIZE * 2 + 64, 32)
+		shape.shape = rectangle
+		wall.add_child(shape)
+		add_child(wall)
+
+
+func _build_menu() -> void:
+	var ui := CanvasLayer.new()
+	ui.layer = 20
+	ui.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(ui)
+	var hint := Label.new()
+	hint.text = "DEV LAB | Tab: tools | 1-8: spawn at cursor | C: clear | 0: menu"
+	hint.add_theme_font_size_override("font_size", 7)
+	hint.add_theme_color_override("font_color", Color.BLACK)
+	hint.position = Vector2(4, 2)
+	ui.add_child(hint)
+	health_bar = ProgressBar.new()
+	health_bar.position = Vector2(4, 14)
+	health_bar.size = Vector2(90, 9)
+	health_bar.show_percentage = false
+	health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(health_bar)
+	health_label = Label.new()
+	health_label.position = Vector2(100, 12)
+	health_label.add_theme_font_size_override("font_size", 9)
+	health_label.add_theme_color_override("font_color", Color.BLACK)
+	ui.add_child(health_label)
+	player.health_changed.connect(_update_health)
+	_update_health(player.current_health, player.max_health)
+	menu = PanelContainer.new()
+	menu.position = Vector2(10, 28)
+	menu.size = Vector2(300, 142)
+	var theme := Theme.new()
+	theme.default_font_size = 9
+	menu.theme = theme
+	ui.add_child(menu)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	menu.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	status = Label.new()
+	status.text = "Testing tools (paused) | Damage enabled"
+	rows.add_child(status)
+	var spawn_row := HBoxContainer.new()
+	rows.add_child(spawn_row)
+	enemy_choice = OptionButton.new()
+	for enemy_name in ENEMIES:
+		enemy_choice.add_item(enemy_name)
+	spawn_row.add_child(enemy_choice)
+	spawn_count = SpinBox.new()
+	spawn_count.min_value = 1
+	spawn_count.max_value = 30
+	spawn_count.value = 1
+	spawn_row.add_child(spawn_count)
+	_button(spawn_row, "Spawn", func():
+		spawn_enemy(enemy_choice.selected, int(spawn_count.value), player.position + Vector2(90, 0))
+	)
+	var actions := HBoxContainer.new()
+	rows.add_child(actions)
+	_button(actions, "Clear", clear_arena)
+	_button(actions, "Heal", func():
+		if player.current_health > 0:
+			player.current_health = player.max_health
+			player.health_changed.emit(player.current_health, player.max_health)
+			status.text = "Health restored: %d" % player.max_health
+	)
+	_button(actions, "Reset arena", func():
+		get_tree().paused = false
+		get_tree().reload_current_scene.call_deferred()
+	)
+	_button(actions, "Resume", toggle_menu)
+	var god := CheckButton.new()
+	god.text = "Invincibility"
+	god.button_pressed = player.god_mode
+	god.toggled.connect(func(enabled: bool): player.god_mode = enabled)
+	rows.add_child(god)
+	var orbit := CheckButton.new()
+	orbit.text = "Orbiting knives (3)"
+	orbit.toggled.connect(func(enabled: bool): knives.setStats(3 if enabled else 0, 3.0, 3.5))
+	rows.add_child(orbit)
+	for id in LEVELING.upgrades:
+		var button := _button(rows, "", _upgrade.bind(id))
+		upgrade_buttons[id] = button
+		_update_upgrade_button(id)
+	var note := Label.new()
+	note.text = "1 Chort / 2 Swarmer / 3 Demoness\n4 Knight / 5 Golem / 6 Hellhound / 7 Warlock\n8 Hellbat\nWASD move / LMB shoot / RMB slash / Space roll\nReset clears upgrades. Entering lab ends the current run."
+	note.add_theme_font_size_override("font_size", 8)
+	rows.add_child(note)
+	menu.hide()
+
+
+func _button(parent: Node, caption: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+
+func _update_health(current: float, maximum: float) -> void:
+	health_bar.max_value = maximum
+	health_bar.value = current
+	health_label.text = "HP %d / %d" % [ceili(current), ceili(maximum)]
+
+
+func _upgrade(id: String) -> void:
+	if not leveling.isAvailable(id):
+		return
+	var next: int = leveling.upgradeLevels.get(id, 0) + 1
+	leveling.upgradeLevels[id] = next
+	leveling.apply(id, next)
+	_update_upgrade_button(id)
+
+
+func _update_upgrade_button(id: String) -> void:
+	var data: Dictionary = LEVELING.upgrades[id]
+	var current: int = leveling.upgradeLevels.get(id, 0)
+	var button: Button = upgrade_buttons[id]
+	button.text = "%s  %d/%d  [+]" % [data.name, current, data.values.size()]
+	button.disabled = current == data.values.size()
+
+
+func toggle_menu() -> void:
+	if player.current_health <= 0:
+		return
+	menu.visible = not menu.visible
+	get_tree().paused = menu.visible
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_HIDDEN
+	if menu.visible:
+		status.text = "Paused | HP %d/%d | Enemies %d" % [player.current_health, player.max_health, get_tree().get_nodes_in_group("enemies").size()]
+	else:
+		get_viewport().gui_release_focus()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode >= KEY_1 and event.keycode <= KEY_8:
+		spawn_enemy(event.keycode - KEY_1, 1, get_global_mouse_position())
+	elif event.keycode == KEY_C:
+		clear_arena()
+
+
+func spawn_enemy(index: int, count: int, at: Vector2) -> void:
+	var packed: PackedScene = ENEMIES.values()[index]
+	for i in count:
+		var enemy := packed.instantiate() as CharacterBody2D
+		var offset := Vector2.RIGHT.rotated(TAU * i / count) * (24.0 if count > 1 else 0.0)
+		enemy.position = (at + offset).clamp(Vector2.ONE * (-HALF_SIZE + 48), Vector2.ONE * (HALF_SIZE - 48))
+		enemy.detection_range = INF
+		add_child(enemy)
+	status.text = "Spawned %d %s. Tab to resume." % [count, ENEMIES.keys()[index]]
+
+
+func clear_arena() -> void:
+	get_tree().call_group("combat_effects", "queue_free")
+	# Projectiles, dying enemies and footprints are root children too.
+	for child in get_children():
+		if (child is CharacterBody2D and child != player) or child is Area2D or child is ColorRect or child.get_script() == preload("res://projectiles/arc_wave.gd"):
+			child.queue_free()
+	status.text = "Arena cleared."
+
+
