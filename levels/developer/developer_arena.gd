@@ -2,7 +2,6 @@ extends Node2D
 
 # Add new enemy scenes here; upgrade buttons follow leveling.gd automatically.
 const ENEMIES := {
-	"Chort": preload("res://enemies/enemy.tscn"),
 	"Swarmer": preload("res://enemies/swarmer.tscn"),
 	"Demoness": preload("res://enemies/demoness.tscn"),
 	"Black Knight": preload("res://enemies/black_knight.tscn"),
@@ -27,6 +26,7 @@ var knives: Node2D
 var upgrade_buttons := {}
 var health_label: Label
 var health_bar: ProgressBar
+var coin_label: Label
 
 
 func _ready() -> void:
@@ -100,7 +100,7 @@ func _build_menu() -> void:
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
 	var hint := Label.new()
-	hint.text = "DEV LAB | Tab: tools | 1-8: spawn at cursor | C: clear | 0: menu"
+	hint.text = "DEV LAB | Tab: tools | 1-7: spawn at cursor | C: clear | 0: menu"
 	hint.add_theme_font_size_override("font_size", 7)
 	hint.add_theme_color_override("font_color", Color.BLACK)
 	hint.position = Vector2(4, 2)
@@ -118,6 +118,23 @@ func _build_menu() -> void:
 	ui.add_child(health_label)
 	player.health_changed.connect(_update_health)
 	_update_health(player.current_health, player.max_health)
+	var coin_icon := TextureRect.new()
+	coin_icon.position = Vector2(198, 11)
+	coin_icon.size = Vector2(8, 8)
+	coin_icon.texture = preload("res://pickups/coin_icon.tres")
+	coin_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	coin_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(coin_icon)
+	coin_label = Label.new()
+	coin_label.position = Vector2(210, 12)
+	coin_label.add_theme_font_override("font", preload("res://assets/fonts/tiny/tiny_3x5.fnt"))
+	coin_label.add_theme_font_size_override("font_size", 6)
+	coin_label.add_theme_color_override("font_color", Color(0.55, 0.35, 0.03))
+	coin_label.text = "COINS 0"
+	ui.add_child(coin_label)
+	player.coins_changed.connect(func(total: int): coin_label.text = "COINS %d" % total)
 	menu = PanelContainer.new()
 	menu.position = Vector2(10, 28)
 	menu.size = Vector2(300, 142)
@@ -176,7 +193,7 @@ func _build_menu() -> void:
 		upgrade_buttons[id] = button
 		_update_upgrade_button(id)
 	var note := Label.new()
-	note.text = "1 Chort / 2 Swarmer / 3 Demoness\n4 Knight / 5 Golem / 6 Hellhound / 7 Warlock\n8 Hellbat\nWASD move / LMB shoot / RMB slash / Space roll\nReset clears upgrades. Entering lab ends the current run."
+	note.text = "1 Swarmer / 2 Demoness / 3 Knight\n4 Golem / 5 Hellhound / 6 Warlock / 7 Hellbat\nWASD move / LMB shoot / RMB slash / Space roll\nReset clears upgrades. Entering lab ends the current run."
 	note.add_theme_font_size_override("font_size", 8)
 	rows.add_child(note)
 	menu.hide()
@@ -229,7 +246,7 @@ func toggle_menu() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode >= KEY_1 and event.keycode <= KEY_8:
+	if event.keycode >= KEY_1 and event.keycode <= KEY_7:
 		spawn_enemy(event.keycode - KEY_1, 1, get_global_mouse_position())
 	elif event.keycode == KEY_C:
 		clear_arena()
@@ -248,6 +265,7 @@ func spawn_enemy(index: int, count: int, at: Vector2) -> void:
 
 func clear_arena() -> void:
 	get_tree().call_group("combat_effects", "queue_free")
+	get_tree().call_group("pickups", "queue_free")
 	# Projectiles, dying enemies and footprints are root children too.
 	for child in get_children():
 		if (child is CharacterBody2D and child != player) or child is Area2D or child is ColorRect or child.get_script() == preload("res://projectiles/arc_wave.gd"):

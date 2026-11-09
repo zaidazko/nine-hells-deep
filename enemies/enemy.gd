@@ -2,8 +2,11 @@ extends CharacterBody2D
 
 signal died
 
+const COIN_SCENE := preload("res://pickups/coin.tscn")
+
 @export var max_health: float = 10.0
 @export var xpValue:int = 1
+@export_range(0.0, 1.0, 0.01) var coin_drop_chance := 0.1
 @export var movement_speed: float = 40.0
 @export var detection_range: float = 500.0
 @export var attack_range: float = 140.0
@@ -14,8 +17,7 @@ signal died
 @export var hit_pause_duration: float = 0.0
 @export var death_sound: String = "enemyDeath"
 
-# The chort sprite (replaced the old red square "Visual" Polygon2D).
-# Its animations ("idle" and "run") live in enemies/chort_frames.tres.
+# Shared enemy base; concrete enemy scenes supply their own animation frames.
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var projectile_spawn: Marker2D = $ProjectileSpawn
 
@@ -49,7 +51,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-# Picks the animation and which way the chort faces, based on where it's walking.
+# Picks animation and facing direction based on movement.
 # Uses chase_velocity (not velocity) so getting knocked back doesn't flip it around.
 func _update_animation(chase_velocity: Vector2) -> void:
 	# Walking toward the player -> "run". Standing still -> "idle".
@@ -59,7 +61,7 @@ func _update_animation(chase_velocity: Vector2) -> void:
 	else:
 		sprite.play("run")
 
-	# The chort art faces right. flip_h mirrors it so it faces left.
+	# The default art faces right. flip_h mirrors it so it faces left.
 	# Only change direction when moving sideways, so walking straight
 	# up or down keeps whichever way it was already facing.
 	if chase_velocity.x < 0.0:
@@ -87,7 +89,20 @@ func _die() -> void:
 	died.emit()
 	sfx.play(death_sound, global_position)
 	get_tree().call_group("leveling", "dropXp",global_position, xpValue)
+	_drop_coin()
 	_despawn()
+
+
+func _drop_coin() -> void:
+	if randf() >= coin_drop_chance:
+		return
+	var parent := get_tree().current_scene as Node2D
+	if parent == null:
+		return
+	var coin := COIN_SCENE.instantiate() as Node2D
+	# Offset slightly so simultaneous XP and coin drops remain distinguishable.
+	coin.position = parent.to_local(global_position + Vector2(5, 0))
+	parent.add_child.call_deferred(coin)
 
 
 # Override to play a death animation before freeing.

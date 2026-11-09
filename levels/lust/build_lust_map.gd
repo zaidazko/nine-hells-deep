@@ -191,6 +191,7 @@ func _build_scene() -> Node2D:
 	var waves := Node.new()
 	waves.name = "WaveController"
 	waves.set_script(load(WAVE_SCRIPT))
+	waves.set("map_tier", 1)
 	waves.set("spawn_rect", wave_rect.grow(-48.0))
 	_add(root, waves)
 

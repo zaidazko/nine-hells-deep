@@ -115,6 +115,7 @@ color_ramp = SubResource("Gradient_tf70x")
 
 [node name="WaveController" type="Node" parent="." unique_id=2116680038]
 script = ExtResource("6_6x7fm")
+map_tier = 2
 spawn_rect = Rect2(48, 544, 704, 704)
 
 [node name="CrosshairLayer" type="CanvasLayer" parent="." unique_id=537006516 instance=ExtResource("7_epgn0")]

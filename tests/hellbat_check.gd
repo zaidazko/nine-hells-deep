@@ -8,7 +8,7 @@ func check() -> void:
 	var arena = load("res://levels/developer/developer_arena.tscn").instantiate()
 	root.add_child(arena)
 	current_scene = arena
-	arena.spawn_enemy(7, 1, Vector2.ZERO)
+	arena.spawn_enemy(arena.ENEMIES.keys().find("Hellbat"), 1, Vector2.ZERO)
 	var bat = get_nodes_in_group("enemies")[0]
 	arena.player.position = Vector2(28, 0)
 	bat._start_attack(0)

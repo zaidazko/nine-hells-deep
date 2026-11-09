@@ -9,7 +9,7 @@ func check() -> void:
 	var arena = load("res://levels/developer/developer_arena.tscn").instantiate()
 	root.add_child(arena)
 	current_scene = arena
-	arena.spawn_enemy(4, 1, Vector2.ZERO)
+	arena.spawn_enemy(arena.ENEMIES.keys().find("Flame Golem"), 1, Vector2.ZERO)
 	var golem = get_nodes_in_group("enemies")[0]
 	assert(golem.max_health == 120.0)
 	golem.take_damage(5.0, Vector2.RIGHT, 300.0)
@@ -59,18 +59,5 @@ func check() -> void:
 	paused = false
 	await create_timer(2.0).timeout
 	assert(not is_instance_valid(golem))
-	# Wave accounting includes one heavy per wave, fewer than the ranged count.
-	var waves = load("res://levels/wave_controller.gd").new()
-	arena.add_child(waves)
-	waves.start(arena.player)
-	assert(waves.enemies_remaining == 18)
-	while waves._pending_spawns > 0:
-		waves._spawn_pack()
-	assert(waves._pending_heavy == 0)
-	var heavies := 0
-	for enemy in get_nodes_in_group("enemies"):
-		if enemy.get_script() == load("res://enemies/flame_golem.gd"):
-			heavies += 1
-	assert(heavies == 1)
 	print("FLAME GOLEM CHECKS PASSED")
 	quit()

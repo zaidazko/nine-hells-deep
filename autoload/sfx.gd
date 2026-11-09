@@ -18,7 +18,6 @@ const sounds := {
 	"enemyShoot":{"volumeDb":-6.0,"pitchJitter":0.06, "maxVoices":4},
 	"enemyHit": {"volumeDb": -3.0, "pitchJitter":0.08,"maxVoices":4},
 	"enemyDeath":{"volumeDb":0.0, "pitchJitter": 0.05,"maxVoices":3},
-	"chortDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
 	"demonessDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
 	"swarmerDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
 	"blackKnightDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},

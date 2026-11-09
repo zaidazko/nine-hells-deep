@@ -3,6 +3,7 @@ extends CharacterBody2D
 signal health_changed(current: float, maximum: float)
 signal died
 signal slash_unlocked
+signal coins_changed(total: int)
 
 const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
@@ -44,6 +45,7 @@ const FOOT_OFFSET := Vector2(-1, 11)
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 
 var current_health: float
+var coins := 0
 var facing_direction := Vector2.DOWN
 var fire_cooldown := 0.0
 var last_move_direction := Vector2.DOWN
@@ -162,6 +164,13 @@ func unlock_slash() -> void:
 		return
 	has_slash = true
 	slash_unlocked.emit()
+
+
+func add_coins(amount: int) -> void:
+	if amount <= 0 or _is_dead:
+		return
+	coins += amount
+	coins_changed.emit(coins)
 
 
 func add_max_health(amount: float) -> void:

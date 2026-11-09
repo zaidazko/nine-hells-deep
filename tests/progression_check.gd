@@ -1,0 +1,119 @@
+extends SceneTree
+
+var completions := 0
+
+func _initialize() -> void:
+	check.call_deferred()
+
+
+func check() -> void:
+	var controller = load("res://levels/wave_controller.gd").new()
+	# Profiles contain only enemies already introduced on the current map.
+	var allowed := [
+		["Swarmer", "Demoness", "Hellhound"],
+		["Swarmer", "Demoness", "Hellhound", "Warlock", "Hellbat"],
+		["Swarmer", "Demoness", "Hellhound", "Warlock", "Hellbat", "Flame Golem"],
+	]
+	for tier in 3:
+		controller.map_tier = tier
+		for kills in [0, 29, 30, 59, 60, 89, 90, 99]:
+			controller.kills = kills
+			var chances: Dictionary = controller.spawn_chances()
+			assert(chances.size() == allowed[tier].size())
+			var total := 0.0
+			for id in chances:
+				assert(id in allowed[tier])
+				total += chances[id]
+			assert(is_equal_approx(total, 100.0))
+			for id in controller.PROFILES[tier].strong:
+				var base: float = controller.PROFILES[tier].strong[id]
+				assert(is_equal_approx(chances[id], base * pow(1.5, floori(kills / 30.0))))
+		for kills in [0, 90]:
+			controller.kills = kills
+			controller._rng.seed = 1234
+			var counts := {}
+			for i in 20000:
+				var id: String = controller.pick_enemy()
+				assert(id in allowed[tier])
+				counts[id] = counts.get(id, 0) + 1
+			for id in controller.spawn_chances():
+				assert(absf(counts[id] / 200.0 - controller.spawn_chances()[id]) < 1.0)
+		# Aggressive custom difficulty must still normalize and keep commons.
+		controller.kills = 10000
+		assert(is_equal_approx(controller._total(controller.spawn_chances()), 100.0))
+	assert(not controller.ENEMIES.has("Chort"))
+	assert(not controller.ENEMIES.has("Black Knight"))
+	controller.map_tier = 0
+	controller.kills = 0
+
+	var arena = load("res://levels/developer/developer_arena.tscn").instantiate()
+	root.add_child(arena)
+	current_scene = arena
+	arena.player.god_mode = true
+	controller.spawn_rect = Rect2(-1400, -1400, 2800, 2800)
+	arena.add_child(controller)
+	controller.level_completed.connect(func(): completions += 1)
+	controller.start(arena.player)
+	await process_frame
+	for i in 20:
+		controller._spawn_batch()
+	assert(controller._living.size() == controller.max_alive)
+	# Clearing an enemy replaces its slot but never increments the kill counter.
+	controller._living.values()[0].queue_free()
+	await process_frame
+	assert(controller.kills == 0 and controller._living.size() == controller.max_alive - 1)
+	controller._spawn_batch()
+	assert(controller._living.size() == controller.max_alive)
+	for i in 100:
+		assert(not controller._living.is_empty())
+		var enemy: Node = controller._living.values()[0]
+		var id := enemy.get_instance_id()
+		enemy.died.emit()
+		controller._on_enemy_died(id) # Repeated notifications must not double-count.
+		enemy.queue_free()
+		await process_frame
+		assert(controller.kills == i + 1)
+		controller._spawn_batch()
+		assert(controller._living.size() <= controller.max_alive)
+		assert(controller.kills + controller._living.size() <= controller.kill_target)
+	assert(controller.completed and completions == 1 and controller._living.is_empty())
+	controller._process(10)
+	assert(controller._living.is_empty() and completions == 1)
+	arena.queue_free()
+	await process_frame
+	current_scene = null
+	paused = false
+
+	# All authored maps wire progression and the kill counter correctly.
+	for path in ["res://levels/limbo/limbo.tscn", "res://levels/lust/lust.tscn", "res://levels/wrath/wrath.tscn", "res://levels/test_map.tscn"]:
+		var map = load(path).instantiate()
+		root.add_child(map)
+		current_scene = map
+		paused = true
+		await process_frame
+		await process_frame
+		var hud = map.get_node("Player/PlayerHUD")
+		assert(hud.wave_counter.text == "KILLS 0/100")
+
+		var progression = map.get_node("WaveController")
+		var expected_tier := 2 if "wrath" in path else (1 if "lust" in path else 0)
+		assert(progression.map_tier == expected_tier)
+		assert(not hud.has_node("SpawnChances"))
+		for id in progression.spawn_chances():
+			assert(id in allowed[expected_tier])
+		var strongest: String = progression.PROFILES[expected_tier].strong.keys()[0]
+		var baseline: float = progression.PROFILES[expected_tier].strong[strongest]
+		progression.kills = 30
+		progression._emit_progress()
+		assert(is_equal_approx(progression.spawn_chances()[strongest], baseline * 1.5))
+		assert(hud.wave_counter.text == "KILLS 30/100")
+		map._on_level_completed()
+		assert(hud.wave_message.text == "LEVEL CLEARED")
+		if map.has_node("BossGate"):
+			assert(not map.get_node("BossGate").is_open)
+		map.queue_free()
+		await process_frame
+		current_scene = null
+		paused = false
+	print("PROGRESSION CHECKS PASSED")
+	quit()

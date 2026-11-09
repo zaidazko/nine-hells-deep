@@ -15,18 +15,10 @@ const UNLOCK_MESSAGE_TIME := 3.0
 @onready var wave_message: Label = $WaveMessage
 
 
-func update_wave(current: int, total: int) -> void:
+func update_progress(kills: int, target: int, alive: int) -> void:
 	$WaveCounters.show()
-	wave_counter.text = "WAVE %d/%d" % [current, total]
-
-
-func update_enemies(remaining: int) -> void:
-	enemy_counter.text = "ENEMIES LEFT: %d" % remaining
-
-
-func show_wave_completed(wave: int) -> void:
-	wave_message.text = "wave %d completed!" % wave
-	wave_message.show()
+	wave_counter.text = "KILLS %d/%d" % [kills, target]
+	enemy_counter.text = "ALIVE: %d" % alive
 
 
 func hide_wave_message() -> void:
@@ -59,12 +51,18 @@ func _ready() -> void:
 	player.connect("health_changed", _on_health_changed)
 	player.connect("died", _on_player_died)
 	player.connect("slash_unlocked", _on_slash_unlocked)
+	player.coins_changed.connect(_on_coins_changed)
+	_on_coins_changed(player.coins)
 	restart_button.pressed.connect(_restart)
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
 	_set_fill(health_bar, health_fill, current / maxf(maximum, 1.0))
 	health_label.text = "%d/%d" % [ceili(current), roundi(maximum)]
+
+
+func _on_coins_changed(total: int) -> void:
+	$CoinLabel.text = "COINS %d" % total
 
 
 func update_xp(current: int, needed: int, level: int) -> void:
