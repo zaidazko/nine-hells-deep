@@ -65,15 +65,7 @@ func _get_chase_velocity() -> Vector2:
 
 
 func _get_separation() -> Vector2:
-	var push := Vector2.ZERO
-	for other: Node2D in get_tree().get_nodes_in_group("enemies"):
-		if other == self:
-			continue
-		var away := global_position - other.global_position
-		var distance := away.length()
-		if distance < separation_radius and distance > 0.01:
-			push += away / distance * (1.0 - distance / separation_radius)
-	return push * separation_strength
+	return EnemySpatialGrid.separation_force(self, separation_radius, separation_strength)
 
 
 func _update_animation(chase_velocity: Vector2) -> void:
