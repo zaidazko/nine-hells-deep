@@ -48,3 +48,7 @@ func _play_shop_animation(moving: bool) -> void:
 func set_halo_shards(_count: int, _radius: float = 18.0) -> void:
 	# Ownership is kept by Leveling; the next combat scene creates the actual shards.
 	pass
+
+
+func set_orbiting_knives(_count: int, _damage: float = 3.0, _spin: float = 3.5) -> void:
+	pass

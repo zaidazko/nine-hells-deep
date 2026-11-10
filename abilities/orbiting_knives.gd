@@ -51,5 +51,6 @@ func tryHit(target:Node)->void:
 	lastHit[id]=clock
 
 	var multiplier:float = get_parent().get("damageMultiplier") if get_parent().get("damageMultiplier")!=null else 1.0
+	var outgoing: float = get_parent().get("boon_outgoing_mult") if get_parent().get("boon_outgoing_mult") != null else 1.0
 	var direction:Vector2=(target.global_position-global_position).normalized()
-	target.call("take_damage", damage*multiplier, direction,knockback)
+	target.call("take_damage", damage*multiplier*outgoing, direction,knockback)

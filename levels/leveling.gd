@@ -57,6 +57,10 @@ const upgrades := {
 		"values":[0.20,0.40,0.60,0.80,1.00,1.25,1.50,1.80],
 		"icon_color":"White", "icon_index":11,
 		"text":["+20% XP grab range","+40% XP grab range","+60% XP grab range","+80% XP grab range","+100% XP grab range","+125% XP grab range","+150% XP grab range","+180% XP grab range"]},
+	"orbitingKnives":{"name":"Orbiting Knives", "rarity":"common",
+		"values":[[1,3.0,3.5],[2,3.0,3.5],[2,3.6,3.5],[3,3.9,3.5],[4,4.2,5.0]],
+		"icon_color":"White", "icon_index":8,
+		"text":["1 knife","2 knives","2 knives, +20% dmg","3 knives, +30% dmg","4 knives, +40% dmg, faster spin"]},
 	"slash":{"name":"Slash", "rarity":"rare", "values":[[1.0,1.0],[0.8,1.2],[0.65,1.4],[0.5,1.6]],
 		"icon_color":"Yellow", "icon_index":15,
 		"text":["right click to slash","0.8s cooldown, +20% dmg","0.65s cooldown, +40% dmg","0.5s cooldown, +60% dmg"]},
@@ -231,6 +235,40 @@ func offerChoices()->void:
 	choicesReady.emit(choices)
 
 
+const DEFENSIVE_IDS := ["vitality", "speedBoost", "lightweight", "leaper", "bloodRegen", "emergencyHeal", "guardianShield", "secondChance"]
+const KILL_SKIP := ["bloodRegen", "secondChance"]
+
+
+func reward_offers(offensive: bool) -> Array:
+	var pool: Array = []
+	for id in upgrades:
+		if not isAvailable(id):
+			continue
+		if offensive:
+			var rarity: String = str(upgrades[id].rarity)
+			if rarity != "epic" and rarity != "legendary":
+				continue
+			if id in KILL_SKIP:
+				continue
+		elif not DEFENSIVE_IDS.has(id):
+			continue
+		pool.append(id)
+	pool.shuffle()
+	var choices: Array = []
+	for id in pool:
+		if choices.size() >= 3:
+			break
+		var next_level: int = upgradeLevels.get(id, 0) + 1
+		choices.append({
+			"id": id,
+			"name": upgrades[id].name,
+			"rarity": upgrades[id].rarity,
+			"level": next_level,
+			"text": upgrades[id].text[next_level - 1],
+		})
+	return choices
+
+
 func get_owned_rare() -> String:
 	for id in upgradeLevels:
 		if upgrades[id].rarity == "rare" and upgradeLevels[id] > 0:
@@ -294,6 +332,9 @@ func _clear_upgrade_effects(id: String) -> void:
 		"haloShards":
 			if player.has_method("clear_halo_shards"):
 				player.clear_halo_shards()
+		"orbitingKnives":
+			if player.has_method("set_orbiting_knives"):
+				player.set_orbiting_knives(0)
 		"soulReach":
 			player.xp_magnet_multiplier = 1.0
 
@@ -374,6 +415,9 @@ func apply(id:String, upgradeLevel:int)->void:
 		"haloShards":
 			if player.has_method("set_halo_shards"):
 				player.set_halo_shards(int(value[0]), float(value[1]))
+		"orbitingKnives":
+			if player.has_method("set_orbiting_knives"):
+				player.set_orbiting_knives(int(value[0]), float(value[1]), float(value[2]))
 		"piercingStare":
 			player.bullet_pierce = value
 		"bulletHeaven":

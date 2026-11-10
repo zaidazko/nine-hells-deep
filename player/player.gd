@@ -111,6 +111,7 @@ var _step_distance: float = 0.0
 var _step_side: float = 1.0
 var _shield_aura: Node2D
 var _halo_shards: Node2D
+var _knives: Node2D
 var _camera_shake_tween: Tween
 
 
@@ -590,6 +591,21 @@ func set_halo_shards(count: int, radius: float = 18.0) -> void:
 func clear_halo_shards() -> void:
 	if _halo_shards != null and is_instance_valid(_halo_shards):
 		_halo_shards.call("clear")
+
+
+func set_orbiting_knives(count: int, damage: float = 3.0, spin: float = 3.5) -> void:
+	if _knives == null or not is_instance_valid(_knives):
+		_knives = get_node_or_null("OrbitingKnives")
+	if count <= 0:
+		if _knives != null and is_instance_valid(_knives):
+			_knives.queue_free()
+		_knives = null
+		return
+	if _knives == null:
+		_knives = preload("res://abilities/orbiting_knives.gd").new()
+		_knives.name = "OrbitingKnives"
+		add_child(_knives)
+	_knives.setStats(count, damage, spin)
 
 
 # The sprite only has down, right and up rows, so facing snaps to the nearest of four
