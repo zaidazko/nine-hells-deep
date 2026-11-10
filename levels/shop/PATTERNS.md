@@ -1,0 +1,99 @@
+# TileMap Patterns
+
+Zero-based pattern indices, in palette order.
+
+- 0: Wainscoting column 0
+- 1: Wainscoting column 1
+- 2: Wainscoting column 2
+- 3: Wainscoting column 3
+- 4: Wainscoting column 4
+- 5: Wainscoting column 5
+- 6: Wainscoting column 6
+- 7: Wainscoting column 7
+- 8: Wainscoting column 8
+- 9: Wainscoting column 9
+- 10: Wainscoting column 10
+- 11: Wainscoting column 11
+- 12: Stone column 0
+- 13: Stone column 1
+- 14: Stone column 2
+- 15: Stone column 3
+- 16: Stone column 4
+- 17: Stone column 5
+- 18: Stone column 6
+- 19: Stone column 7
+- 20: Stone column 8
+- 21: Stone column 9
+- 22: Stone column 10
+- 23: Stone column 11
+- 24: Paneling column 0
+- 25: Paneling column 1
+- 26: Paneling column 2
+- 27: Paneling column 3
+- 28: Paneling column 4
+- 29: Paneling column 5
+- 30: Paneling column 6
+- 31: Paneling column 7
+- 32: Paneling column 8
+- 33: Paneling column 9
+- 34: Paneling column 10
+- 35: Paneling column 11
+- 36: Paneling column 12
+- 37: Paneling column 13
+- 38: Paneling with stone column 0
+- 39: Paneling with stone column 1
+- 40: Paneling with stone column 2
+- 41: Paneling with stone column 3
+- 42: Paneling with stone column 4
+- 43: Paneling with stone column 5
+- 44: Paneling with stone column 6
+- 45: Paneling with stone column 7
+- 46: Paneling with stone column 8
+- 47: Paneling with stone column 9
+- 48: Paneling with stone column 10
+- 49: Paneling with stone column 11
+- 50: Paneling with stone column 12
+- 51: Paneling with stone column 13
+- 52: Plaster with stone column 0
+- 53: Plaster with stone column 1
+- 54: Plaster with stone column 2
+- 55: Plaster with stone column 3
+- 56: Plaster with stone column 4
+- 57: Plaster with stone column 5
+- 58: Plaster with stone column 6
+- 59: Plaster with stone column 7
+- 60: Plaster with stone column 8
+- 61: Plaster with stone column 9
+- 62: Plaster with stone column 10
+- 63: Plaster with stone column 11
+- 64: Large table
+- 65: U-shaped counter
+- 66: Small cabinet
+- 67: Bench
+- 68: Bookcase left
+- 69: Bookcase middle
+- 70: Bookcase right
+- 71: Chair left
+- 72: Chair right
+- 73: Red barrel
+- 74: Gold barrel
+- 75: Double door
+- 76: Fireplace
+- 77: Shop sign
+- 78: Banner 0
+- 79: Banner 1
+- 80: Banner 2
+- 81: Shelf
+- 82: Painting
+- 83: Narrow window dark
+- 84: Wide window dark
+- 85: Narrow window light
+- 86: Wide window light
+- 87: Carpet 0 small
+- 88: Carpet 0 large
+- 89: Carpet 1 small
+- 90: Carpet 1 large
+- 91: Carpet 2 small
+- 92: Carpet 2 large
+- 93: Carpet 3 small
+- 94: Carpet 3 large

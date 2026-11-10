@@ -1,0 +1,45 @@
+# Medieval Dev Essentials stamps
+
+Indices in the shared TileMap Patterns tab.
+
+- 95: Medieval - Empty tub
+- 96: Medieval - Water tub
+- 97: Medieval - Straw rug
+- 98: Medieval - Cabinet narrow
+- 99: Medieval - Cabinet wide
+- 100: Medieval - Cabinet narrow variant
+- 101: Medieval - Cabinet wide variant
+- 102: Medieval - Stocked tall cabinet
+- 103: Medieval - Cupboard
+- 104: Medieval - Fireplace
+- 105: Medieval - Stone furnace
+- 106: Medieval - U-shaped counter
+- 107: Medieval - Cooking station
+- 108: Medieval - Counter
+- 109: Medieval - Stocked counter
+- 110: Medieval - Stocked shelves
+- 111: Medieval - Noticeboard
+- 112: Medieval - Bed
+- 113: Medieval - Desk with papers
+- 114: Medieval - Bench
+- 115: Medieval - Blue display table
+- 116: Medieval - Wood display table
+- 117: Medieval - Stocked display table
+- 118: Medieval - Round table
+- 119: Medieval - Round table with bottles
+- 120: Medieval - Round table with meal
+- 121: Medieval - Blue market stall
+- 122: Medieval - Stocked market stall
+- 123: Medieval - Chair left
+- 124: Medieval - Chair back
+- 125: Medieval - Tall chair
+- 126: Medieval - Chair right
+- 127: Medieval - Wall panel
+- 128: Medieval - Dark floor panel
+- 129: Medieval - Wood floor panel
+- 130: Medieval - Window dark
+- 131: Medieval - Window lit
+- 132: Medieval - Window blue glass
+- 133: Medieval - Window amber glass
+- 134: Medieval - Wall with window
+- 135: Medieval - Doorway
