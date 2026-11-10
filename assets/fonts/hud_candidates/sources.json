@@ -1,0 +1,32 @@
+[
+  {
+    "path": "assets/fonts/hud_candidates/silkscreen/Silkscreen-Regular.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/Silkscreen-Regular.ttf",
+    "sha256": "c845473330b94c2079ce9af01c51ac8ba2d99c24f4d14c039843bbb8e642ebd8"
+  },
+  {
+    "path": "assets/fonts/hud_candidates/silkscreen/OFL.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/OFL.txt",
+    "sha256": "86c5e9c9382cdcc5948704fdfe60f2aa164a719746931219a42736ecd9cefbd3"
+  },
+  {
+    "path": "assets/fonts/hud_candidates/pixelifysans/PixelifySans.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/PixelifySans%5Bwght%5D.ttf",
+    "sha256": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5"
+  },
+  {
+    "path": "assets/fonts/hud_candidates/pixelifysans/OFL.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/OFL.txt",
+    "sha256": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7"
+  },
+  {
+    "path": "assets/fonts/hud_candidates/tiny5/Tiny5.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/tiny5/Tiny5%5BBLED%2CJITT%2CROND%2Cwdth%2Cwght%5D.ttf",
+    "sha256": "588626f2c1b164f55927c0d8123f4bc134651aad7d257da68fc19b0824b0d8fa"
+  },
+  {
+    "path": "assets/fonts/hud_candidates/tiny5/OFL.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/tiny5/OFL.txt",
+    "sha256": "690fda321d0ebce403249c8d61dadddcee09dc8813424cc5a8f982efcff9a9a3"
+  }
+]

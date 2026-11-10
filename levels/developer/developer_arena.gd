@@ -15,6 +15,7 @@ const TEST_PLAYER := preload("res://levels/developer/testing_player.gd")
 const LEVELING := preload("res://levels/leveling.gd")
 const KNIVES := preload("res://abilities/orbiting_knives.gd")
 const HALF_SIZE := 1600
+const UI_THEME := preload("res://assets/fonts/press_start_2p/menu_theme.tres")
 
 var player: CharacterBody2D
 var leveling: Node
@@ -100,8 +101,8 @@ func _build_menu() -> void:
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
 	var hint := Label.new()
-	hint.text = "DEV LAB | Tab: tools | 1-7: spawn at cursor | C: clear | 0: menu"
-	hint.add_theme_font_size_override("font_size", 7)
+	hint.text = "DEV | Tab: tools | 1-7: spawn | C: clear | 0: menu"
+	hint.theme = UI_THEME
 	hint.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	hint.position = Vector2(4, 2)
 	ui.add_child(hint)
@@ -113,7 +114,7 @@ func _build_menu() -> void:
 	ui.add_child(health_bar)
 	health_label = Label.new()
 	health_label.position = Vector2(100, 12)
-	health_label.add_theme_font_size_override("font_size", 9)
+	health_label.theme = UI_THEME
 	health_label.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	ui.add_child(health_label)
 	player.health_changed.connect(_update_health)
@@ -129,8 +130,7 @@ func _build_menu() -> void:
 	ui.add_child(coin_icon)
 	coin_label = Label.new()
 	coin_label.position = Vector2(210, 12)
-	coin_label.add_theme_font_override("font", preload("res://assets/fonts/tiny/tiny_3x5.fnt"))
-	coin_label.add_theme_font_size_override("font_size", 6)
+	coin_label.theme = UI_THEME
 	coin_label.add_theme_color_override("font_color", Color(1.0, 0.83, 0.25))
 	coin_label.text = "COINS 0"
 	ui.add_child(coin_label)
@@ -138,9 +138,7 @@ func _build_menu() -> void:
 	menu = PanelContainer.new()
 	menu.position = Vector2(10, 28)
 	menu.size = Vector2(300, 142)
-	var theme := Theme.new()
-	theme.default_font_size = 9
-	menu.theme = theme
+	menu.theme = UI_THEME
 	ui.add_child(menu)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -149,8 +147,10 @@ func _build_menu() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 	status = Label.new()
-	status.text = "Testing tools (paused) | Damage enabled"
+	status.text = "Tools paused | Damage enabled"
 	rows.add_child(status)
+	var shop_button := _button(rows, "Shop room", DeveloperMode.open_shop)
+	shop_button.name = "ShopRoomButton"
 	var spawn_row := HBoxContainer.new()
 	rows.add_child(spawn_row)
 	enemy_choice = OptionButton.new()
@@ -194,7 +194,8 @@ func _build_menu() -> void:
 		_update_upgrade_button(id)
 	var note := Label.new()
 	note.text = "1 Swarmer / 2 Demoness / 3 Knight\n4 Golem / 5 Hellhound / 6 Warlock / 7 Hellbat\nWASD move / LMB shoot / RMB rare ability / Space roll\nOne rare at a time. Reset clears upgrades. Entering lab ends the current run."
-	note.add_theme_font_size_override("font_size", 8)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_child(note)
 	menu.hide()
 

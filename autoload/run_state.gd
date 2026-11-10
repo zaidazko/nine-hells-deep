@@ -7,16 +7,48 @@ const STAGE_PATHS := [
 	"res://levels/lust/lust.tscn",
 	"res://levels/wrath/wrath.tscn",
 ]
+const SHOP_PATH := "res://levels/shop/shop_area.tscn"
 
 var stage_index := 0
 var has_pending_restore := false
 var _snapshot := {}
+## True between beating a stage and walking out of the shop's door.
+var in_shop := false
 
 
 func begin_run(new_stage_index: int = 0) -> void:
 	stage_index = clampi(new_stage_index, 0, STAGE_PATHS.size() - 1)
 	has_pending_restore = false
 	_snapshot.clear()
+	in_shop = false
+
+
+## Called by a stage once it is beaten; the shop restores this snapshot.
+func enter_shop(leveling: Node, player: Node) -> void:
+	capture(leveling, player)
+	in_shop = true
+
+
+## Saves the post-shopping build and returns the scene the door leads to.
+## Returns "" when the shop was not reached from a run (developer tools).
+func leave_shop(leveling: Node, player: Node) -> String:
+	if not in_shop:
+		return ""
+	var next := next_stage_path()
+	if next.is_empty():
+		# The final stage is behind us: the run is over.
+		clear()
+		return "res://ui/main_menu.tscn"
+	capture(leveling, player)
+	advance_and_get_next_path()
+	in_shop = false
+	return next
+
+
+## Name of the stage the shop door leads to, e.g. "Lust"; "" after the final stage.
+func next_stage_name() -> String:
+	var next := next_stage_path()
+	return "" if next.is_empty() else next.get_file().get_basename().capitalize()
 
 
 func clear() -> void:
@@ -90,6 +122,8 @@ func restore(leveling: Node, player: Node) -> void:
 			leveling.apply(id, owned_level)
 
 	player.max_health = float(_snapshot.get("max_health", player.max_health))
+	# Applying Blood Regen resets its timer; restore the saved progress afterwards.
+	leveling.regenTimer = float(_snapshot.get("regenTimer", 0.0))
 	player.current_health = float(_snapshot.get("current_health", player.current_health))
 	player.coins = int(_snapshot.get("coins", 0))
 	player.has_second_chance = bool(_snapshot.get("has_second_chance", false))

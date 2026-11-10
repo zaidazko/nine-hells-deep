@@ -5,6 +5,29 @@ blank. Open **`shop_example.tscn`** for a small separate example of floors, wall
 a counter, a rug, and collisions. Both scenes can be run with **F6**; move with WASD.
 The preview character uses your game's artwork and size, but has no combat or shop logic.
 
+## How the shop works in a run
+
+After beating any stage (Limbo, Lust, or Wrath's boss) and the 10-second XP grace window,
+the player is sent here with their health, coins, level and abilities intact
+(`RunState.enter_shop`). The **door** at `ExitSpot` continues the run: stand on it and press
+**E** ("[E] Descend to Lust"). After Wrath the door reads "Leave the Hells" and ends the run
+at the main menu. Purchases made here are carried into the next stage.
+
+Approach the counter until **[E] Talk to shopkeeper** appears, then press E:
+
+- **Open shop** shows four ability cards, picked completely at random from every rare,
+  epic and legendary ability the player can still rank up. Prices: rare **4**, epic **8**,
+  legendary **12** coins. Click a card or press **1-4** to buy it. Unaffordable cards
+  shake and say how many more coins are needed. Bought cards are stamped **SOLD**; the
+  stock is not refilled during the visit. Buying a second rare (or Shotgun vs. Split Gaze)
+  asks before replacing the old one. **E**, **Escape** or **LEAVE** closes the shop.
+- **Talk to shop keeper** shows a random one-liner from `QUIPS` in `shopkeeper.gd`.
+
+Testing: open `shop_area.tscn` with F6, or press **0** in game and click **Shop room** in the
+developer tools. Outside a run the player gets 40 coins to spend and the door returns to the
+developer arena. Move `ShopkeeperSpot` to reposition the NPC and `ExitSpot` to move the door.
+Checks: `tests/shopkeeper_check.gd` and `tests/shop_flow_check.gd`.
+
 ## Room edges and black background
 
 The **gold outline** marks a **22 x 13 tile room (352 x 208 pixels)**, including its walls.
@@ -111,15 +134,14 @@ from the atlases, so you do not need to drag hundreds of PNGs into the TileSet e
 ## Mark the future shop's important locations
 
 Move **PlayerSpawn** to where the player should arrive. Move **ShopkeeperSpot** to the
-counter and **ExitSpot** to the departure doorway. The last two are placement guides;
-they do not create an NPC, purchases, or a level transition yet.
+counter and **ExitSpot** onto the painted door: ExitSpot *is* the exit, and E works within
+30 pixels of it (`interaction_radius`). Keep the door's own cells on Blockers so the player
+stands in front of it rather than inside the wall.
 
-This delivery prepares the art and map-design workflow. The current Limbo -> Lust ->
-Wrath progression still runs as before. When the layout is ready, the game integration
-will need to route level completion into this shop, preserve health/coins/upgrades through
-`RunState`, spawn the real player and shopkeeper, and have the exit continue to the next
-level. The final-level destination also needs to be decided. Do not just append the shop
-to `RunState.STAGE_PATHS`, since the stage index also controls difficulty.
+The room uses the real player (`shop_player.tscn`: walk-only, no shooting or rolling) and a
+fixed camera. Do not append the shop to `RunState.STAGE_PATHS`, since the stage index also
+controls difficulty; the shop is entered and left through `RunState.enter_shop/leave_shop`.
+`shop_example.tscn` still uses the movement-only mannequin (`preview_player.gd`).
 
 ## Rebuilding and credits
 

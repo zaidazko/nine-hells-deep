@@ -1,6 +1,6 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://valve8sxkplo"]
 
-[ext_resource type="Texture2D" path="res://levels/shop/blocker.svg" id="1_lwjpv"]
+[ext_resource type="Texture2D" uid="uid://dif74i7wwcyjy" path="res://levels/shop/blocker.svg" id="1_lwjpv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qotor"]
 resource_name = "Solid World Cell"

@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://levels/shop/shop_area.gd" id="1_qno47"]
+[ext_resource type="Script" path="res://levels/shop/shop_example.gd" id="1_qno47"]
 [ext_resource type="TileSet" path="res://levels/shop/shop_tileset.tres" id="2_f6qay"]
 [ext_resource type="TileSet" path="res://levels/shop/shop_blockers.tres" id="3_h5ady"]
 [ext_resource type="Script" path="res://levels/shop/preview_player.gd" id="12_r3y5i"]

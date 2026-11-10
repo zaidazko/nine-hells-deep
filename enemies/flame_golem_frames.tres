@@ -1,12 +1,12 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dily11uu4lasl"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Attack01.png" id="1_jo35r"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Attack02.png" id="2_4hx1w"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Attack03.png" id="3_ommhb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Death.png" id="4_wulec"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Hurt.png" id="5_qjk8a"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Idle.png" id="6_3b7oe"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Walk.png" id="7_302cf"]
+[ext_resource type="Texture2D" uid="uid://c1oantvhgqapw" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Attack01.png" id="1_jo35r"]
+[ext_resource type="Texture2D" uid="uid://dndv16oc56wsd" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Attack02.png" id="2_4hx1w"]
+[ext_resource type="Texture2D" uid="uid://dlmnbapbf4fy2" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Attack03.png" id="3_ommhb"]
+[ext_resource type="Texture2D" uid="uid://cmxaihth4jcxx" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Death.png" id="4_wulec"]
+[ext_resource type="Texture2D" uid="uid://daifi1j565cge" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Hurt.png" id="5_qjk8a"]
+[ext_resource type="Texture2D" uid="uid://cdc0d3rc0myti" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Idle.png" id="6_3b7oe"]
+[ext_resource type="Texture2D" uid="uid://c0yook7nipnbr" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Flame Golem/Flame Golem/Flame Golem_Walk.png" id="7_302cf"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6vsht"]
 atlas = ExtResource("1_jo35r")

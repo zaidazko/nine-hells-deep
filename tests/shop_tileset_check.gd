@@ -59,7 +59,7 @@ func _run() -> void:
 		assert(not blank_space.intersect_ray(perimeter_ray).is_empty(), "All four room edges must block movement")
 	var camera := blank.get_node("Camera2D") as Camera2D
 	var camera_position := camera.global_position
-	blank.get_node("PreviewPlayer").position += Vector2(16, 0)
+	blank.get_node("ShopPlayer").position += Vector2(16, 0)
 	assert(camera.global_position == camera_position, "Shop camera must stay fixed")
 	assert(camera_position == Vector2(224, 136))
 	blank.queue_free()
