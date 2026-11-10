@@ -1,7 +1,7 @@
 extends Area2D
 
-const SHOTGUN_FRAMES := preload("res://projectiles/bullet_frames.tres")
-## Same 16x16 All_Fire_Bullet_Pixel_16x16_06 frames as the basic shot.
+## First bullet set, row below the top — pulsing orbs from All_Fire_Bullet_…_06.
+const SHOTGUN_FRAMES := preload("res://projectiles/shotgun_bullet_frames.tres")
 
 @export var speed: float = 420.0
 @export var lifetime: float = 3.0

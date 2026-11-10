@@ -27,6 +27,10 @@ func check() -> void:
 	var starter: Dictionary = leveling.rarity_weights()
 	assert(int(starter.get("common", 0)) == 100)
 	assert(starter.size() == 1)
+	leveling.level = 6
+	var guaranteed_epic: Dictionary = leveling.rarity_weights()
+	assert(int(guaranteed_epic.get("epic", 0)) == 100)
+	assert(guaranteed_epic.size() == 1)
 	leveling.level = 10
 	var early: Dictionary = leveling.rarity_weights()
 	assert(int(early.common) == 70 and int(early.rare) == 8 and int(early.epic) == 22)

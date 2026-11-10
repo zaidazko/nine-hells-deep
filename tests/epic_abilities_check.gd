@@ -24,11 +24,13 @@ func check() -> void:
 	assert(leveling.upgrades.has("haloShards"))
 	assert(leveling.upgrades.has("soulReach"))
 	assert(leveling.upgrades.bloodRegen.rarity == "epic")
-	assert(leveling.upgrades.bloodRegen.values == [2.0, 3.0, 4.0])
+	assert(leveling.upgrades.bloodRegen.values == [1.0, 2.0, 3.0, 4.0])
 	assert(leveling.upgrades.bulletHeaven.values == [4, 3, 2])
-	assert(leveling.upgrades.shotgun.values == [5, 7, 9])
-	assert(leveling.upgrades.haloShards.values == [[3, 20.0], [4, 34.0], [5, 52.0]])
-	assert(leveling.upgrades.explosiveShot.values.size() == 4)
+	assert(leveling.upgrades.shotgun.values == [6, 8, 10, 12])
+	assert(leveling.upgrades.splitGaze.values == [2, 3, 4, 5])
+	assert(leveling.upgrades.haloShards.values == [[2, 14.0], [3, 20.0], [4, 34.0], [5, 52.0]])
+	assert(leveling.upgrades.explosiveShot.values.size() == 5)
+	assert(leveling.upgrades.piercingStare.values == [1, 2, 3, 4])
 	assert(is_equal_approx(load("res://projectiles/heaven_beam.gd").new().damage, 4.0))
 
 	leveling.grant("bloodRegen")
@@ -38,17 +40,23 @@ func check() -> void:
 	player.current_health = 1.0
 	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
 	leveling._process(0.0)
-	assert(is_equal_approx(player.current_health, 3.0))
+	assert(is_equal_approx(player.current_health, 2.0))
 	leveling.grant("bloodRegen")
 	assert(leveling.upgradeLevels.bloodRegen == 2)
 	player.current_health = 1.0
 	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
 	leveling._process(0.0)
-	assert(is_equal_approx(player.current_health, 4.0))
+	assert(is_equal_approx(player.current_health, 3.0))
 	leveling.grant("bloodRegen")
 	assert(leveling.upgradeLevels.bloodRegen == 3)
 	player.current_health = 1.0
 	player.max_health = 10.0
+	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
+	leveling._process(0.0)
+	assert(is_equal_approx(player.current_health, 4.0))
+	leveling.grant("bloodRegen")
+	assert(leveling.upgradeLevels.bloodRegen == 4)
+	player.current_health = 1.0
 	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
 	leveling._process(0.0)
 	assert(is_equal_approx(player.current_health, 5.0))
@@ -61,6 +69,8 @@ func check() -> void:
 	assert(player.bullet_heaven_interval == 2)
 
 	leveling.grant("explosiveShot")
+	assert(is_equal_approx(player.explosion_damage_ratio, 0.35))
+	leveling.grant("explosiveShot")
 	assert(is_equal_approx(player.explosion_damage_ratio, 0.5))
 	leveling.grant("explosiveShot")
 	assert(is_equal_approx(player.explosion_damage_ratio, 0.6))
@@ -71,12 +81,12 @@ func check() -> void:
 
 	# Shotgun replaces Split Gaze and halves fire rate; stacks with explosive/heaven.
 	leveling.grant("splitGaze")
-	assert(player.projectile_count == 3)
+	assert(player.projectile_count == 2)
 	assert(leveling.would_replace_upgrade("shotgun"))
 	leveling.grant("shotgun")
 	assert(not leveling.upgradeLevels.has("splitGaze"))
 	assert(leveling.upgradeLevels.shotgun == 1)
-	assert(player.projectile_count == 5)
+	assert(player.projectile_count == 6)
 	assert(player.shotgun_active)
 	assert(is_equal_approx(player.shotgun_fire_rate_mult, 0.35))
 	assert(is_equal_approx(player.effective_fire_rate(), player.fire_rate * 0.35))
@@ -84,16 +94,19 @@ func check() -> void:
 	assert(is_equal_approx(player.explosion_damage_ratio, 0.8))
 	assert(player.bullet_heaven_interval == 2)
 	leveling.grant("shotgun")
-	assert(player.projectile_count == 7)
+	assert(player.projectile_count == 8)
 	leveling.grant("splitGaze")
 	assert(not leveling.upgradeLevels.has("shotgun"))
 	assert(leveling.upgradeLevels.splitGaze == 1)
-	assert(player.projectile_count == 3)
+	assert(player.projectile_count == 2)
 	assert(is_equal_approx(player.shotgun_fire_rate_mult, 1.0))
 
 	leveling.grant("haloShards")
 	assert(leveling.upgradeLevels.haloShards == 1)
 	assert(player.get_node_or_null("HaloShards") != null)
+	assert(player._halo_shards.shard_count == 2)
+	assert(is_equal_approx(player._halo_shards.orbit_radius, 14.0))
+	leveling.grant("haloShards")
 	assert(player._halo_shards.shard_count == 3)
 	assert(is_equal_approx(player._halo_shards.orbit_radius, 20.0))
 	leveling.grant("haloShards")

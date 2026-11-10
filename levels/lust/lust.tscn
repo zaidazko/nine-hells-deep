@@ -81,12 +81,12 @@ script = ExtResource("5_32jfi")
 map_tier = 1
 win_mode = 1
 level_duration = 300.0
-max_alive_start = 50
-max_alive_end = 140
+max_alive_start = 30
+max_alive_end = 80
 spawn_batch_start = 2
 spawn_batch_end = 6
 spawn_interval_start = 1.0
-spawn_interval_end = 0.2
+spawn_interval_end = 0.1
 spawn_rect = Rect2(48, 48, 3104, 3104)
 
 [node name="CrosshairLayer" parent="." unique_id=212073861 instance=ExtResource("6_xkrta")]

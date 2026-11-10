@@ -38,7 +38,7 @@ func check() -> void:
 
 	leveling.grant("splitGaze")
 	assert(leveling.upgradeLevels.splitGaze == 1)
-	assert(player.projectile_count == 3)
+	assert(player.projectile_count == 2)
 
 	leveling.grant("divineAscension")
 	assert(leveling.upgradeLevels.strength == 3)
@@ -47,7 +47,7 @@ func check() -> void:
 	assert(is_equal_approx(player.slash_cooldown, 0.8))
 	# Epics are not bumped.
 	assert(leveling.upgradeLevels.splitGaze == 1)
-	assert(player.projectile_count == 3)
+	assert(player.projectile_count == 2)
 	# Unowned commons stay unowned.
 	assert(not leveling.upgradeLevels.has("soulHunger"))
 

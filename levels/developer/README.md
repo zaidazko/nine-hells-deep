@@ -4,7 +4,7 @@ Press **0** (or numpad 0) from any scene to enter. This replaces the current run
 Press **0** again to return to the main menu.
 
 - **Tab / Escape**: open or close the tools menu; combat pauses while it is open.
-- **1–7**: spawn Swarmer, Demoness, Black Knight, Flame Golem, Hellhound, Warlock, or Hellbat at the cursor.
+- **1–9**: spawn the first nine entries in `ENEMIES` (Swarmer, Slime, Orc, Skeleton Archer, Demoness, Hellhound, Warlock, Hellbat, Werebear). Remaining types (Orc Rider, Flame Golem, Black Knight) spawn from the tools menu.
 
 Black Knight is available only for manual testing; it is excluded from level spawning.
 - **C**: clear enemies and projectiles.

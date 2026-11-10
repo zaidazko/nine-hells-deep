@@ -28,7 +28,7 @@ an enemy type per spawn.
 - Spawns only in a ring **off-camera** around the player (no on-screen pops).
 - Pressure ramps with elapsed time (inspector-tunable):
   - Limbo alive cap ~20 → 60, interval 1.0s → 0.35s
-  - Lust alive cap ~50 → 140, interval 1.0s → 0.2s
+  - Lust alive cap ~30 → 80, interval 1.0s → 0.1s
   - batch size 2 → 6 on both
 - Composition difficulty uses the same 30/60/90% steps against **time**, not kills
   (each map still uses its own enemy profile).
@@ -45,9 +45,14 @@ spawn pool.
 
 | Map | Common starting chances | Strong starting chances |
 | --- | --- | --- |
-| Limbo | Swarmer 80% | Demoness 10%, Hellhound 10% |
-| Lust | Swarmer 47%, Demoness 25%, Hellhound 20% | Warlock 4%, Hellbat 4% |
-| Wrath | Swarmer 30%, Demoness 22%, Hellhound 20%, Warlock 12%, Hellbat 11% | Flame Golem 5% |
+| Limbo | Slime 50, Orc 38, Skeleton Archer 12 | Werebear 4, Orc Rider 4, Hellbat 2 |
+| Lust | Swarmer 35, Skeleton Archer 25, Demoness 22 | Warlock 5, Hellbat 5, Werebear 4 |
+| Wrath | Slime 18, Orc 14, Skeleton Archer 14, Demoness 12, Hellhound 10, Warlock 8, Hellbat 8 | Flame Golem 5, Werebear 6, Orc Rider 5 |
+
+Limbo opens on Slime/Orc only. Skeleton Archers unlock at **1:00**, strongs at **2:00**.
+Testing mode halves those delays (0:30 / 1:00).
+
+Weights are relative (normalized at spawn), not literal %.
 
 The basic test map uses Limbo's enemy profile with **kill-target** win mode.
 Wrath keeps kill-target for now. The developer arena keeps manual access to all

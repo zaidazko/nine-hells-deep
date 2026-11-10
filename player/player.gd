@@ -19,7 +19,6 @@ const SHOTGUN_CONE_DEGREES := 18.0
 const SHOTGUN_RECOIL := 110.0
 ## Barely nudge enemies so pellets don't shove packs around.
 const SHOTGUN_PELLET_KNOCKBACK := 18.0
-const SHOTGUN_HITSTOP := 0.05
 const SHOTGUN_SHAKE := 3.4
 const ROLL_SPRITE_ALPHA := 0.55
 const SHIELD_MODULATE := Color(0.55, 0.95, 1.35)
@@ -621,9 +620,6 @@ func _shoot_shotgun(projectile_parent: Node, muzzle_position: Vector2, shot_dire
 	var pellet_count := projectile_count
 	_knockback_velocity += -shot_direction * SHOTGUN_RECOIL
 	_shake_camera(SHOTGUN_SHAKE, 4, 0.025, 0.07)
-	var hit_stop := get_node_or_null("/root/HitStop")
-	if hit_stop != null and hit_stop.has_method("request"):
-		hit_stop.request(SHOTGUN_HITSTOP)
 	_spawn_shotgun_muzzle_fx(projectile_parent, muzzle_position, shot_direction)
 
 	_shots_fired += 1

@@ -1,0 +1,35 @@
+extends SceneTree
+
+# Builds enemies/werebear_frames.tres from Pack 01 Werebear strips.
+#   Godot --headless --path . --script res://tools/make_werebear_frames.gd
+
+const DIR := "res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werebear/Werebear/"
+const OUTPUT_PATH := "res://enemies/werebear_frames.tres"
+const CELL := 100
+const ANIMATIONS := {
+	"idle": ["Idle", 8.0, true],
+	"walk": ["Walk", 8.0, true],
+	"attack1": ["Attack01", 12.0, false],
+	"attack3": ["Attack03", 12.0, false],
+	"hurt": ["Hurt", 12.0, false],
+	"death": ["Death", 10.0, false],
+}
+
+
+func _initialize() -> void:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	for anim: String in ANIMATIONS:
+		var info: Array = ANIMATIONS[anim]
+		var texture := load(DIR + "Werebear_%s.png" % info[0]) as Texture2D
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, info[1])
+		frames.set_animation_loop(anim, info[2])
+		for i in texture.get_width() / CELL:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = texture
+			atlas.region = Rect2(i * CELL, 0, CELL, CELL)
+			frames.add_frame(anim, atlas)
+	var error := ResourceSaver.save(frames, OUTPUT_PATH)
+	print("saved %s (error %d)" % [OUTPUT_PATH, error])
+	quit()

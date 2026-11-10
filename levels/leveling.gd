@@ -66,27 +66,27 @@ const upgrades := {
 	"guardianShield":{"name":"Guardian Shield", "rarity":"rare", "values":[[2.0,30.0],[3.0,29.0],[4.0,28.0],[5.0,27.0],[6.0,26.0]],
 		"icon_color":"Green", "icon_index":3,
 		"text":["right click nullify 2s, 30s cd","right click nullify 3s, 29s cd","right click nullify 4s, 28s cd","right click nullify 5s, 27s cd","right click nullify 6s, 26s cd"]},
-	"bloodRegen": {"name":"Blood Regen", "rarity":"epic", "values":[2.0,3.0,4.0],
+	"bloodRegen": {"name":"Blood Regen", "rarity":"epic", "values":[1.0,2.0,3.0,4.0],
 		"icon_color":"Red", "icon_index":12,
-		"text":["heal 2 hp every 10s","heal 3 hp every 10s","heal 4 hp every 10s"]},
-	"splitGaze":{"name":"Split Gaze", "rarity":"epic", "values":[3,4,5],
+		"text":["heal 1 hp every 10s","heal 2 hp every 10s","heal 3 hp every 10s","heal 4 hp every 10s"]},
+	"splitGaze":{"name":"Split Gaze", "rarity":"epic", "values":[2,3,4,5],
 		"icon_color":"Yellow", "icon_index":13,
-		"text":["fire 3 shots","fire 4 shots","fire 5 shots"]},
-	"shotgun":{"name":"Shotgun", "rarity":"epic", "values":[5,7,9],
+		"text":["fire 2 shots","fire 3 shots","fire 4 shots","fire 5 shots"]},
+	"shotgun":{"name":"Shotgun", "rarity":"epic", "values":[6,8,10,12],
 		"icon_color":"Yellow", "icon_index":14,
-		"text":["5-pellet blast, 0.35x fire rate","7-pellet blast, 0.35x fire rate","9-pellet blast, 0.35x fire rate"]},
-	"haloShards":{"name":"Halo Shards", "rarity":"epic", "values":[[3,20.0],[4,34.0],[5,52.0]],
+		"text":["6-pellet blast, 0.35x fire rate","8-pellet blast, 0.35x fire rate","10-pellet blast, 0.35x fire rate","12-pellet blast, 0.35x fire rate"]},
+	"haloShards":{"name":"Halo Shards", "rarity":"epic", "values":[[2,14.0],[3,20.0],[4,34.0],[5,52.0]],
 		"icon_color":"Purple", "icon_index":7,
-		"text":["3 shards, tight orbit","4 shards, wider orbit","5 shards, large forcefield"]},
-	"piercingStare":{"name":"Piercing Stare", "rarity":"epic", "values":[1,2,4],
+		"text":["2 shards, close orbit","3 shards, tight orbit","4 shards, wider orbit","5 shards, large forcefield"]},
+	"piercingStare":{"name":"Piercing Stare", "rarity":"epic", "values":[1,2,3,4],
 		"icon_color":"Yellow", "icon_index":2,
-		"text":["shots pierce 1 enemy","shots pierce 2 enemies","shots pierce 4 enemies"]},
+		"text":["shots pierce 1 enemy","shots pierce 2 enemies","shots pierce 3 enemies","shots pierce 4 enemies"]},
 	"bulletHeaven":{"name":"Bullet Heaven", "rarity":"epic", "values":[4,3,2],
 		"icon_color":"Yellow", "icon_index":7,
 		"text":["ricochet beam every 4th shot","ricochet beam every 3rd shot","ricochet beam every 2nd shot"]},
-	"explosiveShot":{"name":"Explosive Shot", "rarity":"epic", "values":[0.50,0.60,0.70,0.80],
+	"explosiveShot":{"name":"Explosive Shot", "rarity":"epic", "values":[0.35,0.50,0.60,0.70,0.80],
 		"icon_color":"Yellow", "icon_index":8,
-		"text":["shots explode for 50% aoe","shots explode for 60% aoe","shots explode for 70% aoe","shots explode for 80% aoe"]},
+		"text":["shots explode for 35% aoe","shots explode for 50% aoe","shots explode for 60% aoe","shots explode for 70% aoe","shots explode for 80% aoe"]},
 	"divineAscension":{"name":"Divine Ascension", "rarity":"legendary", "values":[1],
 		"icon_color":"Purple", "icon_index":15,
 		"text":["all owned common and rare abilities +1 level (up to max rank)"]},
@@ -144,6 +144,8 @@ func rarity_weights() -> Dictionary:
 	# Bands from design pass; rare/legendary trimmed vs draft so commons stay the bulk of offers.
 	if level <= 5:
 		return {"common": 100}
+	if level == 6:
+		return {"epic": 100}
 	if level <= 15:
 		return {"common": 70, "rare": 8, "epic": 22}
 	if level <= 25:
@@ -159,7 +161,7 @@ func dropXp(at: Vector2, amount:int = 1)->void:
 
 
 func _scaled_xp(amount:int) -> int:
-	_xp_fraction += amount * xp_multiplier * GLOBAL_XP_RATE
+	_xp_fraction += amount * xp_multiplier * GLOBAL_XP_RATE * RunState.xp_gain_multiplier()
 	var gained := int(_xp_fraction)
 	_xp_fraction -= gained
 	return gained

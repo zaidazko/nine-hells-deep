@@ -7,8 +7,14 @@ const STAGE_PATHS := [
 	"res://levels/lust/lust.tscn",
 	"res://levels/wrath/wrath.tscn",
 ]
+const STAGE_NAMES := ["LIMBO", "LUST", "WRATH"]
+## Testing-mode overrides (Normal leaves authored values alone).
+const TESTING_LEVEL_DURATION := 150.0 # 2:30
+const TESTING_XP_MULT := 1.3
+const TESTING_START_HEALTH := 8.0
 
 var stage_index := 0
+var testing_mode := false
 var has_pending_restore := false
 var _snapshot := {}
 
@@ -25,6 +31,23 @@ func clear() -> void:
 
 func enemy_health_multiplier() -> float:
 	return 1.0 + 0.50 * float(stage_index)
+
+
+func xp_gain_multiplier() -> float:
+	return TESTING_XP_MULT if testing_mode else 1.0
+
+
+func timed_level_duration(authored: float) -> float:
+	return TESTING_LEVEL_DURATION if testing_mode else authored
+
+
+func apply_starting_health(player: Node) -> void:
+	if not testing_mode or player == null:
+		return
+	player.max_health = TESTING_START_HEALTH
+	player.current_health = TESTING_START_HEALTH
+	if player.has_signal("health_changed"):
+		player.health_changed.emit(player.current_health, player.max_health)
 
 
 func next_stage_path() -> String:

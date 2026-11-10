@@ -3,12 +3,17 @@ extends Node2D
 # Add new enemy scenes here; upgrade buttons follow leveling.gd automatically.
 const ENEMIES := {
 	"Swarmer": preload("res://enemies/swarmer.tscn"),
+	"Slime": preload("res://enemies/slime.tscn"),
+	"Orc": preload("res://enemies/orc.tscn"),
+	"Skeleton Archer": preload("res://enemies/skeleton_archer.tscn"),
 	"Demoness": preload("res://enemies/demoness.tscn"),
-	"Black Knight": preload("res://enemies/black_knight.tscn"),
-	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 	"Hellhound": preload("res://enemies/hellhound.tscn"),
 	"Warlock": preload("res://enemies/warlock.tscn"),
 	"Hellbat": preload("res://enemies/hellbat.tscn"),
+	"Werebear": preload("res://enemies/werebear.tscn"),
+	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
+	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
+	"Black Knight": preload("res://enemies/black_knight.tscn"),
 }
 const PLAYER := preload("res://player/player.tscn")
 const TEST_PLAYER := preload("res://levels/developer/testing_player.gd")
@@ -100,7 +105,7 @@ func _build_menu() -> void:
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
 	var hint := Label.new()
-	hint.text = "DEV LAB | Tab: tools | 1-7: spawn at cursor | C: clear | 0: menu"
+	hint.text = "DEV LAB | Tab: tools | 1-9: spawn | C: clear | 0: exit"
 	hint.add_theme_font_size_override("font_size", 7)
 	hint.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	hint.position = Vector2(4, 2)
@@ -251,7 +256,8 @@ func toggle_menu() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode >= KEY_1 and event.keycode <= KEY_7:
+	# Keys 1-9 spawn the first nine ENEMIES entries; the rest use the menu.
+	if event.keycode >= KEY_1 and event.keycode <= KEY_9:
 		spawn_enemy(event.keycode - KEY_1, 1, get_global_mouse_position())
 	elif event.keycode == KEY_C:
 		clear_arena()

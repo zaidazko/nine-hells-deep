@@ -10,13 +10,21 @@ func check() -> void:
 	var controller = load("res://levels/wave_controller.gd").new()
 	# Profiles contain only enemies already introduced on the current map.
 	var allowed := [
-		["Swarmer", "Demoness", "Hellhound"],
-		["Swarmer", "Demoness", "Hellhound", "Warlock", "Hellbat"],
-		["Swarmer", "Demoness", "Hellhound", "Warlock", "Hellbat", "Flame Golem"],
+		["Slime", "Orc", "Skeleton Archer", "Werebear", "Orc Rider", "Hellbat"],
+		[
+			"Swarmer", "Skeleton Archer", "Demoness",
+			"Warlock", "Hellbat", "Werebear",
+		],
+		[
+			"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
+			"Warlock", "Hellbat", "Flame Golem", "Werebear", "Orc Rider",
+		],
 	]
 	for tier in 3:
 		controller.map_tier = tier
 		controller.win_mode = controller.WinMode.KILL_TARGET
+		# Limbo gates archers/strongs by elapsed time; open the full pool for weight checks.
+		controller._run_time = 120.0 if tier == 0 else 0.0
 		for kills in [0, 29, 30, 59, 60, 89, 90, 99]:
 			controller.kills = kills
 			var chances: Dictionary = controller.spawn_chances()
@@ -42,10 +50,40 @@ func check() -> void:
 		# Aggressive custom difficulty must still normalize and keep commons.
 		controller.kills = 10000
 		assert(is_equal_approx(controller._total(controller.spawn_chances()), 100.0))
+
+	# Limbo: Slime/Orc only at start, archers at 1:00, strongs at 2:00 (half in testing).
+	controller.map_tier = 0
+	controller.kills = 0
+	controller.win_mode = controller.WinMode.KILL_TARGET
+	RunState.testing_mode = false
+	controller._run_time = 0.0
+	var early: Dictionary = controller.spawn_chances()
+	assert(early.size() == 2 and early.has("Slime") and early.has("Orc"))
+	controller._run_time = 59.9
+	assert(not controller.spawn_chances().has("Skeleton Archer"))
+	controller._run_time = 60.0
+	assert(controller.spawn_chances().has("Skeleton Archer"))
+	assert(not controller.spawn_chances().has("Werebear"))
+	controller._run_time = 120.0
+	assert(controller.spawn_chances().has("Werebear"))
+	assert(controller.spawn_chances().has("Orc Rider"))
+	assert(controller.spawn_chances().has("Hellbat"))
+	RunState.testing_mode = true
+	controller._run_time = 29.9
+	assert(not controller.spawn_chances().has("Skeleton Archer"))
+	controller._run_time = 30.0
+	assert(controller.spawn_chances().has("Skeleton Archer"))
+	controller._run_time = 59.9
+	assert(not controller.spawn_chances().has("Werebear"))
+	controller._run_time = 60.0
+	assert(controller.spawn_chances().has("Werebear"))
+	RunState.testing_mode = false
+
 	assert(not controller.ENEMIES.has("Chort"))
 	assert(not controller.ENEMIES.has("Black Knight"))
 	controller.map_tier = 0
 	controller.kills = 0
+	controller._run_time = 120.0
 	controller.win_mode = controller.WinMode.KILL_TARGET
 
 	var arena = load("res://levels/developer/developer_arena.tscn").instantiate()
@@ -133,11 +171,15 @@ func check() -> void:
 			progression._emit_progress()
 			assert(hud.wave_counter.text.begins_with("TIME "))
 			assert("KILLS" in hud.enemy_counter.text and "ALIVE" in hud.enemy_counter.text)
-			# Time-based difficulty: 30% of the run multiplies strong weights.
-			progression._run_time = progression.level_duration * 0.3
+			# Time-based difficulty: past the first 30% step (and Limbo strong unlock).
+			progression._run_time = maxf(progression.level_duration * 0.3, 120.0)
 			var strongest_timed: String = progression.PROFILES[expected_tier].strong.keys()[0]
 			var baseline_timed: float = progression.PROFILES[expected_tier].strong[strongest_timed]
-			assert(is_equal_approx(progression.spawn_chances()[strongest_timed], baseline_timed * 1.5))
+			var timed_steps := floorf(progression._pressure_t() / progression.difficulty_step)
+			assert(is_equal_approx(
+				progression.spawn_chances()[strongest_timed],
+				baseline_timed * pow(1.5, timed_steps)
+			))
 		else:
 			assert(progression.win_mode == progression.WinMode.KILL_TARGET)
 			assert(hud.wave_counter.text == "KILLS 0/100")

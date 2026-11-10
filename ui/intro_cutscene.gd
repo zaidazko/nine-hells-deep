@@ -1,7 +1,7 @@
 extends Control
 
-const DEFAULT_LEVEL_PATH := "res://levels/lust/lust.tscn"
-const DEFAULT_LEVEL_NAME := "LUST"
+const DEFAULT_LEVEL_PATH := "res://levels/limbo/limbo.tscn"
+const DEFAULT_LEVEL_NAME := "LIMBO"
 const TEXT_FADE_TIME := 0.5
 const BEAT_HOLD_TIME := 2.8
 const SOUL_BASE_Y := 168.0

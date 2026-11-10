@@ -8,18 +8,45 @@ signal level_completed
 
 const ENEMIES := {
 	"Swarmer": preload("res://enemies/swarmer.tscn"),
+	"Slime": preload("res://enemies/slime.tscn"),
+	"Orc": preload("res://enemies/orc.tscn"),
+	"Skeleton Archer": preload("res://enemies/skeleton_archer.tscn"),
 	"Hellhound": preload("res://enemies/hellhound.tscn"),
 	"Demoness": preload("res://enemies/demoness.tscn"),
 	"Hellbat": preload("res://enemies/hellbat.tscn"),
 	"Warlock": preload("res://enemies/warlock.tscn"),
+	"Werebear": preload("res://enemies/werebear.tscn"),
+	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 }
 enum MapTier { LIMBO, LUST, WRATH }
 enum WinMode { KILL_TARGET, SURVIVE_TIME }
+## Seconds until a type may roll. Testing mode uses half these delays.
+const UNLOCK_SCALE_TESTING := 0.5
 const PROFILES := [
-	{"common": {"Swarmer": 80.0}, "strong": {"Demoness": 10.0, "Hellhound": 10.0}},
-	{"common": {"Swarmer": 47.0, "Demoness": 25.0, "Hellhound": 20.0}, "strong": {"Warlock": 4.0, "Hellbat": 4.0}},
-	{"common": {"Swarmer": 30.0, "Demoness": 22.0, "Hellhound": 20.0, "Warlock": 12.0, "Hellbat": 11.0}, "strong": {"Flame Golem": 5.0}},
+	{
+		"common": {"Slime": 50.0, "Orc": 38.0, "Skeleton Archer": 12.0},
+		"strong": {"Werebear": 4.0, "Orc Rider": 4.0, "Hellbat": 2.0},
+		"unlock_at": {
+			"Skeleton Archer": 60.0,
+			"Werebear": 120.0,
+			"Orc Rider": 120.0,
+			"Hellbat": 120.0,
+		},
+	},
+	{
+		"common": {
+			"Swarmer": 35.0, "Skeleton Archer": 25.0, "Demoness": 22.0,
+		},
+		"strong": {"Warlock": 5.0, "Hellbat": 5.0, "Werebear": 4.0},
+	},
+	{
+		"common": {
+			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
+			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+		},
+		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+	},
 ]
 
 @export var map_tier: MapTier = MapTier.LIMBO
@@ -91,7 +118,9 @@ func _current_max_alive() -> int:
 
 
 func difficulty_multiplier() -> float:
-	var strong_total := _total(PROFILES[map_tier].strong)
+	var strong_total := _total(_unlocked_weights(PROFILES[map_tier].strong))
+	if strong_total <= 0.0:
+		return 1.0
 	var steps: float
 	if is_timed_mode():
 		steps = floorf(_pressure_t() / difficulty_step)
@@ -108,14 +137,37 @@ func _total(weights: Dictionary) -> float:
 	return total
 
 
+func _unlock_delay(base_seconds: float) -> float:
+	if RunState.testing_mode:
+		return base_seconds * UNLOCK_SCALE_TESTING
+	return base_seconds
+
+
+func _is_unlocked(id: String) -> bool:
+	var unlocks: Dictionary = PROFILES[map_tier].get("unlock_at", {})
+	if not unlocks.has(id):
+		return true
+	return _run_time >= _unlock_delay(float(unlocks[id]))
+
+
+func _unlocked_weights(weights: Dictionary) -> Dictionary:
+	var result := {}
+	for id in weights:
+		if _is_unlocked(id):
+			result[id] = weights[id]
+	return result
+
+
 func spawn_chances() -> Dictionary:
 	var result := {}
 	# Actual percentages, keeping at least 20% commons with extreme settings.
+	var common: Dictionary = _unlocked_weights(PROFILES[map_tier].common)
+	var strong: Dictionary = _unlocked_weights(PROFILES[map_tier].strong)
 	var multiplier := difficulty_multiplier()
-	var common: Dictionary = PROFILES[map_tier].common
-	var strong: Dictionary = PROFILES[map_tier].strong
+	var strong_share := _total(strong) * multiplier
+	var common_total := _total(common)
 	for id in common:
-		result[id] = common[id] / _total(common) * (100.0 - _total(strong) * multiplier)
+		result[id] = common[id] / common_total * (100.0 - strong_share)
 	for id in strong:
 		result[id] = strong[id] * multiplier
 	return result
@@ -136,6 +188,8 @@ func start(player: Node2D) -> void:
 		return
 	_started = true
 	_player = player
+	if is_timed_mode():
+		level_duration = RunState.timed_level_duration(level_duration)
 	_rng.randomize()
 	_emit_progress()
 	_spawn_batch()

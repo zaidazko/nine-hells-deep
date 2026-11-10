@@ -50,6 +50,8 @@ func _ready() -> void:
 	_leveling.setup($Player)
 	if RunState.has_pending_restore:
 		RunState.restore(_leveling, $Player)
+	else:
+		RunState.apply_starting_health($Player)
 
 	var progression := $WaveController
 	progression.progress_changed.connect(_hud.update_progress)
