@@ -34,6 +34,8 @@ var confirmLabel: Label
 var _confirmResolve: Callable = Callable()
 var skipButton: Button
 var hintLabel: Label
+## First word of the replace-ability warning ("Selecting X will remove Y").
+var confirmVerb := "Selecting"
 
 
 func _ready()->void:
@@ -94,11 +96,15 @@ func buildMenu() -> void:
 	skip_wrap.add_child(skipButton)
 	column.add_child(skip_wrap)
 
+	_build_confirmation(menu)
+
+
+func _build_confirmation(parent: Control) -> void:
 	confirmPanel = Control.new()
 	confirmPanel.visible = false
 	confirmPanel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	confirmPanel.mouse_filter = Control.MOUSE_FILTER_STOP
-	menu.add_child(confirmPanel)
+	parent.add_child(confirmPanel)
 
 	var confirmDim := ColorRect.new()
 	confirmDim.color = Color(0.02, 0.02, 0.04, 0.72)
@@ -172,7 +178,7 @@ func _askReplaceUpgrade(newId: String) -> bool:
 	var rarity: String = str(leveling.upgrades[replaced].rarity)
 	if confirmTitle:
 		confirmTitle.text = "REPLACE %s?" % rarity.to_upper()
-	confirmLabel.text = "Selecting %s will remove %s (%s)." % [newName, oldName, rarity]
+	confirmLabel.text = "%s %s will remove %s (%s)." % [confirmVerb, newName, oldName, rarity]
 	confirmPanel.visible = true
 	var result: Array = [false]
 	var done: Array = [false]
@@ -192,15 +198,15 @@ func _resolveConfirm(accepted: bool) -> void:
 
 
 # The card sits in a plain slot so it can be lifted and slid without the row's layout snapping it back.
-func makeCard(choice:Dictionary, index: int) -> Control:
+func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> Control:
 	var rarityColor:Color = rarityColors.get(choice.rarity, rarityColors.common)
 	var slot := Control.new()
-	slot.custom_minimum_size = cardSize
+	slot.custom_minimum_size = dimensions
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var card:=Button.new()
-	card.size = cardSize
-	card.pivot_offset = cardSize * 0.5
+	card.size = dimensions
+	card.pivot_offset = dimensions * 0.5
 	card.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	var normal := makeCardStyle(rarityColor)
 	var hover := makeCardStyle(rarityColor.lerp(Color.WHITE, 0.45))
@@ -240,8 +246,13 @@ func makeCard(choice:Dictionary, index: int) -> Control:
 	var description := makeLabel(choice.text, textColor, 8)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	description.custom_minimum_size.x = cardSize.x - 16
+	description.custom_minimum_size.x = dimensions.x - 16
 	column.add_child(description)
+	if choice.has("price_text"):
+		var price_label := makeLabel(choice.price_text, choice.get("price_color", Color(1, 0.85, 0.5)), 8)
+		price_label.name = "PriceLabel"
+		price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(price_label)
 
 	if choice.rarity == "epic" or choice.rarity == "legendary":
 		var pulse := card.create_tween().set_loops()

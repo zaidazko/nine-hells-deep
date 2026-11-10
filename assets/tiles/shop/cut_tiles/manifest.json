@@ -1,0 +1,4062 @@
+[
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			0,
+			1
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_00_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			1,
+			1
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_01_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			2,
+			1
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_02_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			0,
+			2
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_00_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			1,
+			2
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_01_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			2,
+			2
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_02_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			0,
+			3
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_00_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			1,
+			3
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_01_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			2,
+			3
+		],
+		"category": "Floors",
+		"png": "res://assets/tiles/shop/cut_tiles/floors/tile_02_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Floors/Floors.png",
+		"source_id": 0
+	},
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			8,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_08_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			0
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			1
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			2
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			8,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_08_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			3
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			4
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			5
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			8,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_08_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			12,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_12_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			13,
+			6
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_13_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			12,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_12_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			13,
+			7
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_13_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			12,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_12_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			13,
+			8
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_13_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			8,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_08_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			12,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_12_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			13,
+			9
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_13_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			12,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_12_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			13,
+			10
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_13_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			12,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_12_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			13,
+			11
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_13_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			8,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_08_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			12
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			13
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_00_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			1,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_01_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			2,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_02_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			3,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_03_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			4,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_04_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			5,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_05_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			6,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_06_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			7,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_07_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			9,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_09_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			10,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_10_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			11,
+			14
+		],
+		"category": "Walls",
+		"png": "res://assets/tiles/shop/cut_tiles/walls/tile_11_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Walls/All Walls.png",
+		"source_id": 1
+	},
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			0
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			1
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			1
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			1
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			2
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			2
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			2
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			3
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			3
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			3
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			3
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			4
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			4
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			4
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			4
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			5
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			5
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			5
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			5
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			6
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			6
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			6
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			7
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			7
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			7
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			8
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			8
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			8
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_08.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			9
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			9
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			9
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_09.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			10
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			10
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			10
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			10
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_10.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			11
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			11
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			11
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			11
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_11.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			12
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			12
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			12
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			12
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_12.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			13
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			13
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			13
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_13.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			14
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			14
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			14
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_14.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			15
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_15.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			15
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_15.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			15
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_15.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			16
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_16.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			16
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_16.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			16
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_16.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			17
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_17.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			17
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_17.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			17
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_17.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			17
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_17.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			18
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_18.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			18
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_18.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			18
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_18.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			18
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_18.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			19
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_19.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			19
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_19.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			19
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_19.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			19
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_19.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			20
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_20.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			20
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_20.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			20
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_20.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			21
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_21.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			21
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_21.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			21
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_21.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			22
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_22.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			22
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_22.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			22
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_22.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			23
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_23.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			23
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_23.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			23
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_23.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			24
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_24.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			24
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_24.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			24
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_24.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			24
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_24.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			25
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_25.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			25
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_25.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			25
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_25.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			25
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_25.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			26
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_26.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			26
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_26.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			26
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_26.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			3,
+			26
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_03_26.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			27
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_00_27.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			1,
+			27
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_01_27.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			2,
+			27
+		],
+		"category": "Carpets",
+		"png": "res://assets/tiles/shop/cut_tiles/carpets/tile_02_27.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Carpet/All Carpets.png",
+		"source_id": 2
+	},
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			2,
+			0
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_02_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			0
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			0
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			0,
+			1
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_00_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			1,
+			1
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_01_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			2,
+			1
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_02_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			1
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			1
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			0,
+			2
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_00_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			1,
+			2
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_01_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			2,
+			2
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_02_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			2
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			4,
+			2
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_04_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			2
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			0,
+			3
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_00_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			1,
+			3
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_01_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			2,
+			3
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_02_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			3
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			4,
+			3
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_04_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			3
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			0,
+			4
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_00_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			1,
+			4
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_01_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			4
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			4,
+			4
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_04_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			4
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			0,
+			5
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_00_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			1,
+			5
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_01_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			5
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			4,
+			5
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_04_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			5
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_05.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			0,
+			6
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_00_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			1,
+			6
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_01_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			2,
+			6
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_02_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			6
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			4,
+			6
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_04_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			6
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_06.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			3,
+			7
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_03_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			4,
+			7
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_04_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			5,
+			7
+		],
+		"category": "Furniture",
+		"png": "res://assets/tiles/shop/cut_tiles/furniture/tile_05_07.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Furniture/All Furniture.png",
+		"source_id": 3
+	},
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			2,
+			0
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_02_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			3,
+			0
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_03_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			0,
+			1
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_00_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			1,
+			1
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_01_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			2,
+			1
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_02_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			3,
+			1
+		],
+		"category": "Chairs",
+		"png": "res://assets/tiles/shop/cut_tiles/chairs/tile_03_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Chair/Chair.png",
+		"source_id": 4
+	},
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			2,
+			0
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_02_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			3,
+			0
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_03_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			4,
+			0
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_04_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			0,
+			1
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_00_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			1,
+			1
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_01_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			2,
+			1
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_02_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			3,
+			1
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_03_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			4,
+			1
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_04_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			5,
+			1
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_05_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			0,
+			2
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_00_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			1,
+			2
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_01_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			2,
+			2
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_02_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			3,
+			2
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_03_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			4,
+			2
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_04_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			5,
+			2
+		],
+		"category": "Items",
+		"png": "res://assets/tiles/shop/cut_tiles/items/tile_05_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Items/All Items.png",
+		"source_id": 5
+	},
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			2,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_02_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			3,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_03_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			4,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_04_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			5,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_05_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			6,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_06_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			7,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_07_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			8,
+			0
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_08_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			0,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_00_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			1,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_01_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			2,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_02_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			3,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_03_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			4,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_04_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			5,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_05_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			6,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_06_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			7,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_07_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			8,
+			1
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_08_01.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			0,
+			2
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_00_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			1,
+			2
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_01_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			2,
+			2
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_02_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			5,
+			2
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_05_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			6,
+			2
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_06_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			7,
+			2
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_07_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			8,
+			2
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_08_02.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			0,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_00_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			1,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_01_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			2,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_02_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			3,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_03_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			5,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_05_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			6,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_06_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			7,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_07_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			8,
+			3
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_08_03.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			0,
+			4
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_00_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			1,
+			4
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_01_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			2,
+			4
+		],
+		"category": "Wall Decor",
+		"png": "res://assets/tiles/shop/cut_tiles/wall_decor/tile_02_04.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Wall Decor/All Wall Decor.png",
+		"source_id": 6
+	},
+	{
+		"atlas": [
+			1,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_01_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			2,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_02_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			3,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_03_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			4,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_04_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			5,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_05_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			6,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_06_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			7,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_07_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			8,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_08_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			9,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_09_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			10,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_10_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			11,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_11_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			12,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_12_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			13,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_13_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			14,
+			0
+		],
+		"category": "Exterior Border",
+		"png": "res://assets/tiles/shop/cut_tiles/exterior_border/tile_14_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Border/Exterior Border.png",
+		"source_id": 7
+	},
+	{
+		"atlas": [
+			0,
+			0
+		],
+		"category": "Background",
+		"png": "res://assets/tiles/shop/cut_tiles/background/tile_00_00.png",
+		"sheet": "res://assets/S Frisk - Fantasy Interior Tileset/Background/background.png",
+		"source_id": 8
+	}
+]

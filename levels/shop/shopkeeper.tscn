@@ -1,0 +1,47 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://levels/shop/shopkeeper.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Necromancer/Necromancer/Necromancer_Idle.png" id="2_idle"]
+
+[sub_resource type="AtlasTexture" id="Idle_0"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle_1"]
+atlas = ExtResource("2_idle")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle_2"]
+atlas = ExtResource("2_idle")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle_3"]
+atlas = ExtResource("2_idle")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle_4"]
+atlas = ExtResource("2_idle")
+region = Rect2(400, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Idle_5"]
+atlas = ExtResource("2_idle")
+region = Rect2(500, 0, 100, 100)
+
+[sub_resource type="SpriteFrames" id="IdleFrames"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("Idle_0")}, {"duration": 1.0, "texture": SubResource("Idle_1")}, {"duration": 1.0, "texture": SubResource("Idle_2")}, {"duration": 1.0, "texture": SubResource("Idle_3")}, {"duration": 1.0, "texture": SubResource("Idle_4")}, {"duration": 1.0, "texture": SubResource("Idle_5")}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[node name="Shopkeeper" type="Node2D"]
+z_index = -6
+texture_filter = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("IdleFrames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -10)

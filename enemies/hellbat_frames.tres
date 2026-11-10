@@ -1,10 +1,10 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://ddgjmqg0ojcgk"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Attack01.png" id="1_c8scy"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Attack02.png" id="2_1ww1p"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Death.png" id="3_c3wyg"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Hurt.png" id="4_ourm7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Flying.png" id="5_hglhj"]
+[ext_resource type="Texture2D" uid="uid://bhsprenfyho67" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Attack01.png" id="1_c8scy"]
+[ext_resource type="Texture2D" uid="uid://cq5khggppr3nf" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Attack02.png" id="2_1ww1p"]
+[ext_resource type="Texture2D" uid="uid://dw3x0m8ibgi7v" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Death.png" id="3_c3wyg"]
+[ext_resource type="Texture2D" uid="uid://cwb55b6f1f6k5" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Hurt.png" id="4_ourm7"]
+[ext_resource type="Texture2D" uid="uid://defjsda84cewr" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellbat/Hellbat/Hellbat_Flying.png" id="5_hglhj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tj4jx"]
 atlas = ExtResource("1_c8scy")

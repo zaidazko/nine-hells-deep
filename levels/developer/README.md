@@ -3,6 +3,11 @@
 Press **0** (or numpad 0) from any scene to enter. This replaces the current run.
 Press **0** again to return to the main menu.
 
+- Click **Shop room** near the top of the tools menu to visit your painted shop.
+  Walk up to the necromancer's counter and press **E** for the interaction popup.
+  **Open shop** and **Talk to shop keeper** are placeholders. E / Escape closes it.
+  Press **0** from the shop to return to the developer arena and its tools.
+
 - **Tab / Escape**: open or close the tools menu; combat pauses while it is open.
 - **1–9**: spawn the first nine entries in `ENEMIES` (Swarmer, Slime, Orc, Skeleton Archer, Demoness, Hellhound, Warlock, Hellbat, Werebear). Remaining types (Orc Rider, Flame Golem, Black Knight) spawn from the tools menu.
 

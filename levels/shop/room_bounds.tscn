@@ -1,0 +1,46 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://levels/shop/room_bounds.gd" id="1_bounds"]
+
+[sub_resource type="RectangleShape2D" id="Shape_horizontal"]
+size = Vector2(416, 32)
+
+[sub_resource type="RectangleShape2D" id="Shape_vertical"]
+size = Vector2(32, 208)
+
+[node name="RoomBounds" type="Node2D"]
+z_index = 100
+script = ExtResource("1_bounds")
+metadata/_edit_lock_ = true
+
+[node name="Perimeter" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="Perimeter"]
+position = Vector2(176, -16)
+shape = SubResource("Shape_horizontal")
+
+[node name="Bottom" type="CollisionShape2D" parent="Perimeter"]
+position = Vector2(176, 224)
+shape = SubResource("Shape_horizontal")
+
+[node name="Left" type="CollisionShape2D" parent="Perimeter"]
+position = Vector2(-16, 104)
+shape = SubResource("Shape_vertical")
+
+[node name="Right" type="CollisionShape2D" parent="Perimeter"]
+position = Vector2(368, 104)
+shape = SubResource("Shape_vertical")
+
+[node name="BlackBackground" type="CanvasLayer" parent="."]
+layer = -100
+
+[node name="Fill" type="ColorRect" parent="BlackBackground"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

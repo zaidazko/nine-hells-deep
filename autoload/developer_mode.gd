@@ -1,6 +1,12 @@
 extends Node
 
 const ARENA := "res://levels/developer/developer_arena.tscn"
+const SHOP := "res://levels/shop/shop_area.tscn"
+
+
+func open_shop() -> void:
+	if not SceneFader.is_fading():
+		_change_scene.call_deferred(SHOP)
 
 
 func _ready() -> void:

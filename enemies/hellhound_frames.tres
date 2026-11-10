@@ -1,11 +1,11 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cjvqbf6r3v5sd"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Attack01.png" id="1_7oem7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Attack02.png" id="2_hndq8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Death.png" id="3_ifkvq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Hurt.png" id="4_gg6t8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Idle.png" id="5_ot8h4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Walk.png" id="6_g6jjw"]
+[ext_resource type="Texture2D" uid="uid://cc435s3fdualx" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Attack01.png" id="1_7oem7"]
+[ext_resource type="Texture2D" uid="uid://cqa3gyr6et2im" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Attack02.png" id="2_hndq8"]
+[ext_resource type="Texture2D" uid="uid://cmc2ficpe7nqa" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Death.png" id="3_ifkvq"]
+[ext_resource type="Texture2D" uid="uid://noisvgj724vh" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Hurt.png" id="4_gg6t8"]
+[ext_resource type="Texture2D" uid="uid://c8qk8601woo47" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Idle.png" id="5_ot8h4"]
+[ext_resource type="Texture2D" uid="uid://ck1x5m82io5i5" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 02 -Full 20 Characters/Characters(100x100 split)/Hellhound/Hellhound/Hellhound_Walk.png" id="6_g6jjw"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mlv2a"]
 atlas = ExtResource("1_7oem7")

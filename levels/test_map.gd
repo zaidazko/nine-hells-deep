@@ -173,13 +173,11 @@ func _on_boss_died() -> void:
 	music.stop(2.0)
 	_hud.show_message("WRATH CONQUERED")
 	level_cleared.emit()
+	_begin_next_stage_transition()
 
 
 func _begin_next_stage_transition() -> void:
 	if _transitioning:
-		return
-	var next_path := RunState.next_stage_path()
-	if next_path.is_empty():
 		return
 	_transitioning = true
 	# Grace window to vacuum XP / level up; timer keeps ticking even if a level-up pauses the tree.
@@ -193,6 +191,7 @@ func _begin_next_stage_transition() -> void:
 		return
 	if get_tree().paused:
 		get_tree().paused = false
-	RunState.capture(_leveling, $Player)
-	RunState.advance_and_get_next_path()
-	await SceneFader.change_scene(next_path)
+	if $Player.current_health <= 0.0:
+		return
+	RunState.enter_shop(_leveling, $Player)
+	await SceneFader.change_scene(RunState.SHOP_PATH)
