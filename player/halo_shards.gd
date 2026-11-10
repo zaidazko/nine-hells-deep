@@ -11,10 +11,10 @@ const BULLET_BASE_DAMAGE := 2.0
 ## Halo ticks at 1.5× current bullet damage (after damageMultiplier).
 const DAMAGE_RATIO := 1.5
 ## Soft shove only — chase speed can overcome this if the enemy survives.
-const KNOCKBACK := 36.0
+const KNOCKBACK := 52.0
 const ANGULAR_SPEED := 18.0
 ## Match the drawn diamond size.
-const SHARD_HIT_RADIUS := 2.6
+const SHARD_HIT_RADIUS := 3.3
 
 var shard_count := 0
 var orbit_radius := 18.0
@@ -82,20 +82,20 @@ func _make_shard() -> Area2D:
 	var body := Polygon2D.new()
 	body.color = SHARD_COLOR
 	body.polygon = PackedVector2Array([
-		Vector2(0, -2.5),
-		Vector2(2, 0),
-		Vector2(0, 2.5),
-		Vector2(-2, 0),
+		Vector2(0, -3.2),
+		Vector2(2.5, 0),
+		Vector2(0, 3.2),
+		Vector2(-2.5, 0),
 	])
 	shard.add_child(body)
 
 	var core := Polygon2D.new()
 	core.color = SHARD_CORE
 	core.polygon = PackedVector2Array([
-		Vector2(0, -1.2),
-		Vector2(1.0, 0),
-		Vector2(0, 1.2),
-		Vector2(-1.0, 0),
+		Vector2(0, -1.5),
+		Vector2(1.25, 0),
+		Vector2(0, 1.5),
+		Vector2(-1.25, 0),
 	])
 	shard.add_child(core)
 	return shard
