@@ -46,6 +46,8 @@ func _ready() -> void:
 
 	$ExitSpot.setup(player, _exit_text())
 	$ExitSpot.exit_requested.connect(leave)
+	_place_bench()
+	_offer_gift()
 
 
 func _process(_delta: float) -> void:
@@ -53,6 +55,26 @@ func _process(_delta: float) -> void:
 	# including after focus changes and after closing its interaction menu.
 	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _place_bench() -> void:
+	var bench := preload("res://levels/shop/rest_bench.gd").new()
+	bench.name = "RestBench"
+	bench.position = Vector2(168, 150)
+	add_child(bench)
+	bench.bind(player)
+
+
+func _offer_gift() -> void:
+	if not RunState.in_shop or RunState.karma < 4 or RunState.gift_taken:
+		return
+	if leveling.reward_offers(false).is_empty():
+		return
+	RunState.gift_taken = true
+	var menu := preload("res://ui/boss_choice.gd").new()
+	menu.name = "ShopGift"
+	add_child(menu)
+	menu.open_gift(leveling)
 
 
 func _exit_text() -> String:
