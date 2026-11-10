@@ -80,6 +80,16 @@ func is_enraged() -> bool:
 	return _enraged
 
 
+func apply_karma(health_mult: float, recover_scale: float, start_enraged: bool) -> void:
+	max_health *= health_mult
+	current_health = max_health
+	recover_time_min *= recover_scale
+	recover_time_max *= recover_scale
+	if start_enraged:
+		_enraged = true
+	health_changed.emit(current_health, max_health)
+
+
 func _physics_process(delta: float) -> void:
 	if _state == State.DEAD:
 		return

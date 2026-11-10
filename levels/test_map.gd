@@ -5,9 +5,16 @@ signal level_cleared
 const BOSS_SCENE := preload("res://enemies/black_knight.tscn")
 const BOSS_BAR_SCENE := preload("res://ui/boss_bar.tscn")
 const PAUSE_MENU_SCENE := preload("res://ui/pause_menu.tscn")
+const JUDGEMENT := preload("res://ui/boss_choice.gd")
+const ENDING_PATH := "res://ui/ending.tscn"
+const CIRCLE_BOSSES: Array[PackedScene] = [
+	preload("res://enemies/greatsword_skeleton.tscn"),
+	preload("res://enemies/minotaur.tscn"),
+]
 const NEXT_LEVEL_DELAY := 10.0
 ## Pause between wave clear and the Wrath gate opening.
 const GATE_OPEN_DELAY := 1.5
+const CIRCLE_BOSS_DELAY := 1.2
 
 ## Size of the map in pixels; the camera stops at these edges.
 @export var map_pixel_width: int = 3200
@@ -145,9 +152,12 @@ func _on_level_completed() -> void:
 		_hud.show_message("THE GATE IS OPEN", 3.0)
 		return
 
-	_hud.show_message("LEVEL CLEARED - GATHER XP")
+	_hud.show_message("THE CIRCLE ANSWERS")
 	level_cleared.emit()
-	_begin_next_stage_transition()
+	await get_tree().create_timer(CIRCLE_BOSS_DELAY).timeout
+	if not is_inside_tree():
+		return
+	_start_circle_boss()
 
 
 func _on_boss_trigger_entered(area: Area2D) -> void:
@@ -159,28 +169,99 @@ func _on_boss_trigger_entered(area: Area2D) -> void:
 	_start_boss_fight.call_deferred(gate)
 
 
+func _start_circle_boss() -> void:
+	if _boss_started:
+		return
+	_boss_started = true
+	_clear_other_enemies()
+	music.playTrack("boss", 1.5)
+	_hud.hide_wave_counters()
+	_hud.hide_wave_message()
+	var index := clampi(RunState.stage_index, 0, CIRCLE_BOSSES.size() - 1)
+	var boss := CIRCLE_BOSSES[index].instantiate()
+	boss.position = $Player.position + Vector2.RIGHT.rotated(randf() * TAU) * 120.0
+	add_child(boss)
+	_boss = boss
+	_tune_boss(boss)
+	var bar := BOSS_BAR_SCENE.instantiate()
+	add_child(bar)
+	bar.show_for(boss, str(boss.display_name))
+	boss.died.connect(_on_circle_boss_died)
+
+
 func _start_boss_fight(gate: Node) -> void:
 	music.playTrack("boss", 1.5)
 	gate.close()
 	_hud.hide_wave_counters()
 	_hud.hide_wave_message()
+	_clear_other_enemies()
 
 	var boss := BOSS_SCENE.instantiate()
 	var spawn := get_node_or_null("BossSpawn") as Node2D
 	boss.position = spawn.position if spawn != null else arena_rect.get_center()
 	add_child(boss)
 	_boss = boss
+	_tune_boss(boss)
 	var bar := BOSS_BAR_SCENE.instantiate()
 	add_child(bar)
 	bar.show_for(boss)
 	boss.died.connect(_on_boss_died)
 
 
+func _tune_boss(boss: Node) -> void:
+	if boss.has_method("apply_karma"):
+		boss.apply_karma(
+			RunState.boss_health_multiplier(),
+			RunState.boss_recover_scale(),
+			RunState.boss_starts_enraged()
+		)
+
+
+func _clear_other_enemies() -> void:
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if node == _boss:
+			continue
+		node.queue_free()
+
+
+func _on_circle_boss_died() -> void:
+	music.stop(2.0)
+	_hud.show_message("THE CIRCLE FALLS")
+	_open_judgement(false)
+
+
 func _on_boss_died() -> void:
 	music.stop(2.0)
 	_hud.show_message("WRATH CONQUERED")
 	level_cleared.emit()
-	_begin_next_stage_transition()
+	_open_judgement(true)
+
+
+func _open_judgement(final_circle: bool) -> void:
+	if _transitioning:
+		return
+	var choice := JUDGEMENT.new()
+	choice.name = "BossChoice"
+	add_child(choice)
+	choice.resolved.connect(func() -> void:
+		if final_circle:
+			_go_to_ending()
+		else:
+			_begin_next_stage_transition()
+	)
+	choice.open_verdict(_leveling)
+
+
+func _go_to_ending() -> void:
+	if _transitioning:
+		return
+	_transitioning = true
+	await get_tree().create_timer(0.4).timeout
+	if not is_inside_tree():
+		return
+	if get_tree().paused:
+		get_tree().paused = false
+	await SceneFader.change_scene(ENDING_PATH)
 
 
 func _begin_next_stage_transition() -> void:

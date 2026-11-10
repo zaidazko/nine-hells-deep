@@ -20,6 +20,12 @@ var has_pending_restore := false
 var _snapshot := {}
 ## True between beating a stage and walking out of the shop's door.
 var in_shop := false
+## Hidden. spares and kills move it. the player never sees the number.
+var karma := 0
+var bosses_spared := 0
+var bosses_killed := 0
+var bench_used := false
+var gift_taken := false
 
 
 func begin_run(new_stage_index: int = 0) -> void:
@@ -27,12 +33,65 @@ func begin_run(new_stage_index: int = 0) -> void:
 	has_pending_restore = false
 	_snapshot.clear()
 	in_shop = false
+	karma = 0
+	bosses_spared = 0
+	bosses_killed = 0
+	bench_used = false
+	gift_taken = false
 
 
 ## Called by a stage once it is beaten; the shop restores this snapshot.
 func enter_shop(leveling: Node, player: Node) -> void:
 	capture(leveling, player)
 	in_shop = true
+	bench_used = false
+	gift_taken = false
+
+
+func choose_spare() -> void:
+	karma += 2
+	bosses_spared += 1
+
+
+func choose_kill() -> void:
+	karma -= 3
+	bosses_killed += 1
+
+
+## 0 normal, 1 after one kill, 2 after two.
+func karma_tier() -> int:
+	if karma < -5:
+		return 2
+	if karma <= -3:
+		return 1
+	return 0
+
+
+func boss_health_multiplier() -> float:
+	return [1.0, 1.25, 1.45][karma_tier()]
+
+
+func boss_recover_scale() -> float:
+	return [1.0, 0.82, 0.68][karma_tier()]
+
+
+func boss_starts_enraged() -> bool:
+	return karma_tier() == 2
+
+
+func ending_is_heaven() -> bool:
+	return bosses_spared > bosses_killed
+
+
+## Testing reloads the circle you died on. Normal sends you back to Limbo.
+func death_restart_path() -> String:
+	var stay := testing_mode
+	var stage := stage_index
+	if stay:
+		begin_run(stage)
+		return ""
+	begin_run(0)
+	return STAGE_PATHS[0]
 
 
 ## Saves the post-shopping build and returns the scene the door leads to.
