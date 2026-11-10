@@ -56,8 +56,12 @@ func setup(map: Node2D, tracked_player: Node2D, bounds: Rect2) -> void:
 
 
 func player_map_position() -> Vector2:
+	return _map_point(player.global_position)
+
+
+func _map_point(world_position: Vector2) -> Vector2:
 	var map := player.get_tree().current_scene as Node2D
-	var point := map.to_local(player.global_position)
+	var point := map.to_local(world_position)
 	var normalized := ((point - world_bounds.position) / world_bounds.size).clamp(Vector2.ZERO, Vector2.ONE)
 	return (map_rect.position + normalized * map_rect.size).clamp(map_rect.position + Vector2.ONE, map_rect.end - Vector2.ONE)
 
@@ -77,6 +81,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(map_rect.position.x - 1, map_rect.end.y), Vector2(map_rect.size.x + 2, 1)), border)
 	draw_rect(Rect2(map_rect.position - Vector2(1, 0), Vector2(1, map_rect.size.y)), border)
 	draw_rect(Rect2(Vector2(map_rect.end.x, map_rect.position.y), Vector2(1, map_rect.size.y)), border)
+	for chest in get_tree().get_nodes_in_group("boon_chests"):
+		if chest is Node2D and is_instance_valid(chest):
+			var blip := _map_point(chest.global_position).round()
+			draw_rect(Rect2(blip, Vector2(2, 2)), Color("e2b340"))
 	if is_instance_valid(player):
 		var marker := player_map_position().round()
 		draw_rect(Rect2(marker - Vector2.ONE, Vector2(3, 3)), Color.BLACK)

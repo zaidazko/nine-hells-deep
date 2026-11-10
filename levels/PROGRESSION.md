@@ -71,3 +71,19 @@ spawns the Black Knight with the boss bar, and `level_cleared` fires on boss dea
 
 Run `Godot --headless --path . --script res://tests/progression_check.gd` to
 check probabilities, selection, caps, kill accounting, completion, and map HUDs.
+
+## Cursed chests
+
+Each combat map scatters 3 chests (gold blips on the minimap). Walk up and press E.
+
+The chest offers 3 boons. Every boon is a strong buff with a downside, and each card can be rerolled once (Z/X/C or the button). The 4th option, Spark, is +30 XP and +40% move speed / +25% fire rate for 30s with no curse.
+
+| Boon | Buff | Curse |
+| --- | --- | --- |
+| Second Eye | spare eyeball shoots the nearest enemy | fire rate -35% |
+| Fire Pact | roll leaves a fire trail | the trail burns you if you walk back into it |
+| Styx Bargain | walk on water and lava | -1 max hp, -12% move speed |
+| Glass Soul | double damage dealt | double damage taken |
+
+Boons carry across the shop. Spark's timer does too, and it keeps counting in the shop.
+The chest itself is flat rectangles for now. Artist to replace.

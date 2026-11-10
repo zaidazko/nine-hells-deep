@@ -331,16 +331,39 @@ func _label(text: String, color: Color, size: int) -> Label:
 	return label
 
 
+func _make_boon_row(id: String) -> Control:
+	var data: Dictionary = preload("res://player/boon_state.gd").BOONS.get(id, {})
+	var row := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.14, 0.08, 0.08, 0.95)
+	style.border_color = Color(1.0, 0.42, 0.36, 0.7)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(2)
+	style.content_margin_left = 4
+	style.content_margin_right = 4
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	row.add_theme_stylebox_override("panel", style)
+	var inner := HBoxContainer.new()
+	row.add_child(inner)
+	var name_label := _label(str(data.get("name", id)).to_upper(), TEXT, 6)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_child(name_label)
+	inner.add_child(_label("CURSE", Color(1.0, 0.42, 0.36), 6))
+	return row
+
+
 func _refresh() -> void:
 	if _player == null or _leveling == null:
 		return
 
-	_stat_value_labels.damage.text = "x%.2f" % float(_player.get("damageMultiplier"))
+	_stat_value_labels.damage.text = "x%.2f" % (float(_player.get("damageMultiplier")) * float(_player.get("boon_outgoing_mult")))
 	var fire_rate := float(_player.get("fire_rate"))
 	if _player.has_method("effective_fire_rate"):
 		fire_rate = float(_player.call("effective_fire_rate"))
 	_stat_value_labels.fire_rate.text = "%.1f" % fire_rate
-	_stat_value_labels.move_speed.text = str(roundi(float(_player.get("movement_speed"))))
+	var move := float(_player.get("movement_speed")) * float(_player.get("boon_speed_mult")) * float(_player.get("temp_speed_mult"))
+	_stat_value_labels.move_speed.text = str(roundi(move))
 	_stat_value_labels.max_health.text = str(roundi(float(_player.get("max_health"))))
 	var xp_bonus: float = (float(_leveling.get("xp_multiplier")) - 1.0) * 100.0
 	_stat_value_labels.xp_gain.text = "+%d%%" % roundi(xp_bonus)
@@ -358,6 +381,10 @@ func _refresh() -> void:
 		if level > 0:
 			owned.append({"id": id, "level": level})
 
-	_empty_abilities.visible = owned.is_empty()
+	var boon_state := _player.get_node_or_null("BoonState")
+	var boon_ids: Array = boon_state.owned if boon_state != null else []
+	_empty_abilities.visible = owned.is_empty() and boon_ids.is_empty()
 	for entry in owned:
 		_ability_list.add_child(_make_ability_row(str(entry.id), int(entry.level)))
+	for boon_id in boon_ids:
+		_ability_list.add_child(_make_boon_row(str(boon_id)))

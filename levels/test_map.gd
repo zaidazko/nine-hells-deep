@@ -66,6 +66,8 @@ func _ready() -> void:
 	_add_map_bounds()
 	_hud.get_node("Minimap").setup(self, $Player, Rect2(0, 0, map_pixel_width, map_pixel_height))
 
+	_spawn_chests.call_deferred()
+
 	if _camera == null:
 		return
 
@@ -77,6 +79,11 @@ func _ready() -> void:
 	_camera.limit_right = map_pixel_width
 	_camera.limit_bottom = map_pixel_height
 	_camera.make_current()
+
+
+func _spawn_chests() -> void:
+	var chest_area := wave_rect if wave_rect.size.x > 16.0 else Rect2(0, 0, map_pixel_width, map_pixel_height)
+	preload("res://levels/boon_chest.gd").scatter(self, $Player, chest_area)
 
 
 ## Invisible walls on the World physics layer so bodies can't walk off the tilemap.

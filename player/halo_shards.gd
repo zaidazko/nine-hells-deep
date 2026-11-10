@@ -143,6 +143,8 @@ func _strike_enemy(enemy: Node) -> void:
 	var bullet_damage := BULLET_BASE_DAMAGE
 	if _player != null and "damageMultiplier" in _player:
 		bullet_damage *= float(_player.damageMultiplier)
+	if _player != null and "boon_outgoing_mult" in _player:
+		bullet_damage *= float(_player.boon_outgoing_mult)
 	var damage := bullet_damage * DAMAGE_RATIO
 	var away := _away_from_player(enemy)
 	# Soft knockback only — surviving enemies keep walking inward between ticks.

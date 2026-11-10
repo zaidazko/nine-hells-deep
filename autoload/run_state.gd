@@ -104,6 +104,8 @@ func capture(leveling: Node, player: Node) -> void:
 		"current_health": player.current_health,
 		"coins": player.coins,
 		"has_second_chance": player.has_second_chance,
+		"boon_ids": player.get_node("BoonState").owned.duplicate(),
+		"temp_buff_remaining": player.temp_buff_remaining,
 	}
 	has_pending_restore = true
 
@@ -150,6 +152,9 @@ func restore(leveling: Node, player: Node) -> void:
 	player.current_health = float(_snapshot.get("current_health", player.current_health))
 	player.coins = int(_snapshot.get("coins", 0))
 	player.has_second_chance = bool(_snapshot.get("has_second_chance", false))
+	var boon_state := player.get_node_or_null("BoonState")
+	if boon_state != null:
+		boon_state.restore_owned(_snapshot.get("boon_ids", []), float(_snapshot.get("temp_buff_remaining", 0.0)))
 	player.health_changed.emit(player.current_health, player.max_health)
 	player.coins_changed.emit(player.coins)
 	leveling.xpChanged.emit(leveling.xp, leveling.xpNeeded(), leveling.level)

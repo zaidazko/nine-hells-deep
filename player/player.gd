@@ -98,6 +98,14 @@ var shotgun_active := false
 var _shotgun_bursting := false
 ## Multiplier on XP orb magnet radius (Soul Reach).
 var xp_magnet_multiplier := 1.0
+var boon_fire_rate_mult := 1.0
+var boon_speed_mult := 1.0
+var boon_outgoing_mult := 1.0
+var boon_damage_taken_mult := 1.0
+var temp_speed_mult := 1.0
+var temp_fire_mult := 1.0
+var temp_buff_remaining := 0.0
+var _own_fire_lock := 0.0
 var _shots_fired := 0
 var _step_distance: float = 0.0
 var _step_side: float = 1.0
@@ -122,6 +130,9 @@ func _ready() -> void:
 	_shield_aura.position = Vector2(0, 4)
 	add_child(_shield_aura)
 	health_changed.emit(current_health, max_health)
+	var boons := preload("res://player/boon_state.gd").new()
+	boons.name = "BoonState"
+	add_child(boons)
 
 
 func get_rare_cooldown_remaining() -> float:
@@ -158,7 +169,7 @@ func _physics_process(delta: float) -> void:
 	if _is_rolling():
 		velocity = _roll_direction * roll_speed + _knockback_velocity
 	else:
-		velocity = input_direction * movement_speed + _knockback_velocity
+		velocity = input_direction * movement_speed * boon_speed_mult * temp_speed_mult + _knockback_velocity
 
 	var aim_direction := get_global_mouse_position() - global_position
 	if not aim_direction.is_zero_approx():
@@ -264,7 +275,7 @@ func _try_slash() -> void:
 	aim_direction = aim_direction.normalized()
 	var slash := SLASH_SCENE.instantiate() as Area2D
 	slash.setup(aim_direction)
-	slash.damage *= damageMultiplier * slash_damage_multiplier
+	slash.damage *= damageMultiplier * slash_damage_multiplier * boon_outgoing_mult
 	# Place before adding so physics never sees the attack at the origin.
 	slash.position = attack_parent.to_local(global_position + aim_direction * slash_distance)
 	attack_parent.add_child(slash)
@@ -309,6 +320,7 @@ func _announce_long_rare_activation() -> void:
 func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 	if _is_dead or amount <= 0.0 or is_invulnerable():
 		return
+	amount *= boon_damage_taken_mult
 
 	current_health = maxf(current_health - amount, 0.0)
 	health_changed.emit(current_health, max_health)
@@ -351,6 +363,21 @@ func _shake_camera(max_strength: float, steps: int = 4, step_time: float = 0.03,
 	_camera_shake_tween.tween_property(camera, "offset", Vector2.ZERO, settle_time)
 
 
+func hurt_from_own_fire(amount: float) -> void:
+	if _is_dead or amount <= 0.0 or is_invulnerable() or _own_fire_lock > 0.0:
+		return
+	_own_fire_lock = 0.5
+	current_health = maxf(current_health - amount, 0.0)
+	health_changed.emit(current_health, max_health)
+	if current_health <= 0.0:
+		if _try_second_chance():
+			return
+		sfx.play("playerDeath")
+		_die()
+	else:
+		sfx.play("playerHurt")
+
+
 func is_invulnerable() -> bool:
 	return (
 		_roll_invuln_time_remaining > 0.0
@@ -387,6 +414,7 @@ func _update_timers(delta: float) -> void:
 	var was_invulnerable := is_invulnerable()
 	var was_shielded := _shield_time_remaining > 0.0
 
+	_own_fire_lock = maxf(_own_fire_lock - delta, 0.0)
 	_roll_time_remaining = maxf(_roll_time_remaining - delta, 0.0)
 	_roll_cooldown_remaining = maxf(_roll_cooldown_remaining - delta, 0.0)
 	_roll_invuln_time_remaining = maxf(_roll_invuln_time_remaining - delta, 0.0)
@@ -545,7 +573,7 @@ func _process_shooting(delta: float) -> void:
 
 
 func effective_fire_rate() -> float:
-	return fire_rate * shotgun_fire_rate_mult
+	return fire_rate * shotgun_fire_rate_mult * boon_fire_rate_mult * temp_fire_mult
 
 
 func set_halo_shards(count: int, radius: float = 18.0) -> void:
@@ -648,7 +676,7 @@ func _shoot_shotgun(projectile_parent: Node, muzzle_position: Vector2, shot_dire
 
 func _spawn_bullet(projectile_parent: Node, muzzle_position: Vector2, aim: Vector2, as_shotgun: bool) -> void:
 	var bullet := BULLET_SCENE.instantiate() as Area2D
-	bullet.damage *= damageMultiplier
+	bullet.damage *= damageMultiplier * boon_outgoing_mult
 	bullet.pierce = 0 if as_shotgun else bullet_pierce
 	if explosion_damage_ratio > 0.0:
 		bullet.explosive = true
@@ -717,7 +745,7 @@ func _shoot_heaven_beams(projectile_parent: Node, muzzle_position: Vector2, shot
 
 func _spawn_heaven_beam(projectile_parent: Node, muzzle_position: Vector2, aim: Vector2) -> void:
 	var beam := HEAVEN_BEAM_SCENE.instantiate() as Area2D
-	beam.damage *= damageMultiplier
+	beam.damage *= damageMultiplier * boon_outgoing_mult
 	beam.pierce = bullet_pierce
 	if explosion_damage_ratio > 0.0:
 		beam.explosive = true
