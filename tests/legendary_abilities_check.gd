@@ -21,6 +21,11 @@ func check() -> void:
 	assert(leveling.upgrades.divineAscension.rarity == "legendary")
 	assert(leveling.upgrades.secondChance.rarity == "legendary")
 	assert(leveling.rarityWeights.has("legendary"))
+	leveling.level = 20
+	assert(leveling.rarity_weights().has("legendary"))
+	leveling.level = 1
+	assert(not leveling.rarity_weights().has("legendary"))
+	assert(leveling.rarity_weights().common == 100)
 
 	leveling.grant("strength")
 	leveling.grant("strength")
@@ -46,7 +51,7 @@ func check() -> void:
 	# Unowned commons stay unowned.
 	assert(not leveling.upgradeLevels.has("soulHunger"))
 
-	# Cap at 5 even if the rare has more ranks.
+	# Cap at the ability's own max rank.
 	leveling.remove_rare("slash")
 	leveling.grant("guardianShield")
 	leveling.upgradeLevels.guardianShield = 5

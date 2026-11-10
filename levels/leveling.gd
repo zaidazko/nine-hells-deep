@@ -8,38 +8,55 @@ signal levelUpDone
 
 const orbScene:=preload("res://pickups/xp_orb.tscn")
 const choiceCount=3
-## Global XP pace (20% slower across the sequential hell run).
-const GLOBAL_XP_RATE := 0.8
+## Global XP pace (~8% slower than raw orbs; ~15% faster than the prior 0.8 rate).
+const GLOBAL_XP_RATE := 0.92
 ## Fixed tick for Blood Regen; upgrade levels raise heal amount instead.
 const BLOOD_REGEN_INTERVAL := 10.0
 
-const rarityWeights := {"common": 60, "rare": 24, "epic": 12, "legendary": 4}
+# Fallback / docs; live rolls use rarity_weights() by player level.
+const rarityWeights := {"common": 60, "rare": 10, "epic": 25, "legendary": 5}
+## Taking one removes the other (confirm UI in level-up).
+const EXCLUSIVE_PAIRS := {
+	"splitGaze": "shotgun",
+	"shotgun": "splitGaze",
+}
 
 # jfranci_px Ability Icons — each upgrade sets icon_color + icon_index (e.g. Red 1 -> Red1.png).
 const ICON_DIR := "res://assets/sprites/abilities/icons/"
 
 const upgrades := {
-	"quickHands": {"name":"Quick Hands", "rarity":"common", "values":[0.12,0.24,0.36,0.48,0.60],
+	"quickHands": {"name":"Quick Hands", "rarity":"common",
+		"values":[0.12,0.24,0.36,0.48,0.60,0.70,0.80,0.90],
 		"icon_color":"White", "icon_index":9,
-		"text":["+12% fire rate","+24% fire rate","+36% fire rate","+48% fire rate","+60% fire rate"]},
-	"strength":{"name":"Strength", "rarity":"common", "values":[0.12,0.24,0.36,0.48,0.60],
+		"text":["+12% fire rate","+24% fire rate","+36% fire rate","+48% fire rate","+60% fire rate","+70% fire rate","+80% fire rate","+90% fire rate"]},
+	"strength":{"name":"Strength", "rarity":"common",
+		"values":[0.12,0.24,0.36,0.48,0.60,0.70,0.80,0.90],
 		"icon_color":"Red", "icon_index":1,
-		"text":["+12% damage","+24% damage","+36% damage","+48% damage","+60% damage"]},
-	"vitality":{"name":"Vitality", "rarity":"common", "values":[1,1,1,1,1],
+		"text":["+12% damage","+24% damage","+36% damage","+48% damage","+60% damage","+70% damage","+80% damage","+90% damage"]},
+	"vitality":{"name":"Vitality", "rarity":"common",
+		"values":[1,1,1,1,1,1,1,1],
 		"icon_color":"Green", "icon_index":2,
-		"text":["+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal"]},
-	"speedBoost":{"name":"Speed Boost", "rarity":"common", "values":[0.08,0.16,0.24,0.32,0.40],
+		"text":["+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal"]},
+	"speedBoost":{"name":"Speed Boost", "rarity":"common",
+		"values":[0.08,0.16,0.24,0.32,0.40,0.46,0.52,0.58],
 		"icon_color":"White", "icon_index":12,
-		"text":["+8% move speed","+16% move speed","+24% move speed","+32% move speed","+40% move speed"]},
-	"soulHunger":{"name":"Soul Hunger", "rarity":"common", "values":[0.10,0.20,0.30,0.40,0.50],
+		"text":["+8% move speed","+16% move speed","+24% move speed","+32% move speed","+40% move speed","+46% move speed","+52% move speed","+58% move speed"]},
+	"soulHunger":{"name":"Soul Hunger", "rarity":"common",
+		"values":[0.10,0.20,0.30,0.40,0.50,0.58,0.66,0.74],
 		"icon_color":"White", "icon_index":3,
-		"text":["+10% XP earned","+20% XP earned","+30% XP earned","+40% XP earned","+50% XP earned"]},
-	"lightweight":{"name":"Lightweight", "rarity":"common", "values":[0.05,0.10,0.15,0.20,0.30],
+		"text":["+10% XP earned","+20% XP earned","+30% XP earned","+40% XP earned","+50% XP earned","+58% XP earned","+66% XP earned","+74% XP earned"]},
+	"lightweight":{"name":"Lightweight", "rarity":"common",
+		"values":[0.05,0.10,0.15,0.20,0.30,0.35,0.40,0.45],
 		"icon_color":"Blue", "icon_index":2,
-		"text":["-5% roll cooldown","-10% roll cooldown","-15% roll cooldown","-20% roll cooldown","-30% roll cooldown"]},
-	"leaper":{"name":"Leaper", "rarity":"common", "values":[0.15,0.30,0.45,0.60,0.75],
+		"text":["-5% roll cooldown","-10% roll cooldown","-15% roll cooldown","-20% roll cooldown","-30% roll cooldown","-35% roll cooldown","-40% roll cooldown","-45% roll cooldown"]},
+	"leaper":{"name":"Leaper", "rarity":"common",
+		"values":[0.15,0.30,0.45,0.60,0.75,0.85,0.95,1.05],
 		"icon_color":"Blue", "icon_index":2,
-		"text":["+15% roll distance","+30% roll distance","+45% roll distance","+60% roll distance","+75% roll distance"]},
+		"text":["+15% roll distance","+30% roll distance","+45% roll distance","+60% roll distance","+75% roll distance","+85% roll distance","+95% roll distance","+105% roll distance"]},
+	"soulReach":{"name":"Soul Reach", "rarity":"common",
+		"values":[0.20,0.40,0.60,0.80,1.00,1.25,1.50,1.80],
+		"icon_color":"White", "icon_index":11,
+		"text":["+20% XP grab range","+40% XP grab range","+60% XP grab range","+80% XP grab range","+100% XP grab range","+125% XP grab range","+150% XP grab range","+180% XP grab range"]},
 	"slash":{"name":"Slash", "rarity":"rare", "values":[[1.0,1.0],[0.8,1.2],[0.65,1.4],[0.5,1.6]],
 		"icon_color":"Yellow", "icon_index":15,
 		"text":["right click to slash","0.8s cooldown, +20% dmg","0.65s cooldown, +40% dmg","0.5s cooldown, +60% dmg"]},
@@ -55,6 +72,12 @@ const upgrades := {
 	"splitGaze":{"name":"Split Gaze", "rarity":"epic", "values":[3,4,5],
 		"icon_color":"Yellow", "icon_index":13,
 		"text":["fire 3 shots","fire 4 shots","fire 5 shots"]},
+	"shotgun":{"name":"Shotgun", "rarity":"epic", "values":[5,7,9],
+		"icon_color":"Yellow", "icon_index":14,
+		"text":["5-pellet blast, 0.5x fire rate","7-pellet blast, 0.5x fire rate","9-pellet blast, 0.5x fire rate"]},
+	"haloShards":{"name":"Halo Shards", "rarity":"epic", "values":[[3,20.0],[4,34.0],[5,52.0]],
+		"icon_color":"Purple", "icon_index":7,
+		"text":["3 shards, tight orbit","4 shards, wider orbit","5 shards, large forcefield"]},
 	"piercingStare":{"name":"Piercing Stare", "rarity":"epic", "values":[1,2,4],
 		"icon_color":"Yellow", "icon_index":2,
 		"text":["shots pierce 1 enemy","shots pierce 2 enemies","shots pierce 4 enemies"]},
@@ -66,7 +89,7 @@ const upgrades := {
 		"text":["shots explode for 50% aoe","shots explode for 60% aoe","shots explode for 70% aoe","shots explode for 80% aoe"]},
 	"divineAscension":{"name":"Divine Ascension", "rarity":"legendary", "values":[1],
 		"icon_color":"Purple", "icon_index":15,
-		"text":["all owned common and rare abilities +1 level (max 5)"]},
+		"text":["all owned common and rare abilities +1 level (up to max rank)"]},
 	"secondChance":{"name":"Second Chance", "rarity":"legendary", "values":[1],
 		"icon_color":"White", "icon_index":15,
 		"text":["on death, revive once at 70% hp"]},
@@ -106,7 +129,26 @@ func setup(newPlayer:Node) -> void:
 
 
 func xpNeeded()->int:
-	return 5 + (level-1)*4
+	# Easy through ~15, steeper 16-30, then quadratic so dense late spawns don't cascade levels.
+	var L := float(level)
+	if level <= 15:
+		return maxi(5, int(round(5.0 + 1.7 * (L - 1.0) + 0.16 * (L - 1.0) * (L - 1.0))))
+	if level <= 30:
+		var mid_t := L - 15.0
+		return int(round(60.0 + 16.0 * mid_t + 1.5 * mid_t * mid_t))
+	var late_t := L - 30.0
+	return int(round(640.0 + 48.0 * late_t + 6.0 * late_t * late_t))
+
+
+func rarity_weights() -> Dictionary:
+	# Bands from design pass; rare/legendary trimmed vs draft so commons stay the bulk of offers.
+	if level <= 5:
+		return {"common": 100}
+	if level <= 15:
+		return {"common": 70, "rare": 8, "epic": 22}
+	if level <= 25:
+		return {"common": 55, "rare": 8, "epic": 30, "legendary": 7}
+	return {"common": 55, "rare": 6, "epic": 30, "legendary": 9}
 
 
 func dropXp(at: Vector2, amount:int = 1)->void:
@@ -141,12 +183,15 @@ func isAvailable(id:String)->bool:
 
 
 func rollRarity()->String:
+	var weights := rarity_weights()
 	var total := 0
-	for weight in rarityWeights.values():
+	for weight in weights.values():
 		total += weight
+	if total <= 0:
+		return "common"
 	var roll := randi() % total
-	for rarity in rarityWeights:
-		roll -= rarityWeights[rarity]
+	for rarity in weights:
+		roll -= weights[rarity]
 		if roll < 0:
 			return rarity
 	return "common"
@@ -191,6 +236,21 @@ func get_owned_rare() -> String:
 	return ""
 
 
+func exclusive_partner(id: String) -> String:
+	return str(EXCLUSIVE_PAIRS.get(id, ""))
+
+
+func get_replaced_upgrade(id: String) -> String:
+	if upgrades[id].rarity == "rare":
+		var owned_rare := get_owned_rare()
+		if owned_rare != "" and owned_rare != id:
+			return owned_rare
+	var rival := exclusive_partner(id)
+	if rival != "" and upgradeLevels.get(rival, 0) > 0:
+		return rival
+	return ""
+
+
 func would_replace_rare(id: String) -> bool:
 	if upgrades[id].rarity != "rare":
 		return false
@@ -198,28 +258,68 @@ func would_replace_rare(id: String) -> bool:
 	return owned != "" and owned != id
 
 
+func would_replace_upgrade(id: String) -> bool:
+	return not get_replaced_upgrade(id).is_empty()
+
+
 func remove_rare(id: String) -> void:
+	remove_upgrade(id)
+
+
+func remove_upgrade(id: String) -> void:
 	if id.is_empty() or upgradeLevels.get(id, 0) <= 0:
 		return
 	upgradeLevels.erase(id)
-	if player != null and player.has_method("clear_rare"):
-		player.clear_rare()
+	_clear_upgrade_effects(id)
+
+
+func _clear_upgrade_effects(id: String) -> void:
+	if player == null:
+		return
+	match id:
+		"slash", "emergencyHeal", "guardianShield":
+			if player.has_method("clear_rare"):
+				player.clear_rare()
+		"splitGaze":
+			player.projectile_count = 1
+			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES
+			player.shotgun_active = false
+		"shotgun":
+			player.projectile_count = 1
+			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES
+			player.shotgun_fire_rate_mult = 1.0
+			player.shotgun_active = false
+		"haloShards":
+			if player.has_method("clear_halo_shards"):
+				player.clear_halo_shards()
+		"soulReach":
+			player.xp_magnet_multiplier = 1.0
 
 
 func grant(id: String) -> void:
-	if upgrades[id].rarity == "rare":
-		var owned := get_owned_rare()
-		if owned != "" and owned != id:
-			remove_rare(owned)
+	var replaced := get_replaced_upgrade(id)
+	if replaced != "":
+		remove_upgrade(replaced)
 	upgradeLevels[id] = upgradeLevels.get(id, 0) + 1
 	apply(id, upgradeLevels[id])
 
 
 func choose(id:String) -> void:
 	grant(id)
-	pendingLevelUps-=1
-	choosing=false
-	if pendingLevelUps>0:
+	_consume_level_up()
+
+
+func skip() -> void:
+	# Banked level-ups can be discarded when every offer is a rare swap (or unwanted).
+	if not choosing:
+		return
+	_consume_level_up()
+
+
+func _consume_level_up() -> void:
+	pendingLevelUps = maxi(pendingLevelUps - 1, 0)
+	choosing = false
+	if pendingLevelUps > 0:
 		offerChoices()
 	else:
 		levelUpDone.emit()
@@ -238,6 +338,8 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.movement_speed = base.speed*(1.0+value)
 		"soulHunger":
 			xp_multiplier = 1.0 + value
+		"soulReach":
+			player.xp_magnet_multiplier = 1.0 + value
 		"lightweight":
 			player.roll_cooldown = base.rollCooldown * (1.0 - value)
 		"leaper":
@@ -258,7 +360,18 @@ func apply(id:String, upgradeLevel:int)->void:
 		"bloodRegen":
 			regenTimer = 0.0
 		"splitGaze":
+			player.shotgun_fire_rate_mult = 1.0
+			player.shotgun_active = false
 			player.projectile_count = value
+			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES
+		"shotgun":
+			player.shotgun_fire_rate_mult = 0.5
+			player.shotgun_active = true
+			player.projectile_count = value
+			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES
+		"haloShards":
+			if player.has_method("set_halo_shards"):
+				player.set_halo_shards(int(value[0]), float(value[1]))
 		"piercingStare":
 			player.bullet_pierce = value
 		"bulletHeaven":
@@ -274,7 +387,7 @@ func apply(id:String, upgradeLevel:int)->void:
 
 
 func _apply_divine_ascension() -> void:
-	# Bump every owned common/rare by one level, hard-capped at 5 (and the ability's own max).
+	# Bump every owned common/rare by one level, capped at that ability's max rank.
 	var owned_ids: Array = upgradeLevels.keys()
 	for id in owned_ids:
 		if not upgrades.has(id):
@@ -285,7 +398,7 @@ func _apply_divine_ascension() -> void:
 		var current: int = upgradeLevels.get(id, 0)
 		if current <= 0:
 			continue
-		var cap: int = mini(5, upgrades[id].values.size())
+		var cap: int = upgrades[id].values.size()
 		if current >= cap:
 			continue
 		upgradeLevels[id] = current + 1

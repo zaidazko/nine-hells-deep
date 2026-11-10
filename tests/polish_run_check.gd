@@ -26,8 +26,8 @@ func check() -> void:
 	player.current_health = player.max_health
 	leveling.setup(player)
 
-	assert(is_equal_approx(leveling.GLOBAL_XP_RATE, 0.8))
-	# 5 XP raw * 0.8 = 4 leveled XP at base multiplier.
+	assert(is_equal_approx(leveling.GLOBAL_XP_RATE, 0.92))
+	# 5 XP raw * 0.92 = 4 leveled XP at base multiplier (fraction carries).
 	leveling.addXp(5)
 	assert(leveling.xp == 4)
 	assert(leveling.level == 1)

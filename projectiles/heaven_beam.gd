@@ -4,8 +4,8 @@ extends Area2D
 
 @export var speed: float = 480.0
 @export var lifetime: float = 4.0
-## 4x the basic player bullet (2.0).
-@export var damage: float = 8.0
+## 2x the basic player bullet (2.0).
+@export var damage: float = 4.0
 @export var knockback_strength: float = 90.0
 @export var max_bounces: int = 3
 @export var beam_length: float = 22.0

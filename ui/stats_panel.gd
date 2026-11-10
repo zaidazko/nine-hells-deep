@@ -336,7 +336,10 @@ func _refresh() -> void:
 		return
 
 	_stat_value_labels.damage.text = "x%.2f" % float(_player.get("damageMultiplier"))
-	_stat_value_labels.fire_rate.text = "%.1f" % float(_player.get("fire_rate"))
+	var fire_rate := float(_player.get("fire_rate"))
+	if _player.has_method("effective_fire_rate"):
+		fire_rate = float(_player.call("effective_fire_rate"))
+	_stat_value_labels.fire_rate.text = "%.1f" % fire_rate
 	_stat_value_labels.move_speed.text = str(roundi(float(_player.get("movement_speed"))))
 	_stat_value_labels.max_health.text = str(roundi(float(_player.get("max_health"))))
 	var xp_bonus: float = (float(_leveling.get("xp_multiplier")) - 1.0) * 100.0
