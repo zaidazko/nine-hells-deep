@@ -291,10 +291,12 @@ func _restart() -> void:
 
 
 func _restart_scene() -> void:
-	RunState.begin_run(RunState.stage_index)
+	var path := RunState.death_restart_path()
 	var tree := get_tree()
-	var error := tree.reload_current_scene()
-	if error == OK:
-		tree.paused = false
-	else:
-		push_error("Could not restart the current scene: %s" % error_string(error))
+	tree.paused = false
+	if path.is_empty():
+		var error := tree.reload_current_scene()
+		if error != OK:
+			push_error("Could not restart the current scene: %s" % error_string(error))
+		return
+	tree.change_scene_to_file(path)

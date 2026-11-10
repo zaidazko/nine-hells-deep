@@ -92,11 +92,12 @@ func _close_options() -> void:
 
 
 func _restart_game() -> void:
-	var scene_path := get_tree().current_scene.scene_file_path
+	var scene_path := RunState.death_restart_path()
+	if scene_path.is_empty():
+		scene_path = get_tree().current_scene.scene_file_path
 	if scene_path.is_empty():
 		push_error("PauseMenu: current scene has no file path")
 		return
-	RunState.begin_run(RunState.stage_index)
 	_prepare_scene_change()
 	SceneFader.change_scene(scene_path)
 
