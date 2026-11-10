@@ -9,9 +9,9 @@ Press **0** again to return to the main menu.
   Press **0** from the shop to return to the developer arena and its tools.
 
 - **Tab / Escape**: open or close the tools menu; combat pauses while it is open.
-- **1–9**: spawn the first nine entries in `ENEMIES` (Swarmer, Slime, Orc, Skeleton Archer, Demoness, Hellhound, Warlock, Hellbat, Werebear). Remaining types (Orc Rider, Flame Golem, Black Knight) spawn from the tools menu.
+- **1–9**: spawn the first nine entries in `ENEMIES` (Swarmer, Slime, Orc, Skeleton Archer, Demoness, Hellhound, Warlock, Hellbat, Werebear). Remaining types (Orc Rider, Flame Golem, Black Knight, Greatsword Skeleton, Minotaur) spawn from the tools menu.
 
-Black Knight is available only for manual testing; it is excluded from level spawning.
+Black Knight, Greatsword Skeleton and Minotaur are manual-only in here. They are not in the random spawn pool.
 - **C**: clear enemies and projectiles.
 - The menu can spawn batches of 1–30 enemies, heal, toggle invincibility or
   orbiting knives, and apply each upgrade one rank at a time.
