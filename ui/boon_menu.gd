@@ -13,6 +13,7 @@ const BG := Color(0.12, 0.09, 0.1)
 var _player: Node
 var _state: Node
 var _offers: Array[String] = []
+var _seen: Array[String] = []
 var _spent: Array[int] = []
 var _cards: Array[Control] = []
 var _picking := false
@@ -29,8 +30,10 @@ func open(player: Node) -> void:
 	_state = player.get_node("BoonState")
 	_rng.randomize()
 	_offers.clear()
+	_seen.clear()
 	for id in STATE.roll_offers(_state.owned, 3, _rng):
 		_offers.append(str(id))
+		_seen.append(str(id))
 	_build()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -43,11 +46,13 @@ func reroll_slot(index: int) -> void:
 	for i in _offers.size():
 		if i != index:
 			shown.append(_offers[i])
-	var nxt: String = STATE.reroll_id(_state.owned, shown, _offers[index], _rng)
+	var nxt: String = STATE.reroll_id(_state.owned, shown, _offers[index], _rng, _seen)
 	if nxt.is_empty():
 		return
 	_spent.append(index)
 	_offers[index] = nxt
+	if not _seen.has(nxt):
+		_seen.append(nxt)
 	_fill_card.call_deferred(_cards[index], index)
 
 
@@ -170,7 +175,7 @@ func _fill_card(card: PanelContainer, index: int) -> void:
 	for i in _offers.size():
 		if i != index:
 			shown.append(_offers[i])
-	var can := not _spent.has(index) and STATE.has_alternative(_state.owned, shown, id)
+	var can := not _spent.has(index) and STATE.has_alternative(_state.owned, shown, id, _seen)
 	reroll.text = "REROLL" if not _spent.has(index) else "USED"
 	reroll.disabled = not can
 	_style_button(reroll, GOLD)

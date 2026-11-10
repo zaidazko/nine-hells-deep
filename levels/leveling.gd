@@ -165,7 +165,10 @@ func dropXp(at: Vector2, amount:int = 1)->void:
 
 
 func _scaled_xp(amount:int) -> int:
-	_xp_fraction += amount * xp_multiplier * GLOBAL_XP_RATE * RunState.xp_gain_multiplier()
+	var boon_xp := 1.0
+	if player != null and player.get("boon_xp_mult") != null:
+		boon_xp = float(player.boon_xp_mult)
+	_xp_fraction += amount * xp_multiplier * GLOBAL_XP_RATE * RunState.xp_gain_multiplier() * boon_xp
 	var gained := int(_xp_fraction)
 	_xp_fraction -= gained
 	return gained

@@ -18,11 +18,12 @@ func check() -> void:
 		seen[id] = true
 		assert(state_script.BOONS[id].buff != "")
 		assert(state_script.BOONS[id].curse != "")
-	var leftover: Array = state_script.roll_offers(three, 3, rng)
-	assert(leftover.size() == 1)
-	assert(not three.has(leftover[0]))
+	var leftover: Array = state_script.roll_offers(three, 20, rng)
+	assert(leftover.size() == state_script.BOONS.size() - 3)
 	var others: Array = [three[1], three[2]]
-	assert(state_script.reroll_id([], others, three[0], rng) == leftover[0])
+	var nxt: String = state_script.reroll_id([], others, three[0], rng, three)
+	assert(leftover.has(nxt))
+	assert(not three.has(nxt))
 	assert(state_script.reroll_id(leftover, others, three[0], rng) == "")
 	assert(not state_script.has_alternative(leftover, others, three[0]))
 
@@ -74,6 +75,27 @@ func check() -> void:
 	var leveling: Node = load("res://levels/leveling.gd").new()
 	map.add_child(leveling)
 	leveling.setup(player)
+	leveling.grant("leaper")
+	assert(is_equal_approx(player.roll_distance_ratio(), 1.15))
+	player._roll_time_remaining = 0.2
+	player._roll_direction = Vector2.RIGHT
+	player.global_position = Vector2(400, 80)
+	state._trail_mark = Vector2.INF
+	state._physics_process(0.016)
+	var first_flame := _latest_flame(map)
+	assert(first_flame != null)
+	assert(is_equal_approx(first_flame._reach, 12.0 * 1.15))
+	player.global_position = Vector2(460, 80)
+	state._physics_process(0.016)
+	assert(_flame_count(map) >= 5)
+	state.grant("crackedAnkle")
+	assert(is_equal_approx(player.roll_distance_ratio(), 1.15 * 0.7))
+	state.grant("ashenLeap")
+	assert(is_equal_approx(player.roll_distance_ratio(), 1.15 * 0.7 * 1.4))
+
+	for id in state_script.BOONS:
+		state.grant(str(id))
+	assert(state.owned.size() == state_script.BOONS.size())
 	var menu: Node = load("res://ui/boon_menu.gd").new()
 	map.add_child(menu)
 	menu.open(player)
@@ -95,6 +117,12 @@ func check() -> void:
 	var first: String = menu2._offers[0]
 	menu2.reroll_slot(0)
 	assert(menu2._offers[0] != first)
+	assert(menu2._offers[0] != menu2._offers[1])
+	assert(menu2._offers[0] != menu2._offers[2])
+	menu2.reroll_slot(1)
+	assert(menu2._offers[1] != first)
+	assert(menu2._offers[1] != menu2._offers[0])
+	assert(menu2._offers[1] != menu2._offers[2])
 	assert(menu2._spent.has(0))
 	var rolled: String = menu2._offers[0]
 	menu2.reroll_slot(0)
@@ -110,3 +138,21 @@ func check() -> void:
 
 	print("BOON CHECKS PASSED")
 	quit()
+
+
+func _flame_count(map: Node) -> int:
+	var count := 0
+	for child in map.get_children():
+		var script: Script = child.get_script()
+		if script != null and str(script.resource_path).ends_with("fire_patch.gd"):
+			count += 1
+	return count
+
+
+func _latest_flame(map: Node) -> Node:
+	var found: Node = null
+	for child in map.get_children():
+		var script: Script = child.get_script()
+		if script != null and str(script.resource_path).ends_with("fire_patch.gd"):
+			found = child
+	return found

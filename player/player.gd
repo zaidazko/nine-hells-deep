@@ -102,6 +102,12 @@ var boon_fire_rate_mult := 1.0
 var boon_speed_mult := 1.0
 var boon_outgoing_mult := 1.0
 var boon_damage_taken_mult := 1.0
+var boon_roll_distance_mult := 1.0
+var boon_roll_cd_mult := 1.0
+var boon_coin_mult := 1.0
+var boon_xp_mult := 1.0
+var boon_extra_projectiles := 0
+var _base_roll_speed := 200.0
 var temp_speed_mult := 1.0
 var temp_fire_mult := 1.0
 var temp_buff_remaining := 0.0
@@ -117,6 +123,7 @@ var _camera_shake_tween: Tween
 
 func _ready() -> void:
 	add_to_group("player")
+	_base_roll_speed = roll_speed
 	# Dedicated body layer so rolling can leave it without also leaving World tiles.
 	collision_layer = 0
 	set_collision_layer_value(PLAYER_BODY_LAYER, true)
@@ -168,7 +175,7 @@ func _physics_process(delta: float) -> void:
 	_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_decay * delta)
 
 	if _is_rolling():
-		velocity = _roll_direction * roll_speed + _knockback_velocity
+		velocity = _roll_direction * roll_speed * boon_roll_distance_mult + _knockback_velocity
 	else:
 		velocity = input_direction * movement_speed * boon_speed_mult * temp_speed_mult + _knockback_velocity
 
@@ -391,6 +398,11 @@ func _is_rolling() -> bool:
 	return _roll_time_remaining > 0.0
 
 
+# leaper and roll-distance boons. cooldown buffs do not count.
+func roll_distance_ratio() -> float:
+	return roll_speed * boon_roll_distance_mult / maxf(_base_roll_speed, 1.0)
+
+
 func _try_start_roll(input_direction: Vector2) -> void:
 	if _is_dead or _is_rolling() or _roll_cooldown_remaining > 0.0:
 		return
@@ -404,7 +416,7 @@ func _try_start_roll(input_direction: Vector2) -> void:
 		_roll_direction = Vector2.DOWN
 
 	_roll_time_remaining = roll_duration
-	_roll_cooldown_remaining = roll_cooldown
+	_roll_cooldown_remaining = roll_cooldown * boon_roll_cd_mult
 	_start_roll_invulnerability(invulnerability_duration)
 	_apply_roll_visual(true)
 	sfx.play("playerRoll")
@@ -645,8 +657,9 @@ func _shoot() -> void:
 	if shotgun_active:
 		_shoot_shotgun(projectile_parent, muzzle_position, shot_direction)
 	else:
-		var first_angle := -deg_to_rad(spread_degrees) * (projectile_count - 1) * 0.5
-		for i in projectile_count:
+		var shots := projectile_count + boon_extra_projectiles
+		var first_angle := -deg_to_rad(spread_degrees) * (shots - 1) * 0.5
+		for i in shots:
 			var aim := shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i)
 			_spawn_bullet(projectile_parent, muzzle_position, aim, false)
 
@@ -661,7 +674,7 @@ func _shoot() -> void:
 func _shoot_shotgun(projectile_parent: Node, muzzle_position: Vector2, shot_direction: Vector2) -> void:
 	# Queue the full burst, then spit a messy cluster: beside + ahead + slight aim jitter.
 	_shotgun_bursting = true
-	var pellet_count := projectile_count
+	var pellet_count := projectile_count + boon_extra_projectiles
 	_knockback_velocity += -shot_direction * SHOTGUN_RECOIL
 	_shake_camera(SHOTGUN_SHAKE, 4, 0.025, 0.07)
 	_spawn_shotgun_muzzle_fx(projectile_parent, muzzle_position, shot_direction)
@@ -754,7 +767,7 @@ func _spawn_shotgun_muzzle_fx(projectile_parent: Node, muzzle_position: Vector2,
 
 
 func _shoot_heaven_beams(projectile_parent: Node, muzzle_position: Vector2, shot_direction: Vector2, first_angle: float) -> void:
-	for i in projectile_count:
+	for i in projectile_count + boon_extra_projectiles:
 		var aim := shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i)
 		_spawn_heaven_beam(projectile_parent, muzzle_position, aim)
 

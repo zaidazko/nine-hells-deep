@@ -1,27 +1,35 @@
 extends Area2D
 
-# trail left by fire pact. hurts enemies, and the player if they walk back in.
+# trail left by fire pact. longer rolls leave a longer flame.
 
 var _player: Node
 var _life := 1.6
 var _tick := 0.15
+var _reach := 12.0
 
 
-func setup(player: Node) -> void:
+func setup(player: Node, direction: Vector2, ratio: float) -> void:
 	_player = player
+	_reach = 12.0 * ratio
+	rotation = direction.angle()
+	add_to_group("combat_effects")
 	collision_layer = 0
 	collision_mask = 4 | 16
 	monitorable = false
 	var shape := CollisionShape2D.new()
-	var circle := CircleShape2D.new()
-	circle.radius = 7.0
-	shape.shape = circle
+	var capsule := CapsuleShape2D.new()
+	capsule.radius = 5.0
+	capsule.height = maxf(_reach, 11.0)
+	shape.shape = capsule
+	shape.rotation = PI * 0.5
 	add_child(shape)
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 6.0, Color(1.0, 0.4, 0.1, 0.8))
-	draw_circle(Vector2.ZERO, 3.0, Color(1.0, 0.85, 0.35, 0.9))
+	var half := _reach * 0.5
+	draw_line(Vector2(-half, 0), Vector2(half, 0), Color(1.0, 0.4, 0.1, 0.85), 8.0)
+	draw_circle(Vector2(half, 0), 4.0, Color(1.0, 0.85, 0.35, 0.9))
+	draw_circle(Vector2(-half, 0), 3.5, Color(1.0, 0.45, 0.1, 0.75))
 
 
 func _process(delta: float) -> void:

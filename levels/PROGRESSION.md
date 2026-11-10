@@ -77,7 +77,7 @@ check probabilities, selection, caps, kill accounting, completion, and map HUDs.
 
 Each combat map scatters 3 chests (gold blips on the minimap). Walk up and press E.
 
-The chest offers 3 boons. Every boon is a strong buff with a downside, and each card can be rerolled once (Z/X/C or the button). The 4th option, Spark, is +30 XP and +40% move speed / +25% fire rate for 30s with no curse.
+The chest offers 3 boons. Every boon is a strong buff with a downside, and each card can be rerolled once (Z/X/C or the button). A reroll will not show a card already on the table, or one you already passed on in that chest. The 4th option, Spark, is +30 XP and +40% move speed / +25% fire rate for 30s with no curse.
 
 | Boon | Buff | Curse |
 | --- | --- | --- |
@@ -85,6 +85,14 @@ The chest offers 3 boons. Every boon is a strong buff with a downside, and each 
 | Fire Pact | roll leaves a fire trail | the trail burns you if you walk back into it |
 | Styx Bargain | walk on water and lava | -1 max hp, -12% move speed |
 | Glass Soul | double damage dealt | double damage taken |
+| Reckless Hands | fire rate +40% | roll cooldown +50% |
+| Ashen Leap | roll distance +40% | move speed -18% |
+| Cracked Ankle | move speed +25% | roll distance -30% |
+| Coin Hunger | coins are worth double | half xp |
+| Crowded Barrel | one extra shot per volley | all damage -30% |
+| Blood Toll | damage +25% | lose 1 hp every 8s, stops at 1 |
+
+Fire Pact's flames stretch with roll distance. Leaper and Ashen Leap make them longer. Cracked Ankle makes them shorter. Roll cooldown does not change the flames.
 
 Boons carry across the shop. Spark's timer does too, and it keeps counting in the shop.
 The chest itself is flat rectangles for now. Artist to replace.
