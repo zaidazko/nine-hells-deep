@@ -29,8 +29,11 @@ var music_bus_index := -1
 var music_volume_before_duck := 0.0
 var music_is_ducked := false
 var confirmPanel: Control
+var confirmTitle: Label
 var confirmLabel: Label
 var _confirmResolve: Callable = Callable()
+var skipButton: Button
+var hintLabel: Label
 
 
 func _ready()->void:
@@ -77,9 +80,19 @@ func buildMenu() -> void:
 	cardRow.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(cardRow)
 
-	var hint:=makeLabel("click or press 1-3", Color(0.75,0.75, 0.82))
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(hint)
+	hintLabel = makeLabel("click or press 1-3  ·  ESC skip", Color(0.75,0.75, 0.82))
+	hintLabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hintLabel)
+
+	skipButton = Button.new()
+	skipButton.text = "SKIP"
+	skipButton.focus_mode = Control.FOCUS_ALL
+	skipButton.disabled = true
+	_styleConfirmButton(skipButton, rarityColors.common)
+	skipButton.pressed.connect(skip)
+	var skip_wrap := CenterContainer.new()
+	skip_wrap.add_child(skipButton)
+	column.add_child(skip_wrap)
 
 	confirmPanel = Control.new()
 	confirmPanel.visible = false
@@ -110,9 +123,9 @@ func buildMenu() -> void:
 	confirmColumn.add_theme_constant_override("separation", 10)
 	box.add_child(confirmColumn)
 
-	var warnTitle := makeLabel("REPLACE RARE?", Color(1, 0.85, 0.5), 10)
-	warnTitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	confirmColumn.add_child(warnTitle)
+	confirmTitle = makeLabel("REPLACE ABILITY?", Color(1, 0.85, 0.5), 10)
+	confirmTitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	confirmColumn.add_child(confirmTitle)
 
 	confirmLabel = makeLabel("", textColor, 8)
 	confirmLabel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -152,11 +165,14 @@ func _styleConfirmButton(button: Button, border: Color) -> void:
 	button.custom_minimum_size = Vector2(84, 28)
 
 
-func _askReplaceRare(newId: String) -> bool:
-	var owned: String = leveling.get_owned_rare()
+func _askReplaceUpgrade(newId: String) -> bool:
+	var replaced: String = leveling.get_replaced_upgrade(newId)
 	var newName: String = leveling.upgrades[newId].name
-	var oldName: String = leveling.upgrades[owned].name
-	confirmLabel.text = "Selecting %s will remove your rare ability (%s)." % [newName, oldName]
+	var oldName: String = leveling.upgrades[replaced].name
+	var rarity: String = str(leveling.upgrades[replaced].rarity)
+	if confirmTitle:
+		confirmTitle.text = "REPLACE %s?" % rarity.to_upper()
+	confirmLabel.text = "Selecting %s will remove %s (%s)." % [newName, oldName, rarity]
 	confirmPanel.visible = true
 	var result: Array = [false]
 	var done: Array = [false]
@@ -335,6 +351,8 @@ func showChoices(choices:Array)->void:
 	cards.clear()
 	cardIds.clear()
 	picking = false
+	if skipButton:
+		skipButton.disabled = true
 
 	for i in choices.size():
 		cardRow.add_child(makeCard(choices[i], i))
@@ -356,9 +374,13 @@ func showChoices(choices:Array)->void:
 
 	# stops a held shoot click from picking instantly
 	await get_tree().create_timer(inputDelay).timeout
+	if not menu.visible:
+		return
 	for card in cards:
 		if is_instance_valid(card):
 			card.disabled = false
+	if skipButton:
+		skipButton.disabled = false
 	if not cards.is_empty() and is_instance_valid(cards[0]):
 		cards[0].grab_focus()
 
@@ -375,15 +397,19 @@ func pick(index:int) -> void:
 	picking = true
 	for card in cards:
 		card.disabled = true
+	if skipButton:
+		skipButton.disabled = true
 
 	var chosenId: String = cardIds[index]
-	if leveling.would_replace_rare(chosenId):
-		var accepted: bool = await _askReplaceRare(chosenId)
+	if leveling.would_replace_upgrade(chosenId):
+		var accepted: bool = await _askReplaceUpgrade(chosenId)
 		if not accepted:
 			picking = false
 			for card in cards:
 				if is_instance_valid(card):
 					card.disabled = false
+			if skipButton:
+				skipButton.disabled = false
 			if index < cards.size() and is_instance_valid(cards[index]):
 				cards[index].grab_focus()
 			return
@@ -404,6 +430,20 @@ func pick(index:int) -> void:
 			outro.tween_property(card, "modulate:a", 0.0, 0.15)
 	await outro.finished
 	leveling.choose(chosenId)
+
+
+func skip() -> void:
+	if picking or not menu.visible or (confirmPanel != null and confirmPanel.visible):
+		return
+	if skipButton != null and skipButton.disabled:
+		return
+	picking = true
+	for card in cards:
+		if is_instance_valid(card):
+			card.disabled = true
+	if skipButton:
+		skipButton.disabled = true
+	leveling.skip()
 
 
 func closeMenu()->void:
@@ -427,7 +467,14 @@ func setHudVisible(shown:bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not menu.visible or not event is InputEventKey or not event.pressed:
+	if not menu.visible or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		if confirmPanel != null and confirmPanel.visible:
+			_resolveConfirm(false)
+		else:
+			skip()
+		get_viewport().set_input_as_handled()
 		return
 	var index:int = event.physical_keycode - KEY_1
 	if index>=0 and index < cards.size():

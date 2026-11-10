@@ -10,7 +10,17 @@ const BULLET_SCENE := preload("res://projectiles/bullet.tscn")
 const HEAVEN_BEAM_SCENE := preload("res://projectiles/heaven_beam.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
 const SHIELD_AURA_SCRIPT := preload("res://player/shield_aura.gd")
+const HALO_SHARDS_SCRIPT := preload("res://player/halo_shards.gd")
 const LEVELING := preload("res://levels/leveling.gd")
+const DEFAULT_SPREAD_DEGREES := 10.0
+## Tiny stagger so pellets read as a messy blast, not one sprite.
+const SHOTGUN_BURST_DELAY := 0.012
+const SHOTGUN_CONE_DEGREES := 18.0
+const SHOTGUN_RECOIL := 110.0
+## Barely nudge enemies so pellets don't shove packs around.
+const SHOTGUN_PELLET_KNOCKBACK := 18.0
+const SHOTGUN_HITSTOP := 0.05
+const SHOTGUN_SHAKE := 3.4
 const ROLL_SPRITE_ALPHA := 0.55
 const SHIELD_MODULATE := Color(0.55, 0.95, 1.35)
 const RARE_ANNOUNCE_COLOR := Color(0.373, 0.816, 0.91)
@@ -77,16 +87,23 @@ var damageMultiplier:=1.0
 var slash_damage_multiplier := 1.0
 var projectile_count := 1
 ## Angle between neighboring bullets in a multishot fan.
-var spread_degrees := 10.0
+var spread_degrees := DEFAULT_SPREAD_DEGREES
 var bullet_pierce := 0
 ## 0 = off; otherwise fire Bullet Heaven beams every Nth volley (4 / 3 / 2).
 var bullet_heaven_interval := 0
 var explosion_damage_ratio := 0.0
 var has_second_chance := false
+## Shotgun slows fire rate while active; Split Gaze clears this back to 1.
+var shotgun_fire_rate_mult := 1.0
+var shotgun_active := false
+var _shotgun_bursting := false
+## Multiplier on XP orb magnet radius (Soul Reach).
+var xp_magnet_multiplier := 1.0
 var _shots_fired := 0
 var _step_distance: float = 0.0
 var _step_side: float = 1.0
 var _shield_aura: Node2D
+var _halo_shards: Node2D
 var _camera_shake_tween: Tween
 
 
@@ -312,6 +329,10 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 
 ## Brief screen kick on damage; much lighter than boss slam shake.
 func _shake_camera_on_hit() -> void:
+	_shake_camera(2.0, 4, 0.03, 0.05)
+
+
+func _shake_camera(max_strength: float, steps: int = 4, step_time: float = 0.03, settle_time: float = 0.05) -> void:
 	var camera := get_node_or_null("Camera2D") as Camera2D
 	if camera == null:
 		camera = get_viewport().get_camera_2d()
@@ -320,17 +341,15 @@ func _shake_camera_on_hit() -> void:
 	if _camera_shake_tween != null and is_instance_valid(_camera_shake_tween):
 		_camera_shake_tween.kill()
 	_camera_shake_tween = camera.create_tween()
-	const STEPS := 4
-	const MAX_STRENGTH := 2.0
-	for i in STEPS:
-		var strength := MAX_STRENGTH * (1.0 - float(i) / float(STEPS))
+	for i in steps:
+		var strength := max_strength * (1.0 - float(i) / float(maxi(steps, 1)))
 		_camera_shake_tween.tween_property(
 			camera,
 			"offset",
 			Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength,
-			0.03
+			step_time
 		)
-	_camera_shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.05)
+	_camera_shake_tween.tween_property(camera, "offset", Vector2.ZERO, settle_time)
 
 
 func is_invulnerable() -> bool:
@@ -521,9 +540,29 @@ func _process_shooting(delta: float) -> void:
 
 	fire_cooldown = maxf(fire_cooldown - delta, 0.0)
 
-	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0:
+	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0 and not _shotgun_bursting:
 		_shoot()
-		fire_cooldown = 1.0 / maxf(fire_rate, 0.01)
+		fire_cooldown = 1.0 / maxf(effective_fire_rate(), 0.01)
+
+
+func effective_fire_rate() -> float:
+	return fire_rate * shotgun_fire_rate_mult
+
+
+func set_halo_shards(count: int, radius: float = 18.0) -> void:
+	if count <= 0:
+		clear_halo_shards()
+		return
+	if _halo_shards == null:
+		_halo_shards = HALO_SHARDS_SCRIPT.new()
+		_halo_shards.name = "HaloShards"
+		add_child(_halo_shards)
+	_halo_shards.call("configure", count, radius, self)
+
+
+func clear_halo_shards() -> void:
+	if _halo_shards != null and is_instance_valid(_halo_shards):
+		_halo_shards.call("clear")
 
 
 # The sprite only has down, right and up rows, so facing snaps to the nearest of four
@@ -554,41 +593,139 @@ func _shoot() -> void:
 	var shot_direction := get_global_mouse_position() - muzzle_position
 	if shot_direction.is_zero_approx():
 		return
+	shot_direction = shot_direction.normalized()
 
 	var projectile_parent := get_tree().current_scene
 	if projectile_parent == null:
 		return
 
-	var first_angle := -deg_to_rad(spread_degrees) * (projectile_count - 1) * 0.5
-	for i in projectile_count:
-		var aim := shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i)
-		var bullet := BULLET_SCENE.instantiate() as Area2D
-		bullet.damage *= damageMultiplier
-		bullet.pierce = bullet_pierce
-		if explosion_damage_ratio > 0.0:
-			bullet.explosive = true
-			bullet.explosion_damage_ratio = explosion_damage_ratio
-		projectile_parent.add_child(bullet)
-		bullet.global_position = muzzle_position
-		bullet.call("setup", aim)
+	if shotgun_active:
+		_shoot_shotgun(projectile_parent, muzzle_position, shot_direction)
+	else:
+		var first_angle := -deg_to_rad(spread_degrees) * (projectile_count - 1) * 0.5
+		for i in projectile_count:
+			var aim := shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i)
+			_spawn_bullet(projectile_parent, muzzle_position, aim, false)
+
+		_shots_fired += 1
+		if bullet_heaven_interval > 0 and _shots_fired % bullet_heaven_interval == 0:
+			_shoot_heaven_beams(projectile_parent, muzzle_position, shot_direction, first_angle)
+
+	companion.on_shot(shot_direction)
+	sfx.play("playerShoot")
+
+
+func _shoot_shotgun(projectile_parent: Node, muzzle_position: Vector2, shot_direction: Vector2) -> void:
+	# Queue the full burst, then spit a messy cluster: beside + ahead + slight aim jitter.
+	_shotgun_bursting = true
+	var pellet_count := projectile_count
+	_knockback_velocity += -shot_direction * SHOTGUN_RECOIL
+	_shake_camera(SHOTGUN_SHAKE, 4, 0.025, 0.07)
+	var hit_stop := get_node_or_null("/root/HitStop")
+	if hit_stop != null and hit_stop.has_method("request"):
+		hit_stop.request(SHOTGUN_HITSTOP)
+	_spawn_shotgun_muzzle_fx(projectile_parent, muzzle_position, shot_direction)
 
 	_shots_fired += 1
 	if bullet_heaven_interval > 0 and _shots_fired % bullet_heaven_interval == 0:
-		_shoot_heaven_beams(projectile_parent, muzzle_position, shot_direction, first_angle)
+		_spawn_heaven_beam(projectile_parent, muzzle_position, shot_direction)
 
-	companion.on_shot(shot_direction)
-	sfx.play("playerShoot" )
+	var half_cone := deg_to_rad(SHOTGUN_CONE_DEGREES) * 0.5
+	var side := shot_direction.orthogonal()
+	for i in pellet_count:
+		if not is_inside_tree() or _is_dead:
+			break
+		var muzzle: Vector2 = muzzle_position
+		if companion != null:
+			muzzle = companion.get_muzzle_position()
+		# Real shotgun scatter: lateral spread, depth stagger, and small aim variance.
+		var spawn := muzzle \
+			+ side * randf_range(-4.5, 4.5) \
+			+ shot_direction * randf_range(0.0, 6.0)
+		var aim := shot_direction.rotated(randf_range(-half_cone, half_cone))
+		_spawn_bullet(projectile_parent, spawn, aim, true)
+		if i < pellet_count - 1:
+			await get_tree().create_timer(SHOTGUN_BURST_DELAY).timeout
+
+	_shotgun_bursting = false
+
+
+func _spawn_bullet(projectile_parent: Node, muzzle_position: Vector2, aim: Vector2, as_shotgun: bool) -> void:
+	var bullet := BULLET_SCENE.instantiate() as Area2D
+	bullet.damage *= damageMultiplier
+	bullet.pierce = 0 if as_shotgun else bullet_pierce
+	if explosion_damage_ratio > 0.0:
+		bullet.explosive = true
+		bullet.explosion_damage_ratio = explosion_damage_ratio
+	if as_shotgun:
+		bullet.shotgun_pellet = true
+		bullet.knockback_strength = SHOTGUN_PELLET_KNOCKBACK
+		bullet.speed = randf_range(640.0, 720.0)
+		bullet.lifetime = randf_range(0.42, 0.54)
+		bullet.shotgun_falloff_distance = randf_range(200.0, 250.0)
+	projectile_parent.add_child(bullet)
+	bullet.global_position = muzzle_position
+	bullet.call("setup", aim)
+
+
+func _spawn_shotgun_muzzle_fx(projectile_parent: Node, muzzle_position: Vector2, shot_direction: Vector2) -> void:
+	var smoke := CPUParticles2D.new()
+	smoke.z_index = 8
+	smoke.one_shot = true
+	smoke.explosiveness = 0.92
+	smoke.amount = 14
+	smoke.lifetime = 0.28
+	smoke.emitting = true
+	smoke.direction = Vector2(shot_direction.x, shot_direction.y)
+	smoke.spread = 28.0
+	smoke.initial_velocity_min = 40.0
+	smoke.initial_velocity_max = 110.0
+	smoke.gravity = Vector2.ZERO
+	smoke.scale_amount_min = 1.0
+	smoke.scale_amount_max = 2.2
+	smoke.color = Color(0.55, 0.55, 0.58, 0.7)
+	projectile_parent.add_child(smoke)
+	smoke.global_position = muzzle_position
+
+	var sparks := CPUParticles2D.new()
+	sparks.z_index = 9
+	sparks.one_shot = true
+	sparks.explosiveness = 1.0
+	sparks.amount = 10
+	sparks.lifetime = 0.18
+	sparks.emitting = true
+	sparks.direction = Vector2(shot_direction.x, shot_direction.y)
+	sparks.spread = 22.0
+	sparks.initial_velocity_min = 90.0
+	sparks.initial_velocity_max = 180.0
+	sparks.gravity = Vector2.ZERO
+	sparks.scale_amount_min = 0.6
+	sparks.scale_amount_max = 1.2
+	sparks.color = Color(1.3, 0.85, 0.35, 1.0)
+	projectile_parent.add_child(sparks)
+	sparks.global_position = muzzle_position
+
+	get_tree().create_timer(0.45).timeout.connect(func() -> void:
+		if is_instance_valid(smoke):
+			smoke.queue_free()
+		if is_instance_valid(sparks):
+			sparks.queue_free()
+	)
 
 
 func _shoot_heaven_beams(projectile_parent: Node, muzzle_position: Vector2, shot_direction: Vector2, first_angle: float) -> void:
 	for i in projectile_count:
 		var aim := shot_direction.rotated(first_angle + deg_to_rad(spread_degrees) * i)
-		var beam := HEAVEN_BEAM_SCENE.instantiate() as Area2D
-		beam.damage *= damageMultiplier
-		beam.pierce = bullet_pierce
-		if explosion_damage_ratio > 0.0:
-			beam.explosive = true
-			beam.explosion_damage_ratio = explosion_damage_ratio
-		projectile_parent.add_child(beam)
-		beam.global_position = muzzle_position
-		beam.call("setup", aim)
+		_spawn_heaven_beam(projectile_parent, muzzle_position, aim)
+
+
+func _spawn_heaven_beam(projectile_parent: Node, muzzle_position: Vector2, aim: Vector2) -> void:
+	var beam := HEAVEN_BEAM_SCENE.instantiate() as Area2D
+	beam.damage *= damageMultiplier
+	beam.pierce = bullet_pierce
+	if explosion_damage_ratio > 0.0:
+		beam.explosive = true
+		beam.explosion_damage_ratio = explosion_damage_ratio
+	projectile_parent.add_child(beam)
+	beam.global_position = muzzle_position
+	beam.call("setup", aim)

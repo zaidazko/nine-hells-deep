@@ -43,7 +43,10 @@ func _process(delta: float) -> void:
 		_award()
 		queue_free()
 		return
-	if speed > 0 or distance < MAGNET_RADIUS:
+	var magnet_radius := MAGNET_RADIUS
+	if "xp_magnet_multiplier" in target:
+		magnet_radius *= float(target.xp_magnet_multiplier)
+	if speed > 0 or distance < magnet_radius:
 		speed = minf(speed + ACCELERATION * delta, MAX_SPEED)
 		global_position += to_target.normalized() * minf(speed * delta, distance)
 	bob += delta * 6.0

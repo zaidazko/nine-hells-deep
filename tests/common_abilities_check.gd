@@ -22,16 +22,19 @@ func check() -> void:
 	assert(leveling.upgrades.soulHunger.rarity == "common")
 	assert(leveling.upgrades.lightweight.rarity == "common")
 	assert(leveling.upgrades.leaper.rarity == "common")
-	assert(leveling.upgrades.soulHunger.values.size() == 5)
+	assert(leveling.upgrades.soulHunger.values.size() == 8)
 	assert(leveling.base.has("rollCooldown"))
 	assert(leveling.base.has("rollSpeed"))
 
 	leveling.apply("soulHunger", 5)
 	assert(is_equal_approx(leveling.xp_multiplier, 1.5))
+	leveling.apply("soulHunger", 8)
+	assert(is_equal_approx(leveling.xp_multiplier, 1.74))
 	var sum := 0
 	for i in 10:
 		sum += leveling._scaled_xp(1)
-	assert(sum == 15)
+	# 1 * 1.74 * 0.92 = 1.6008 per tick → 16 XP across 10 ticks.
+	assert(sum == 16)
 
 	leveling.apply("lightweight", 5)
 	assert(is_equal_approx(player.roll_cooldown, leveling.base.rollCooldown * 0.7))
