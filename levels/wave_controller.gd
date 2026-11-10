@@ -1,7 +1,8 @@
 extends Node
 
 # Keep this scene path so existing maps retain their authored spawn bounds.
-signal progress_changed(kills: int, target: int, alive: int)
+## kills/target/alive always set. remaining_time >= 0 only in SURVIVE_TIME mode.
+signal progress_changed(kills: int, target: int, alive: int, remaining_time: float)
 signal chances_changed(chances: Dictionary, multiplier: float)
 signal level_completed
 
@@ -14,6 +15,7 @@ const ENEMIES := {
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 }
 enum MapTier { LIMBO, LUST, WRATH }
+enum WinMode { KILL_TARGET, SURVIVE_TIME }
 const PROFILES := [
 	{"common": {"Swarmer": 80.0}, "strong": {"Demoness": 10.0, "Hellhound": 10.0}},
 	{"common": {"Swarmer": 40.0, "Demoness": 25.0, "Hellhound": 20.0}, "strong": {"Warlock": 8.0, "Hellbat": 7.0}},
@@ -21,12 +23,24 @@ const PROFILES := [
 ]
 
 @export var map_tier: MapTier = MapTier.LIMBO
+@export var win_mode: WinMode = WinMode.KILL_TARGET
 
 @export_range(1, 10000, 1) var kill_target := 100
-@export_range(1, 100, 1) var max_alive := 14
+@export_range(1, 200, 1) var max_alive := 14
 @export_range(1, 20, 1) var spawn_batch := 2
 @export_range(0.1, 10.0, 0.1) var spawn_interval := 0.9
-## Difficulty increases at 30%, 60%, and 90% of the kill target.
+## Survival length when win_mode is SURVIVE_TIME.
+@export_range(30.0, 1800.0, 1.0) var level_duration := 300.0
+@export_range(1, 200, 1) var max_alive_start := 20
+@export_range(1, 200, 1) var max_alive_end := 60
+@export_range(1, 20, 1) var spawn_batch_start := 2
+@export_range(1, 20, 1) var spawn_batch_end := 6
+@export_range(0.1, 10.0, 0.1) var spawn_interval_start := 1.0
+@export_range(0.1, 10.0, 0.1) var spawn_interval_end := 0.35
+@export_range(16.0, 256.0, 1.0) var spawn_ring_margin := 50.0
+@export_range(16.0, 256.0, 1.0) var spawn_ring_depth := 100.0
+@export_range(16, 128, 1) var spawn_ring_attempts := 96
+## Difficulty increases at 30%, 60%, and 90% of kill target (or level duration).
 @export_range(0.05, 1.0, 0.05) var difficulty_step := 0.3
 @export_range(1.0, 3.0, 0.1) var strong_chance_multiplier := 1.5
 @export var spawn_rect := Rect2(32, 32, 3136, 3136)
@@ -34,17 +48,57 @@ const PROFILES := [
 var kills := 0
 var completed := false
 var _started := false
-var _elapsed := 0.0
+var _spawn_clock := 0.0
+var _run_time := 0.0
 var _player: Node2D
 var _living: Dictionary = {}
 var _shape: RectangleShape2D
 var _rng := RandomNumberGenerator.new()
 
 
+func is_timed_mode() -> bool:
+	return win_mode == WinMode.SURVIVE_TIME
+
+
+func time_remaining() -> float:
+	if not is_timed_mode():
+		return -1.0
+	return maxf(level_duration - _run_time, 0.0)
+
+
+func _pressure_t() -> float:
+	if not is_timed_mode() or level_duration <= 0.0:
+		return 0.0
+	return clampf(_run_time / level_duration, 0.0, 1.0)
+
+
+func _current_batch() -> int:
+	if not is_timed_mode():
+		return spawn_batch
+	return int(round(lerpf(float(spawn_batch_start), float(spawn_batch_end), _pressure_t())))
+
+
+func _current_interval() -> float:
+	if not is_timed_mode():
+		return spawn_interval
+	return lerpf(spawn_interval_start, spawn_interval_end, _pressure_t())
+
+
+func _current_max_alive() -> int:
+	if not is_timed_mode():
+		return max_alive
+	return int(round(lerpf(float(max_alive_start), float(max_alive_end), _pressure_t())))
+
+
 func difficulty_multiplier() -> float:
-	var step := maxi(1, roundi(kill_target * difficulty_step))
 	var strong_total := _total(PROFILES[map_tier].strong)
-	return minf(pow(strong_chance_multiplier, floori(float(kills) / step)), 80.0 / strong_total)
+	var steps: float
+	if is_timed_mode():
+		steps = floorf(_pressure_t() / difficulty_step)
+	else:
+		var step := maxi(1, roundi(kill_target * difficulty_step))
+		steps = floori(float(kills) / step)
+	return minf(pow(strong_chance_multiplier, steps), 80.0 / strong_total)
 
 
 func _total(weights: Dictionary) -> float:
@@ -90,22 +144,36 @@ func start(player: Node2D) -> void:
 func _process(delta: float) -> void:
 	if not _started or completed or not is_instance_valid(_player) or _player.current_health <= 0:
 		return
-	_elapsed += delta
-	if _elapsed >= spawn_interval:
-		_elapsed = 0.0
+	_run_time += delta
+	if is_timed_mode() and _run_time >= level_duration:
+		_complete_level()
+		return
+	_spawn_clock += delta
+	var interval := _current_interval()
+	if _spawn_clock >= interval:
+		_spawn_clock = 0.0
 		_spawn_batch()
+	elif is_timed_mode():
+		# Keep the countdown smooth even between spawn ticks.
+		_emit_progress()
 
 
 func _spawn_batch() -> void:
 	if completed or not is_instance_valid(_player) or _player.current_health <= 0:
 		return
-	var count := mini(spawn_batch, mini(max_alive - _living.size(), kill_target - kills - _living.size()))
+	var living := _living.size()
+	var room := _current_max_alive() - living
+	var count: int
+	if is_timed_mode():
+		count = mini(_current_batch(), room)
+	else:
+		count = mini(spawn_batch, mini(room, kill_target - kills - living))
 	for i in count:
 		var point := _spawn_position()
 		if not point.is_finite():
-			break # Retry later rather than spawning inside obstacles.
+			break # Retry later rather than spawning inside obstacles / on-screen.
 		_spawn_enemy(pick_enemy(), point)
-	progress_changed.emit(kills, kill_target, _living.size())
+	_emit_progress()
 
 
 func _spawn_enemy(id: String, at: Vector2) -> void:
@@ -130,11 +198,18 @@ func _spawn_position() -> Vector2:
 		half_view /= camera.zoom
 	var center := camera.get_screen_center_position() if camera != null else _player.global_position
 	var visible_rect := Rect2(center - half_view, half_view * 2).grow(24)
-	var radius := maxf(half_view.x, half_view.y) + 50.0
-	for attempt in 64:
-		var candidate := _player.global_position + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(radius, radius + 100)
-		if attempt >= 32:
-			candidate = Vector2(_rng.randf_range(spawn_rect.position.x, spawn_rect.end.x), _rng.randf_range(spawn_rect.position.y, spawn_rect.end.y))
+	var radius := maxf(half_view.x, half_view.y) + spawn_ring_margin
+	var attempts := spawn_ring_attempts if is_timed_mode() else 64
+	for attempt in attempts:
+		var candidate: Vector2
+		if is_timed_mode() or attempt < attempts / 2:
+			candidate = _player.global_position + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(radius, radius + spawn_ring_depth)
+		else:
+			# Kill-target maps may fall back to authored spawn bounds.
+			candidate = Vector2(
+				_rng.randf_range(spawn_rect.position.x, spawn_rect.end.x),
+				_rng.randf_range(spawn_rect.position.y, spawn_rect.end.y)
+			)
 		if spawn_rect.has_point(candidate) and not visible_rect.has_point(candidate) and _is_open(candidate):
 			return candidate
 	return Vector2(INF, INF)
@@ -152,23 +227,34 @@ func _is_open(point: Vector2) -> bool:
 
 
 func _on_enemy_died(instance: int) -> void:
-	if completed or not _living.has(instance):
+	if not _living.has(instance):
 		return
 	_living.erase(instance)
-	kills += 1
-	if kills >= kill_target:
-		completed = true
-	_emit_progress()
 	if completed:
-		level_completed.emit()
+		_emit_progress()
+		return
+	kills += 1
+	if not is_timed_mode() and kills >= kill_target:
+		_complete_level()
+		return
+	_emit_progress()
 
 
 func _on_enemy_removed(instance: int) -> void:
 	# Despawning does not award kills; the budget will replace removed enemies.
 	if _living.erase(instance) and is_inside_tree():
-		progress_changed.emit(kills, kill_target, _living.size())
+		_emit_progress()
+
+
+func _complete_level() -> void:
+	if completed:
+		return
+	completed = true
+	_emit_progress()
+	level_completed.emit()
 
 
 func _emit_progress() -> void:
-	progress_changed.emit(kills, kill_target, _living.size())
+	var target := kill_target if not is_timed_mode() else 0
+	progress_changed.emit(kills, target, _living.size(), time_remaining())
 	chances_changed.emit(spawn_chances(), difficulty_multiplier())

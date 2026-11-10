@@ -16,6 +16,7 @@ func check() -> void:
 	]
 	for tier in 3:
 		controller.map_tier = tier
+		controller.win_mode = controller.WinMode.KILL_TARGET
 		for kills in [0, 29, 30, 59, 60, 89, 90, 99]:
 			controller.kills = kills
 			var chances: Dictionary = controller.spawn_chances()
@@ -45,6 +46,7 @@ func check() -> void:
 	assert(not controller.ENEMIES.has("Black Knight"))
 	controller.map_tier = 0
 	controller.kills = 0
+	controller.win_mode = controller.WinMode.KILL_TARGET
 
 	var arena = load("res://levels/developer/developer_arena.tscn").instantiate()
 	root.add_child(arena)
@@ -84,7 +86,31 @@ func check() -> void:
 	current_scene = null
 	paused = false
 
-	# All authored maps wire progression and the kill counter correctly.
+	# Timed survival completion (Limbo-style) — no world spawn, just the timer.
+	var timed = load("res://levels/wave_controller.gd").new()
+	timed.win_mode = timed.WinMode.SURVIVE_TIME
+	timed.level_duration = 2.0
+	timed.map_tier = 0
+	var timed_done := [0]
+	timed.level_completed.connect(func(): timed_done[0] += 1)
+	var timed_host := Node2D.new()
+	root.add_child(timed_host)
+	timed_host.add_child(timed)
+	var dummy_player = load("res://player/player.tscn").instantiate()
+	timed_host.add_child(dummy_player)
+	await process_frame
+	dummy_player.current_health = dummy_player.max_health
+	timed._started = true
+	timed._player = dummy_player
+	timed._run_time = 0.0
+	timed._process(2.1)
+	assert(timed.completed)
+	assert(timed_done[0] == 1)
+	assert(timed.time_remaining() == 0.0)
+	timed_host.queue_free()
+	await process_frame
+
+	# Authored maps wire progression and HUD correctly.
 	for path in ["res://levels/limbo/limbo.tscn", "res://levels/lust/lust.tscn", "res://levels/wrath/wrath.tscn", "res://levels/test_map.tscn"]:
 		var map = load(path).instantiate()
 		root.add_child(map)
@@ -93,22 +119,37 @@ func check() -> void:
 		await process_frame
 		await process_frame
 		var hud = map.get_node("Player/PlayerHUD")
-		assert(hud.wave_counter.text == "KILLS 0/100")
-
 		var progression = map.get_node("WaveController")
 		var expected_tier := 2 if "wrath" in path else (1 if "lust" in path else 0)
 		assert(progression.map_tier == expected_tier)
 		assert(not hud.has_node("SpawnChances"))
 		for id in progression.spawn_chances():
 			assert(id in allowed[expected_tier])
-		var strongest: String = progression.PROFILES[expected_tier].strong.keys()[0]
-		var baseline: float = progression.PROFILES[expected_tier].strong[strongest]
-		progression.kills = 30
-		progression._emit_progress()
-		assert(is_equal_approx(progression.spawn_chances()[strongest], baseline * 1.5))
-		assert(hud.wave_counter.text == "KILLS 30/100")
+
+		if "limbo" in path or "lust" in path:
+			assert(progression.win_mode == progression.WinMode.SURVIVE_TIME)
+			assert(is_equal_approx(progression.level_duration, 300.0))
+			# Force a timed HUD refresh as if the run just started.
+			progression._emit_progress()
+			assert(hud.wave_counter.text.begins_with("TIME "))
+			assert("KILLS" in hud.enemy_counter.text and "ALIVE" in hud.enemy_counter.text)
+			# Time-based difficulty: 30% of the run multiplies strong weights.
+			progression._run_time = progression.level_duration * 0.3
+			var strongest_timed: String = progression.PROFILES[expected_tier].strong.keys()[0]
+			var baseline_timed: float = progression.PROFILES[expected_tier].strong[strongest_timed]
+			assert(is_equal_approx(progression.spawn_chances()[strongest_timed], baseline_timed * 1.5))
+		else:
+			assert(progression.win_mode == progression.WinMode.KILL_TARGET)
+			assert(hud.wave_counter.text == "KILLS 0/100")
+			var strongest: String = progression.PROFILES[expected_tier].strong.keys()[0]
+			var baseline: float = progression.PROFILES[expected_tier].strong[strongest]
+			progression.kills = 30
+			progression._emit_progress()
+			assert(is_equal_approx(progression.spawn_chances()[strongest], baseline * 1.5))
+			assert(hud.wave_counter.text == "KILLS 30/100")
+
 		map._on_level_completed()
-		assert(hud.wave_message.text == "LEVEL CLEARED")
+		assert(hud.wave_message.text == "LEVEL CLEARED - GATHER XP")
 		if map.has_node("BossGate"):
 			assert(not map.get_node("BossGate").is_open)
 		map.queue_free()

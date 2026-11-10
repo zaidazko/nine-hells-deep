@@ -158,6 +158,15 @@ func _build_scene() -> Node2D:
 	waves.name = "WaveController"
 	waves.set_script(load(WAVE_SCRIPT))
 	waves.set("spawn_rect", wave_rect.grow(-48.0))
+	# Limbo is the timed survival test bed (5:00, ramping off-camera pressure).
+	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
+	waves.set("level_duration", 300.0)
+	waves.set("max_alive_start", 20)
+	waves.set("max_alive_end", 60)
+	waves.set("spawn_batch_start", 2)
+	waves.set("spawn_batch_end", 6)
+	waves.set("spawn_interval_start", 1.0)
+	waves.set("spawn_interval_end", 0.35)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

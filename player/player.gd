@@ -87,6 +87,7 @@ var _shots_fired := 0
 var _step_distance: float = 0.0
 var _step_side: float = 1.0
 var _shield_aura: Node2D
+var _camera_shake_tween: Tween
 
 
 func _ready() -> void:
@@ -296,6 +297,7 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 	current_health = maxf(current_health - amount, 0.0)
 	health_changed.emit(current_health, max_health)
 	_play_hit_flash()
+	_shake_camera_on_hit()
 	_apply_hit_knockback(hit_direction)
 	_start_hit_invulnerability(hit_invulnerability_duration)
 
@@ -306,6 +308,29 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 		_die()
 	else:
 		sfx.play( "playerHurt")
+
+
+## Brief screen kick on damage; much lighter than boss slam shake.
+func _shake_camera_on_hit() -> void:
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera == null:
+		camera = get_viewport().get_camera_2d()
+	if camera == null:
+		return
+	if _camera_shake_tween != null and is_instance_valid(_camera_shake_tween):
+		_camera_shake_tween.kill()
+	_camera_shake_tween = camera.create_tween()
+	const STEPS := 4
+	const MAX_STRENGTH := 2.0
+	for i in STEPS:
+		var strength := MAX_STRENGTH * (1.0 - float(i) / float(STEPS))
+		_camera_shake_tween.tween_property(
+			camera,
+			"offset",
+			Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength,
+			0.03
+		)
+	_camera_shake_tween.tween_property(camera, "offset", Vector2.ZERO, 0.05)
 
 
 func is_invulnerable() -> bool:

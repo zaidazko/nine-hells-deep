@@ -79,6 +79,14 @@ color_ramp = SubResource("Gradient_ey3e2")
 [node name="WaveController" type="Node" parent="." unique_id=916713899]
 script = ExtResource("5_32jfi")
 map_tier = 1
+win_mode = 1
+level_duration = 300.0
+max_alive_start = 20
+max_alive_end = 60
+spawn_batch_start = 2
+spawn_batch_end = 6
+spawn_interval_start = 1.0
+spawn_interval_end = 0.35
 spawn_rect = Rect2(48, 48, 3104, 3104)
 
 [node name="CrosshairLayer" parent="." unique_id=212073861 instance=ExtResource("6_xkrta")]

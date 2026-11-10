@@ -30,10 +30,17 @@ var _activation_label: Label
 var _activation_token := 0
 
 
-func update_progress(kills: int, target: int, alive: int) -> void:
+func update_progress(kills: int, target: int, alive: int, remaining_time: float = -1.0) -> void:
 	$WaveCounters.show()
-	wave_counter.text = "KILLS %d/%d" % [kills, target]
-	enemy_counter.text = "ALIVE: %d" % alive
+	if remaining_time >= 0.0:
+		var total_seconds := int(ceil(remaining_time))
+		var minutes := total_seconds / 60
+		var seconds := total_seconds % 60
+		wave_counter.text = "TIME %d:%02d" % [minutes, seconds]
+		enemy_counter.text = "KILLS %d  ALIVE: %d" % [kills, alive]
+	else:
+		wave_counter.text = "KILLS %d/%d" % [kills, target]
+		enemy_counter.text = "ALIVE: %d" % alive
 
 
 func hide_wave_message() -> void:
