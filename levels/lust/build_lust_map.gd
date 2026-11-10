@@ -196,12 +196,12 @@ func _build_scene() -> Node2D:
 	# Same timed survival pressure as Limbo (5:00, ramping off-camera spawns).
 	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
 	waves.set("level_duration", 300.0)
-	waves.set("max_alive_start", 20)
-	waves.set("max_alive_end", 60)
+	waves.set("max_alive_start", 50)
+	waves.set("max_alive_end", 140)
 	waves.set("spawn_batch_start", 2)
 	waves.set("spawn_batch_end", 6)
 	waves.set("spawn_interval_start", 1.0)
-	waves.set("spawn_interval_end", 0.35)
+	waves.set("spawn_interval_end", 0.2)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

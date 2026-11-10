@@ -56,7 +56,7 @@ func check() -> void:
 	assert(player2.active_rare_id == "slash")
 	assert(player2.coins == 11)
 	assert(is_equal_approx(player2.current_health, 4.0))
-	assert(is_equal_approx(rs.enemy_health_multiplier(), 1.15))
+	assert(is_equal_approx(rs.enemy_health_multiplier(), 1.5))
 	assert(not rs.has_pending_restore)
 
 	print("LEVEL SEQUENCE CHECKS PASSED")

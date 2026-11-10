@@ -149,9 +149,17 @@ func check() -> void:
 			assert(hud.wave_counter.text == "KILLS 30/100")
 
 		map._on_level_completed()
-		assert(hud.wave_message.text == "LEVEL CLEARED - GATHER XP")
 		if map.has_node("BossGate"):
-			assert(not map.get_node("BossGate").is_open)
+			var gate = map.get_node("BossGate")
+			assert(hud.wave_message.text == "LEVEL CLEARED - THE GATE AWAITS")
+			assert(not gate.is_open)
+			# Gate opens after GATE_OPEN_DELAY; timers need an unpaused tree.
+			paused = false
+			await create_timer(map.GATE_OPEN_DELAY + 0.1).timeout
+			assert(gate.is_open)
+			assert(hud.wave_message.text == "THE GATE IS OPEN")
+		else:
+			assert(hud.wave_message.text == "LEVEL CLEARED - GATHER XP")
 		map.queue_free()
 		await process_frame
 		current_scene = null

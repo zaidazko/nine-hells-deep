@@ -22,6 +22,7 @@ var _transitioning := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("pause_menu")
 	_load_volumes()
 	music_slider.value_changed.connect(_set_bus_volume.bind("music"))
 	sfx_slider.value_changed.connect(_set_bus_volume.bind("sfx"))
@@ -38,6 +39,11 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel") or _transitioning:
+		return
+
+	var stats := get_tree().get_first_node_in_group("stats_panel")
+	if stats != null and stats.has_method("close_if_open") and stats.close_if_open():
+		get_viewport().set_input_as_handled()
 		return
 
 	if visible:

@@ -18,7 +18,7 @@ enum MapTier { LIMBO, LUST, WRATH }
 enum WinMode { KILL_TARGET, SURVIVE_TIME }
 const PROFILES := [
 	{"common": {"Swarmer": 80.0}, "strong": {"Demoness": 10.0, "Hellhound": 10.0}},
-	{"common": {"Swarmer": 40.0, "Demoness": 25.0, "Hellhound": 20.0}, "strong": {"Warlock": 8.0, "Hellbat": 7.0}},
+	{"common": {"Swarmer": 47.0, "Demoness": 25.0, "Hellhound": 20.0}, "strong": {"Warlock": 4.0, "Hellbat": 4.0}},
 	{"common": {"Swarmer": 30.0, "Demoness": 22.0, "Hellhound": 20.0, "Warlock": 12.0, "Hellbat": 11.0}, "strong": {"Flame Golem": 5.0}},
 ]
 

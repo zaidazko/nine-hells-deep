@@ -24,7 +24,7 @@ func clear() -> void:
 
 
 func enemy_health_multiplier() -> float:
-	return 1.0 + 0.15 * float(stage_index)
+	return 1.0 + 0.50 * float(stage_index)
 
 
 func next_stage_path() -> String:

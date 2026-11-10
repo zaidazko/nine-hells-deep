@@ -27,9 +27,9 @@ an enemy type per spawn.
 
 - Spawns only in a ring **off-camera** around the player (no on-screen pops).
 - Pressure ramps with elapsed time (inspector-tunable):
-  - alive cap ~20 → 60
-  - batch size 2 → 6
-  - interval 1.0s → 0.35s
+  - Limbo alive cap ~20 → 60, interval 1.0s → 0.35s
+  - Lust alive cap ~50 → 140, interval 1.0s → 0.2s
+  - batch size 2 → 6 on both
 - Composition difficulty uses the same 30/60/90% steps against **time**, not kills
   (each map still uses its own enemy profile).
 - At 5:00 spawning stops and the level completes; living enemies remain for the
@@ -46,7 +46,7 @@ spawn pool.
 | Map | Common starting chances | Strong starting chances |
 | --- | --- | --- |
 | Limbo | Swarmer 80% | Demoness 10%, Hellhound 10% |
-| Lust | Swarmer 40%, Demoness 25%, Hellhound 20% | Warlock 8%, Hellbat 7% |
+| Lust | Swarmer 47%, Demoness 25%, Hellhound 20% | Warlock 4%, Hellbat 4% |
 | Wrath | Swarmer 30%, Demoness 22%, Hellhound 20%, Warlock 12%, Hellbat 11% | Flame Golem 5% |
 
 The basic test map uses Limbo's enemy profile with **kill-target** win mode.
@@ -58,9 +58,11 @@ Removing an enemy without killing it frees a slot without advancing kill count.
 Failed safe-position searches retry on later intervals. Spawns avoid the visible
 camera area, water, lava, world geometry, cover, and other enemy bodies.
 
-Completion stops spawning, displays `LEVEL CLEARED - GATHER XP`, and emits
-`level_cleared` on the map. Timed Limbo/Lust then transition after the gather delay.
-The former automatic Wrath boss-gate flow is not connected to progression.
+Completion stops spawning. Limbo/Lust show `LEVEL CLEARED - GATHER XP`, emit
+`level_cleared`, and transition after the gather delay. Wrath opens `BossGate`
+after a short delay (`THE GATE IS OPEN`); crossing `BossTrigger` seals the gate,
+spawns the Black Knight with the boss bar, and `level_cleared` fires on boss death
+(`WRATH CONQUERED`).
 
 Run `Godot --headless --path . --script res://tests/progression_check.gd` to
 check probabilities, selection, caps, kill accounting, completion, and map HUDs.
