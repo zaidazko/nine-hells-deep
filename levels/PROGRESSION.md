@@ -32,9 +32,10 @@ an enemy type per spawn.
   - batch size 2 → 6 on both
 - Composition difficulty uses the same 30/60/90% steps against **time**, not kills
   (each map still uses its own enemy profile).
-- At 5:00 spawning stops and the level completes; living enemies remain for the
-  post-clear XP gather window, then the existing stage transition runs
-  (Limbo → Lust → Wrath).
+- At 5:00 spawning stops. Other enemies are cleared and the circle boss
+  spawns (Limbo: Greatsword Skeleton, Lust: Minotaur). After that boss,
+  spare or kill, then the shop. Wrath is still kill-target, then the gate,
+  then the Black Knight.
 - HUD: `TIME M:SS`, `KILLS n`, and `ALIVE: n`.
 
 ## Enemy profiles
@@ -63,11 +64,11 @@ Removing an enemy without killing it frees a slot without advancing kill count.
 Failed safe-position searches retry on later intervals. Spawns avoid the visible
 camera area, water, lava, world geometry, cover, and other enemy bodies.
 
-Completion stops spawning. Limbo/Lust show `LEVEL CLEARED - GATHER XP`, emit
-`level_cleared`, and transition after the gather delay. Wrath opens `BossGate`
-after a short delay (`THE GATE IS OPEN`); crossing `BossTrigger` seals the gate,
-spawns the Black Knight with the boss bar, and `level_cleared` fires on boss death
-(`WRATH CONQUERED`).
+Completion stops spawning. Limbo/Lust show `THE CIRCLE ANSWERS`, then spawn
+their boss. Wrath opens `BossGate` after a short delay (`THE GATE IS OPEN`);
+crossing `BossTrigger` seals the gate, clears leftover enemies, and spawns the
+Black Knight. Boss death opens the spare/kill screen (`WRATH CONQUERED` on the
+knight). Limbo and Lust then go to the shop. Wrath goes to the ending.
 
 Run `Godot --headless --path . --script res://tests/progression_check.gd` to
 check probabilities, selection, caps, kill accounting, completion, and map HUDs.
@@ -87,3 +88,43 @@ The chest offers 3 boons. Every boon is a strong buff with a downside, and each 
 
 Boons carry across the shop. Spark's timer does too, and it keeps counting in the shop.
 The chest itself is flat rectangles for now. Artist to replace.
+
+## Circle bosses
+
+Spawned by the level, not the wave pool. Other enemies are cleared so the fight is readable. Each one telegraphs, then cycles three attacks. They enrage on their own at half hp.
+
+| Circle | Boss | HP | Attacks |
+| --- | --- | --- | --- |
+| Limbo | Greatsword Skeleton | 420 | cone swing, ring of bullets, summons up to 4 skeleton archers |
+| Lust | Minotaur | 780 | charge, spiral of orbs, stomp |
+| Wrath | Black Knight | 4800 | unchanged (lunge, arc, slam) |
+
+Sprites are the Tiny RPG packs already in the repo. No new art.
+
+After the boss dies the run pauses. Spare is +2 karma and 1 of 3 defensive cards. Kill is -3 karma and 1 of 3 epic/legendary cards (not Blood Regen or Second Chance). The number is hidden.
+
+Karma starts at 0 and resets with the run.
+
+| Karma | Next boss |
+| --- | --- |
+| -2 or higher | normal |
+| -3 to -5 | 1.25x hp, shorter recover |
+| below -5 | 1.45x hp, shorter recover, starts enraged |
+
+One kill makes the next boss the middle tier. Two kills makes Wrath the last tier (4800 * 1.45). The knight is not doubled.
+
+## Endings
+
+After the Wrath choice, no shop. Heaven if spares outnumber kills, otherwise King of Hell, then the main menu.
+
+## Safe room
+
+The shop places a bench (existing furniture tile). E once per visit heals half the missing hp. Karma +4 or higher (two spares) also offers one free defensive card.
+
+## Death
+
+Normal mode: death or the pause-menu restart sends you to Limbo with a fresh build. Testing mode reloads the circle you were on.
+
+## Orbiting Knives
+
+Common, five ranks: 1 knife, 2 knives, 2 knives at +20% damage, 3 knives at +30% damage, 4 knives at +40% damage and a faster spin. It survives the shop snapshot. The shop itself does not spawn the knives.

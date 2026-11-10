@@ -55,7 +55,8 @@ func check() -> void:
 	controller.map_tier = 0
 	controller.kills = 0
 	controller.win_mode = controller.WinMode.KILL_TARGET
-	RunState.testing_mode = false
+	var rs: Node = root.get_node("RunState")
+	rs.testing_mode = false
 	controller._run_time = 0.0
 	var early: Dictionary = controller.spawn_chances()
 	assert(early.size() == 2 and early.has("Slime") and early.has("Orc"))
@@ -68,7 +69,7 @@ func check() -> void:
 	assert(controller.spawn_chances().has("Werebear"))
 	assert(controller.spawn_chances().has("Orc Rider"))
 	assert(controller.spawn_chances().has("Hellbat"))
-	RunState.testing_mode = true
+	rs.testing_mode = true
 	controller._run_time = 29.9
 	assert(not controller.spawn_chances().has("Skeleton Archer"))
 	controller._run_time = 30.0
@@ -77,7 +78,7 @@ func check() -> void:
 	assert(not controller.spawn_chances().has("Werebear"))
 	controller._run_time = 60.0
 	assert(controller.spawn_chances().has("Werebear"))
-	RunState.testing_mode = false
+	rs.testing_mode = false
 
 	assert(not controller.ENEMIES.has("Chort"))
 	assert(not controller.ENEMIES.has("Black Knight"))
@@ -185,6 +186,8 @@ func check() -> void:
 			assert(hud.wave_counter.text == "KILLS 0/100")
 			var strongest: String = progression.PROFILES[expected_tier].strong.keys()[0]
 			var baseline: float = progression.PROFILES[expected_tier].strong[strongest]
+			# Limbo's strongs are time-locked even on the kill-target test map.
+			progression._run_time = 120.0
 			progression.kills = 30
 			progression._emit_progress()
 			assert(is_equal_approx(progression.spawn_chances()[strongest], baseline * 1.5))
@@ -201,7 +204,7 @@ func check() -> void:
 			assert(gate.is_open)
 			assert(hud.wave_message.text == "THE GATE IS OPEN")
 		else:
-			assert(hud.wave_message.text == "LEVEL CLEARED - GATHER XP")
+			assert(hud.wave_message.text == "THE CIRCLE ANSWERS")
 		map.queue_free()
 		await process_frame
 		current_scene = null
