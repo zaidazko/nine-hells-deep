@@ -17,7 +17,8 @@ const DEFAULT_SPREAD_DEGREES := 10.0
 const SHOTGUN_BURST_DELAY := 0.012
 const SHOTGUN_CONE_DEGREES := 18.0
 const SHOTGUN_RECOIL := 110.0
-const SHOTGUN_PELLET_KNOCKBACK := 135.0
+## Barely nudge enemies so pellets don't shove packs around.
+const SHOTGUN_PELLET_KNOCKBACK := 18.0
 const SHOTGUN_HITSTOP := 0.05
 const SHOTGUN_SHAKE := 3.4
 const ROLL_SPRITE_ALPHA := 0.55
@@ -92,7 +93,7 @@ var bullet_pierce := 0
 var bullet_heaven_interval := 0
 var explosion_damage_ratio := 0.0
 var has_second_chance := false
-## Shotgun halves fire rate while active; Split Gaze clears this back to 1.
+## Shotgun slows fire rate while active; Split Gaze clears this back to 1.
 var shotgun_fire_rate_mult := 1.0
 var shotgun_active := false
 var _shotgun_bursting := false
@@ -660,8 +661,8 @@ func _spawn_bullet(projectile_parent: Node, muzzle_position: Vector2, aim: Vecto
 		bullet.shotgun_pellet = true
 		bullet.knockback_strength = SHOTGUN_PELLET_KNOCKBACK
 		bullet.speed = randf_range(640.0, 720.0)
-		bullet.lifetime = randf_range(0.38, 0.48)
-		bullet.shotgun_falloff_distance = randf_range(170.0, 210.0)
+		bullet.lifetime = randf_range(0.42, 0.54)
+		bullet.shotgun_falloff_distance = randf_range(200.0, 250.0)
 	projectile_parent.add_child(bullet)
 	bullet.global_position = muzzle_position
 	bullet.call("setup", aim)

@@ -74,7 +74,7 @@ const upgrades := {
 		"text":["fire 3 shots","fire 4 shots","fire 5 shots"]},
 	"shotgun":{"name":"Shotgun", "rarity":"epic", "values":[5,7,9],
 		"icon_color":"Yellow", "icon_index":14,
-		"text":["5-pellet blast, 0.5x fire rate","7-pellet blast, 0.5x fire rate","9-pellet blast, 0.5x fire rate"]},
+		"text":["5-pellet blast, 0.35x fire rate","7-pellet blast, 0.35x fire rate","9-pellet blast, 0.35x fire rate"]},
 	"haloShards":{"name":"Halo Shards", "rarity":"epic", "values":[[3,20.0],[4,34.0],[5,52.0]],
 		"icon_color":"Purple", "icon_index":7,
 		"text":["3 shards, tight orbit","4 shards, wider orbit","5 shards, large forcefield"]},
@@ -365,7 +365,7 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.projectile_count = value
 			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES
 		"shotgun":
-			player.shotgun_fire_rate_mult = 0.5
+			player.shotgun_fire_rate_mult = 0.35
 			player.shotgun_active = true
 			player.projectile_count = value
 			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES

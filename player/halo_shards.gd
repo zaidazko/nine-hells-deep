@@ -6,7 +6,10 @@ extends Node2D
 const SHARD_COLOR := Color(1.15, 0.85, 0.35, 0.95)
 const SHARD_CORE := Color(1.4, 1.2, 0.75, 1.0)
 const TICK_INTERVAL := 0.1
-const BASE_DAMAGE := 1.0
+## Keep in sync with projectiles/bullet.gd export default.
+const BULLET_BASE_DAMAGE := 2.0
+## Halo ticks at 1.5× current bullet damage (after damageMultiplier).
+const DAMAGE_RATIO := 1.5
 ## Soft shove only — chase speed can overcome this if the enemy survives.
 const KNOCKBACK := 36.0
 const ANGULAR_SPEED := 18.0
@@ -137,9 +140,10 @@ func _strike_enemy(enemy: Node) -> void:
 	if float(_hit_cooldowns.get(id, 0.0)) > 0.0:
 		return
 	_hit_cooldowns[id] = TICK_INTERVAL
-	var damage := BASE_DAMAGE
+	var bullet_damage := BULLET_BASE_DAMAGE
 	if _player != null and "damageMultiplier" in _player:
-		damage *= float(_player.damageMultiplier)
+		bullet_damage *= float(_player.damageMultiplier)
+	var damage := bullet_damage * DAMAGE_RATIO
 	var away := _away_from_player(enemy)
 	# Soft knockback only — surviving enemies keep walking inward between ticks.
 	enemy.take_damage(damage, away, KNOCKBACK)
