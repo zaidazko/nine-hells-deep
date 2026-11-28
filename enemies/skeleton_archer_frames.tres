@@ -1,10 +1,78 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://c0khgvhg3228v"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Idle.png" id="tex_0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Walk.png" id="tex_1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Attack.png" id="tex_2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Hurt.png" id="tex_3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Death.png" id="tex_4"]
+[ext_resource type="Texture2D" uid="uid://du1l2nekrfme6" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Idle.png" id="tex_0"]
+[ext_resource type="Texture2D" uid="uid://h5dukjvyrejg" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Walk.png" id="tex_1"]
+[ext_resource type="Texture2D" uid="uid://pom56kwsrgag" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Attack.png" id="tex_2"]
+[ext_resource type="Texture2D" uid="uid://b2x0y4jw04jhj" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Hurt.png" id="tex_3"]
+[ext_resource type="Texture2D" uid="uid://bhvcikyng3vqd" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Skeleton Archer/Skeleton Archer/Skeleton Archer_Death.png" id="tex_4"]
+
+[sub_resource type="AtlasTexture" id="Atlas_14"]
+atlas = ExtResource("tex_2")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_15"]
+atlas = ExtResource("tex_2")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_16"]
+atlas = ExtResource("tex_2")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_17"]
+atlas = ExtResource("tex_2")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_18"]
+atlas = ExtResource("tex_2")
+region = Rect2(400, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_19"]
+atlas = ExtResource("tex_2")
+region = Rect2(500, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_20"]
+atlas = ExtResource("tex_2")
+region = Rect2(600, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_21"]
+atlas = ExtResource("tex_2")
+region = Rect2(700, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_22"]
+atlas = ExtResource("tex_2")
+region = Rect2(800, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_27"]
+atlas = ExtResource("tex_4")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_28"]
+atlas = ExtResource("tex_4")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_29"]
+atlas = ExtResource("tex_4")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_30"]
+atlas = ExtResource("tex_4")
+region = Rect2(300, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_23"]
+atlas = ExtResource("tex_3")
+region = Rect2(0, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_24"]
+atlas = ExtResource("tex_3")
+region = Rect2(100, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_25"]
+atlas = ExtResource("tex_3")
+region = Rect2(200, 0, 100, 100)
+
+[sub_resource type="AtlasTexture" id="Atlas_26"]
+atlas = ExtResource("tex_3")
+region = Rect2(300, 0, 100, 100)
 
 [sub_resource type="AtlasTexture" id="Atlas_0"]
 atlas = ExtResource("tex_0")
@@ -62,76 +130,74 @@ region = Rect2(600, 0, 100, 100)
 atlas = ExtResource("tex_1")
 region = Rect2(700, 0, 100, 100)
 
-[sub_resource type="AtlasTexture" id="Atlas_14"]
-atlas = ExtResource("tex_2")
-region = Rect2(0, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_15"]
-atlas = ExtResource("tex_2")
-region = Rect2(100, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_16"]
-atlas = ExtResource("tex_2")
-region = Rect2(200, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_17"]
-atlas = ExtResource("tex_2")
-region = Rect2(300, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_18"]
-atlas = ExtResource("tex_2")
-region = Rect2(400, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_19"]
-atlas = ExtResource("tex_2")
-region = Rect2(500, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_20"]
-atlas = ExtResource("tex_2")
-region = Rect2(600, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_21"]
-atlas = ExtResource("tex_2")
-region = Rect2(700, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_22"]
-atlas = ExtResource("tex_2")
-region = Rect2(800, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_23"]
-atlas = ExtResource("tex_3")
-region = Rect2(0, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_24"]
-atlas = ExtResource("tex_3")
-region = Rect2(100, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_25"]
-atlas = ExtResource("tex_3")
-region = Rect2(200, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_26"]
-atlas = ExtResource("tex_3")
-region = Rect2(300, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_27"]
-atlas = ExtResource("tex_4")
-region = Rect2(0, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_28"]
-atlas = ExtResource("tex_4")
-region = Rect2(100, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_29"]
-atlas = ExtResource("tex_4")
-region = Rect2(200, 0, 100, 100)
-
-[sub_resource type="AtlasTexture" id="Atlas_30"]
-atlas = ExtResource("tex_4")
-region = Rect2(300, 0, 100, 100)
-
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_14")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_15")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_16")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_17")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_18")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_19")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_20")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_21")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_22")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_27")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_28")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_29")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_30")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_23")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_24")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_25")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_26")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 12.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("Atlas_0")
@@ -182,71 +248,5 @@ animations = [{
 }],
 "loop": 1,
 "name": &"walk",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_14")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_15")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_16")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_17")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_18")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_19")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_20")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_21")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_22")
-}],
-"loop": 0,
-"name": &"attack",
-"speed": 12.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_23")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_24")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_25")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_26")
-}],
-"loop": 0,
-"name": &"hurt",
-"speed": 12.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("Atlas_27")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_28")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_29")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_30")
-}],
-"loop": 0,
-"name": &"death",
 "speed": 10.0
 }]

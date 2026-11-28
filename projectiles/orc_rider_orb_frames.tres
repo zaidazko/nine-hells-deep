@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dw8rh0tedj7n8"]
 
 [ext_resource type="Texture2D" uid="uid://cqxigi28p65ct" path="res://assets/sprites/projectiles/New_All_Fire_Bullet_Pixel_16x16/All_Fire_Bullet_Pixel_16x16_03.png" id="1_bullet"]
 

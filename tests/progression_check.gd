@@ -9,18 +9,26 @@ func _initialize() -> void:
 func check() -> void:
 	var controller = load("res://levels/wave_controller.gd").new()
 	# Profiles contain only enemies already introduced on the current map.
+	var lust_allowed := [
+		"Swarmer", "Skeleton Archer", "Demoness",
+		"Warlock", "Hellbat", "Werebear",
+	]
+	var wrath_allowed := [
+		"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
+		"Warlock", "Hellbat", "Flame Golem", "Werebear", "Orc Rider",
+	]
 	var allowed := [
 		["Slime", "Orc", "Skeleton Archer", "Werebear", "Orc Rider", "Hellbat"],
-		[
-			"Swarmer", "Skeleton Archer", "Demoness",
-			"Warlock", "Hellbat", "Werebear",
-		],
-		[
-			"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
-			"Warlock", "Hellbat", "Flame Golem", "Werebear", "Orc Rider",
-		],
+		lust_allowed,
+		wrath_allowed,
+		lust_allowed, # Gluttony
+		lust_allowed, # Greed
+		wrath_allowed, # Heresy
+		wrath_allowed, # Violence
+		wrath_allowed, # Fraud
+		wrath_allowed, # Treachery
 	]
-	for tier in 3:
+	for tier in allowed.size():
 		controller.map_tier = tier
 		controller.win_mode = controller.WinMode.KILL_TARGET
 		# Limbo gates archers/strongs by elapsed time; open the full pool for weight checks.
@@ -52,10 +60,11 @@ func check() -> void:
 		assert(is_equal_approx(controller._total(controller.spawn_chances()), 100.0))
 
 	# Limbo: Slime/Orc only at start, archers at 1:00, strongs at 2:00 (half in testing).
+	var rs: Node = root.get_node("RunState")
 	controller.map_tier = 0
 	controller.kills = 0
 	controller.win_mode = controller.WinMode.KILL_TARGET
-	RunState.testing_mode = false
+	rs.testing_mode = false
 	controller._run_time = 0.0
 	var early: Dictionary = controller.spawn_chances()
 	assert(early.size() == 2 and early.has("Slime") and early.has("Orc"))
@@ -68,7 +77,7 @@ func check() -> void:
 	assert(controller.spawn_chances().has("Werebear"))
 	assert(controller.spawn_chances().has("Orc Rider"))
 	assert(controller.spawn_chances().has("Hellbat"))
-	RunState.testing_mode = true
+	rs.testing_mode = true
 	controller._run_time = 29.9
 	assert(not controller.spawn_chances().has("Skeleton Archer"))
 	controller._run_time = 30.0
@@ -77,7 +86,7 @@ func check() -> void:
 	assert(not controller.spawn_chances().has("Werebear"))
 	controller._run_time = 60.0
 	assert(controller.spawn_chances().has("Werebear"))
-	RunState.testing_mode = false
+	rs.testing_mode = false
 
 	assert(not controller.ENEMIES.has("Chort"))
 	assert(not controller.ENEMIES.has("Black Knight"))
@@ -149,7 +158,19 @@ func check() -> void:
 	await process_frame
 
 	# Authored maps wire progression and HUD correctly.
-	for path in ["res://levels/limbo/limbo.tscn", "res://levels/lust/lust.tscn", "res://levels/wrath/wrath.tscn", "res://levels/test_map.tscn"]:
+	var map_tiers := {
+		"res://levels/limbo/limbo.tscn": 0,
+		"res://levels/lust/lust.tscn": 1,
+		"res://levels/gluttony/gluttony.tscn": 3,
+		"res://levels/greed/greed.tscn": 4,
+		"res://levels/wrath/wrath.tscn": 2,
+		"res://levels/heresy/heresy.tscn": 5,
+		"res://levels/violence/violence.tscn": 6,
+		"res://levels/fraud/fraud.tscn": 7,
+		"res://levels/treachery/treachery.tscn": 8,
+		"res://levels/test_map.tscn": 0,
+	}
+	for path in map_tiers.keys():
 		var map = load(path).instantiate()
 		root.add_child(map)
 		current_scene = map
@@ -158,14 +179,14 @@ func check() -> void:
 		await process_frame
 		var hud = map.get_node("Player/PlayerHUD")
 		var progression = map.get_node("WaveController")
-		var expected_tier := 2 if "wrath" in path else (1 if "lust" in path else 0)
+		var expected_tier: int = map_tiers[path]
 		assert(progression.map_tier == expected_tier)
 		assert(not hud.has_node("SpawnChances"))
 		for id in progression.spawn_chances():
 			assert(id in allowed[expected_tier])
 
-		if "limbo" in path or "lust" in path:
-			assert(progression.win_mode == progression.WinMode.SURVIVE_TIME)
+		var is_survive: bool = progression.win_mode == progression.WinMode.SURVIVE_TIME
+		if is_survive:
 			assert(is_equal_approx(progression.level_duration, 300.0))
 			# Force a timed HUD refresh as if the run just started.
 			progression._emit_progress()
@@ -183,6 +204,8 @@ func check() -> void:
 		else:
 			assert(progression.win_mode == progression.WinMode.KILL_TARGET)
 			assert(hud.wave_counter.text == "KILLS 0/100")
+			# Limbo-tier maps gate strongs by elapsed time; open the full pool for the weight check.
+			progression._run_time = 120.0
 			var strongest: String = progression.PROFILES[expected_tier].strong.keys()[0]
 			var baseline: float = progression.PROFILES[expected_tier].strong[strongest]
 			progression.kills = 30
