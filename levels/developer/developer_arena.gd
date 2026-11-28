@@ -203,7 +203,7 @@ func _build_menu() -> void:
 		upgrade_buttons[id] = button
 		_update_upgrade_button(id)
 	var note := Label.new()
-	note.text = "1 Swarmer / 2 Demoness / 3 Knight\n4 Golem / 5 Hellhound / 6 Warlock / 7 Hellbat\nWASD move / LMB shoot / RMB rare ability / Space roll\nOne rare at a time. Reset clears upgrades. Entering lab ends the current run."
+	note.text = "1 Swarmer / 2 Demoness / 3 Knight\n4 Golem / 5 Hellhound / 6 Warlock / 7 Hellbat\nWASD move / mouse aim (auto-fire) / RMB rare ability / Space roll\nOne rare at a time. Reset clears upgrades. Entering lab ends the current run."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_child(note)

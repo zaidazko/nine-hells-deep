@@ -1,8 +1,8 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://dnksdk6yy6c7p"]
 
-[ext_resource type="Texture2D" path="res://assets/tiles/limbo/limbo_terrain.png" id="1_x0kku"]
-[ext_resource type="Texture2D" path="res://assets/tiles/limbo/limbo_details_temperate.png" id="2_6bg2l"]
-[ext_resource type="Texture2D" path="res://assets/tiles/limbo/limbo_details_boreal.png" id="3_3hati"]
+[ext_resource type="Texture2D" uid="uid://bom0x1woc2efk" path="res://assets/tiles/limbo/limbo_terrain.png" id="1_x0kku"]
+[ext_resource type="Texture2D" uid="uid://d1ls0hna3yxvl" path="res://assets/tiles/limbo/limbo_details_temperate.png" id="2_6bg2l"]
+[ext_resource type="Texture2D" uid="uid://101ddxj2xy1e" path="res://assets/tiles/limbo/limbo_details_boreal.png" id="3_3hati"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ywiq5"]
 texture = ExtResource("1_x0kku")

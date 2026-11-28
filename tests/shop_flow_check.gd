@@ -191,8 +191,8 @@ func _run() -> void:
 	assert(is_equal_approx(lust_player.explosion_damage_ratio, 0.5))
 	assert(is_equal_approx(lust_player.current_health, 4.0))
 
-	# --- After the final stage the door ends the run instead.
-	rs.begin_run(2)
+	# --- After the final stage (Treachery) the door ends the run instead.
+	rs.begin_run(8)
 	rs.in_shop = true
 	assert(rs.next_stage_name() == "")
 	assert(rs.leave_shop(lust_leveling, lust_player) == "res://ui/main_menu.tscn")

@@ -13,9 +13,13 @@ func check() -> void:
 	assert(is_equal_approx(rs.enemy_health_multiplier(), 1.5))
 	rs.begin_run(2)
 	assert(is_equal_approx(rs.enemy_health_multiplier(), 2.0))
+	assert(rs.next_stage_path() == "res://levels/greed/greed.tscn")
+	rs.begin_run(8) # Treachery — final circle
+	assert(is_equal_approx(rs.enemy_health_multiplier(), 5.0))
 	assert(rs.next_stage_path() == "")
 	rs.begin_run(0)
 	assert(rs.next_stage_path() == "res://levels/lust/lust.tscn")
+	assert(rs.STAGE_PATHS.size() == 9)
 
 	var leveling_script = load("res://levels/leveling.gd")
 	var player_scene = load("res://player/player.tscn")

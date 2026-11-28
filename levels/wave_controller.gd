@@ -19,10 +19,14 @@ const ENEMIES := {
 	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 }
-enum MapTier { LIMBO, LUST, WRATH }
+enum MapTier {
+	LIMBO, LUST, WRATH,
+	GLUTTONY, GREED, HERESY, VIOLENCE, FRAUD, TREACHERY,
+}
 enum WinMode { KILL_TARGET, SURVIVE_TIME }
 ## Seconds until a type may roll. Testing mode uses half these delays.
 const UNLOCK_SCALE_TESTING := 0.5
+## New circles reuse Lust/Wrath pools until dedicated enemy art lands.
 const PROFILES := [
 	{
 		"common": {"Slime": 50.0, "Orc": 38.0, "Skeleton Archer": 12.0},
@@ -40,6 +44,52 @@ const PROFILES := [
 		},
 		"strong": {"Warlock": 5.0, "Hellbat": 5.0, "Werebear": 4.0},
 	},
+	{
+		"common": {
+			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
+			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+		},
+		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+	},
+	# Gluttony (Lust pool)
+	{
+		"common": {
+			"Swarmer": 35.0, "Skeleton Archer": 25.0, "Demoness": 22.0,
+		},
+		"strong": {"Warlock": 5.0, "Hellbat": 5.0, "Werebear": 4.0},
+	},
+	# Greed (Lust pool)
+	{
+		"common": {
+			"Swarmer": 35.0, "Skeleton Archer": 25.0, "Demoness": 22.0,
+		},
+		"strong": {"Warlock": 5.0, "Hellbat": 5.0, "Werebear": 4.0},
+	},
+	# Heresy (Wrath pool)
+	{
+		"common": {
+			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
+			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+		},
+		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+	},
+	# Violence (Wrath pool)
+	{
+		"common": {
+			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
+			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+		},
+		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+	},
+	# Fraud (Wrath pool)
+	{
+		"common": {
+			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
+			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+		},
+		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+	},
+	# Treachery (Wrath pool)
 	{
 		"common": {
 			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
@@ -67,6 +117,12 @@ const PROFILES := [
 @export_range(16.0, 256.0, 1.0) var spawn_ring_margin := 50.0
 @export_range(16.0, 256.0, 1.0) var spawn_ring_depth := 100.0
 @export_range(16, 128, 1) var spawn_ring_attempts := 96
+## When non-zero, ring samples prefer ±this axis (e.g. Vector2(0, 1) for a N/S tower).
+@export var spawn_axis := Vector2.ZERO
+## 0 = isotropic ring; 1 = tight cones along ±spawn_axis.
+@export_range(0.0, 1.0, 0.05) var spawn_axis_strength := 0.0
+## With spawn_axis, bias half of spawns ahead of the player's travel (cuts off retreat).
+@export var spawn_prefer_cutoff := false
 ## Difficulty increases at 30%, 60%, and 90% of kill target (or level duration).
 @export_range(0.05, 1.0, 0.05) var difficulty_step := 0.3
 @export_range(1.0, 3.0, 0.1) var strong_chance_multiplier := 1.5
@@ -81,6 +137,7 @@ var _player: Node2D
 var _living: Dictionary = {}
 var _shape: RectangleShape2D
 var _rng := RandomNumberGenerator.new()
+var _spawn_pole := 1.0
 
 
 func is_timed_mode() -> bool:
@@ -245,6 +302,28 @@ func _spawn_enemy(id: String, at: Vector2) -> void:
 	get_parent().add_child(enemy)
 
 
+func _pick_spawn_pole() -> float:
+	var pole := _spawn_pole
+	_spawn_pole *= -1.0
+	if spawn_prefer_cutoff and _player is CharacterBody2D:
+		var velocity: Vector2 = (_player as CharacterBody2D).velocity
+		var along := velocity.dot(spawn_axis.normalized())
+		if absf(along) > 40.0 and _rng.randf() < 0.55:
+			# Prefer ahead of travel so retreat gets sealed off.
+			pole = signf(along)
+	return pole
+
+
+func _spawn_direction(pole: float) -> Vector2:
+	if spawn_axis == Vector2.ZERO or spawn_axis_strength <= 0.0:
+		return Vector2.RIGHT.rotated(_rng.randf() * TAU)
+	var axis := spawn_axis.normalized()
+	var half_cone := lerpf(PI, deg_to_rad(38.0), spawn_axis_strength)
+	var yaw := _rng.randf_range(-half_cone, half_cone)
+	var perp := Vector2(-axis.y, axis.x)
+	return (axis * pole * cos(yaw) + perp * sin(yaw)).normalized()
+
+
 func _spawn_position() -> Vector2:
 	var camera := _player.get_viewport().get_camera_2d()
 	var half_view := _player.get_viewport_rect().size * 0.5
@@ -254,10 +333,11 @@ func _spawn_position() -> Vector2:
 	var visible_rect := Rect2(center - half_view, half_view * 2).grow(24)
 	var radius := maxf(half_view.x, half_view.y) + spawn_ring_margin
 	var attempts := spawn_ring_attempts if is_timed_mode() else 64
+	var pole := _pick_spawn_pole() if spawn_axis != Vector2.ZERO and spawn_axis_strength > 0.0 else 1.0
 	for attempt in attempts:
 		var candidate: Vector2
 		if is_timed_mode() or attempt < attempts / 2:
-			candidate = _player.global_position + Vector2.RIGHT.rotated(_rng.randf() * TAU) * _rng.randf_range(radius, radius + spawn_ring_depth)
+			candidate = _player.global_position + _spawn_direction(pole) * _rng.randf_range(radius, radius + spawn_ring_depth)
 		else:
 			# Kill-target maps may fall back to authored spawn bounds.
 			candidate = Vector2(

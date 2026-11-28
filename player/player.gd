@@ -539,7 +539,8 @@ func _process_shooting(delta: float) -> void:
 
 	fire_cooldown = maxf(fire_cooldown - delta, 0.0)
 
-	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0 and not _shotgun_bursting:
+	# Always fire on cooldown — mouse only aims.
+	if fire_cooldown <= 0.0 and not _shotgun_bursting:
 		_shoot()
 		fire_cooldown = 1.0 / maxf(effective_fire_rate(), 0.01)
 

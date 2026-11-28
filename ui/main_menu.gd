@@ -9,6 +9,8 @@ const AUDIO_SECTION := "audio"
 @onready var options_panel: VBoxContainer = $Center/Content/OptionsPanel
 @onready var start_button: Button = $Center/Content/MainPanel/StartButton
 @onready var mode_button: Button = $Center/Content/MainPanel/ModeButton
+@onready var map_selector: OptionButton = $Center/Content/MainPanel/MapSelector
+@onready var load_map_button: Button = $Center/Content/MainPanel/LoadMapButton
 @onready var options_button: Button = $Center/Content/MainPanel/OptionsButton
 @onready var quit_button: Button = $Center/Content/MainPanel/QuitButton
 @onready var music_slider: HSlider = $Center/Content/OptionsPanel/MusicSlider
@@ -27,15 +29,17 @@ func _ready() -> void:
 
 	start_button.pressed.connect(_start_game)
 	mode_button.pressed.connect(_toggle_mode)
+	load_map_button.pressed.connect(_load_selected_map)
 	options_button.pressed.connect(_open_options)
 	quit_button.pressed.connect(get_tree().quit)
 	back_button.pressed.connect(_close_options)
 
+	_populate_map_selector()
 	_refresh_mode_button()
 
 	# Hovering moves keyboard focus too, so only one entry is ever highlighted.
 	for control: Control in [
-		start_button, mode_button, options_button, quit_button,
+		start_button, mode_button, map_selector, load_map_button, options_button, quit_button,
 		music_slider, sfx_slider, back_button,
 	]:
 		control.mouse_entered.connect(control.grab_focus)
@@ -60,13 +64,34 @@ func _refresh_mode_button() -> void:
 	mode_button.text = "MODE: TESTING" if RunState.testing_mode else "MODE: NORMAL"
 
 
+func _populate_map_selector() -> void:
+	map_selector.clear()
+	for index in RunState.STAGE_NAMES.size():
+		map_selector.add_item(RunState.STAGE_NAMES[index], index)
+	map_selector.select(clampi(RunState.stage_index, 0, RunState.STAGE_NAMES.size() - 1))
+
+
 func _start_game() -> void:
-	for button: Button in [start_button, mode_button, options_button, quit_button]:
-		button.disabled = true
+	_disable_main_buttons()
 	RunState.begin_run(0)
 	INTRO_SCRIPT.selected_level_path = RunState.STAGE_PATHS[0]
 	INTRO_SCRIPT.selected_level_name = RunState.STAGE_NAMES[0]
 	SceneFader.change_scene(INTRO_SCENE)
+
+
+func _load_selected_map() -> void:
+	var index := map_selector.get_selected_id()
+	if index < 0 or index >= RunState.STAGE_PATHS.size():
+		return
+	_disable_main_buttons()
+	RunState.begin_run(index)
+	SceneFader.change_scene(RunState.STAGE_PATHS[index])
+
+
+func _disable_main_buttons() -> void:
+	for button: Button in [start_button, mode_button, load_map_button, options_button, quit_button]:
+		button.disabled = true
+	map_selector.disabled = true
 
 
 func _open_options() -> void:

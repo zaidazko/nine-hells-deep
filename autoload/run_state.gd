@@ -1,13 +1,22 @@
 extends Node
 
-# Persists player level/build across Limbo -> Lust -> Wrath in a single run.
+# Persists player level/build across the nine circles in a single run.
 
 const STAGE_PATHS := [
 	"res://levels/limbo/limbo.tscn",
 	"res://levels/lust/lust.tscn",
+	"res://levels/gluttony/gluttony.tscn",
+	"res://levels/greed/greed.tscn",
 	"res://levels/wrath/wrath.tscn",
+	"res://levels/heresy/heresy.tscn",
+	"res://levels/violence/violence.tscn",
+	"res://levels/fraud/fraud.tscn",
+	"res://levels/treachery/treachery.tscn",
 ]
-const STAGE_NAMES := ["LIMBO", "LUST", "WRATH"]
+const STAGE_NAMES := [
+	"LIMBO", "LUST", "GLUTTONY", "GREED", "WRATH",
+	"HERESY", "VIOLENCE", "FRAUD", "TREACHERY",
+]
 const SHOP_PATH := "res://levels/shop/shop_area.tscn"
 ## Testing-mode overrides (Normal leaves authored values alone).
 const TESTING_LEVEL_DURATION := 52.5 # Half of the previous 1:45 testing duration.

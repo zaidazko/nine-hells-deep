@@ -20,6 +20,14 @@ func setup(map: Node2D, tracked_player: Node2D, bounds: Rect2) -> void:
 		return
 	var ratio := minf(RESOLUTION / bounds.size.x, RESOLUTION / bounds.size.y)
 	var dimensions := Vector2i(maxi(1, roundi(bounds.size.x * ratio)), maxi(1, roundi(bounds.size.y * ratio)))
+	# Corridor maps (Greed/Treachery) collapse the short axis to 1px; keep a
+	# few pixels so walls/water and the player marker remain readable.
+	if dimensions.x < 3 and bounds.size.y > bounds.size.x:
+		dimensions.x = 3
+		dimensions.y = mini(RESOLUTION, maxi(3, roundi(bounds.size.y / bounds.size.x * 3.0)))
+	elif dimensions.y < 3 and bounds.size.x > bounds.size.y:
+		dimensions.y = 3
+		dimensions.x = mini(RESOLUTION, maxi(3, roundi(bounds.size.x / bounds.size.y * 3.0)))
 	map_rect = Rect2(Vector2(size.x - dimensions.x - 2, 2).round(), Vector2(dimensions))
 	var image := Image.create(dimensions.x, dimensions.y, false, Image.FORMAT_RGBA8)
 	image.fill(FLOOR_COLOR)
@@ -30,7 +38,9 @@ func setup(map: Node2D, tracked_player: Node2D, bounds: Rect2) -> void:
 		var layer_name := String(layer.name).to_lower()
 		var liquid := "water" in layer_name or "lava" in layer_name
 		var bridge := "bridge" in layer_name
-		var liquid_color := LAVA_COLOR if "lava" in layer_name or "wrath" in map.scene_file_path else WATER_COLOR
+		var map_path := map.scene_file_path.to_lower()
+		var lava_map := "wrath" in map_path or "violence" in map_path or "heresy" in map_path
+		var liquid_color := LAVA_COLOR if "lava" in layer_name or lava_map else WATER_COLOR
 		for cell in layer.get_used_cells():
 			var data := layer.get_cell_tile_data(cell)
 			if data == null:
@@ -59,7 +69,8 @@ func player_map_position() -> Vector2:
 	var map := player.get_tree().current_scene as Node2D
 	var point := map.to_local(player.global_position)
 	var normalized := ((point - world_bounds.position) / world_bounds.size).clamp(Vector2.ZERO, Vector2.ONE)
-	return (map_rect.position + normalized * map_rect.size).clamp(map_rect.position + Vector2.ONE, map_rect.end - Vector2.ONE)
+	var inset := Vector2(minf(1.0, map_rect.size.x * 0.5), minf(1.0, map_rect.size.y * 0.5))
+	return (map_rect.position + normalized * map_rect.size).clamp(map_rect.position + inset, map_rect.end - inset)
 
 
 func _process(_delta: float) -> void:
