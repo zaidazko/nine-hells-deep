@@ -17,6 +17,7 @@ const AUDIO_SECTION := "audio"
 
 
 func _ready() -> void:
+	preload("res://ui/menu_frame.gd").apply($Center/Content, Vector2(18, 16))
 	music.playTrack("main", 1.0)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

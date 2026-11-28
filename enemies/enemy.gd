@@ -34,6 +34,7 @@ var _flash_time_remaining: float = 0.0
 var _knockback_velocity := Vector2.ZERO
 var _player: Node2D
 var _fire_cooldown: float = 0.0
+var _drop_xp_on_death := true
 
 
 func _ready() -> void:
@@ -89,10 +90,19 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 		sfx.play("enemyHit", global_position)
 
 
+func die_on_level_clear(drop_xp: bool = true) -> void:
+	if current_health <= 0.0:
+		return
+	_drop_xp_on_death = drop_xp
+	current_health = 0.0
+	_die()
+
+
 func _die() -> void:
 	died.emit()
 	sfx.play(death_sound, global_position)
-	get_tree().call_group("leveling", "dropXp",global_position, xpValue)
+	if _drop_xp_on_death:
+		get_tree().call_group("leveling", "dropXp",global_position, xpValue)
 	_drop_coin()
 	_despawn()
 

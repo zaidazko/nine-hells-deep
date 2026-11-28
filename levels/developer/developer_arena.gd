@@ -145,6 +145,10 @@ func _build_menu() -> void:
 	menu.position = Vector2(10, 28)
 	menu.size = Vector2(300, 142)
 	menu.theme = UI_THEME
+	var menu_style := StyleBoxEmpty.new()
+	menu_style.set_content_margin_all(10)
+	menu.add_theme_stylebox_override("panel", menu_style)
+	preload("res://ui/menu_frame.gd").apply(menu)
 	ui.add_child(menu)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

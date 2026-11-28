@@ -21,6 +21,7 @@ var _transitioning := false
 
 
 func _ready() -> void:
+	preload("res://ui/menu_frame.gd").apply($Center/Content, Vector2(18, 16))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("pause_menu")
 	_load_volumes()

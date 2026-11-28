@@ -3,6 +3,7 @@ extends CanvasLayer
 # the pick-one-of-three upgrade screen, built in code
 
 const font:=preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
+const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
 const inputDelay = 0.35
 ## Tall enough for Press Start at native 8px with wrapped % descriptions.
 const cardSize := Vector2(120, 152)
@@ -11,10 +12,16 @@ const pipSize := 6
 const cardBackground := Color(0.165, 0.17, 0.227)
 const wellBackground := Color(0.09, 0.09, 0.13)
 const textColor := Color(0.9, 0.9, 0.95)
+const cardTextures := {
+	"common": preload("res://assets/sprites/cards assets/common.png"),
+	"rare": preload("res://assets/sprites/cards assets/rare.png"),
+	"epic": preload("res://assets/sprites/cards assets/epic.png"),
+	"legendary": preload("res://assets/sprites/cards assets/legendary.png"),
+}
 const rarityColors := {
 	"common": Color(0.604, 0.604, 0.69),
 	"rare": Color(0.373, 0.816, 0.91),
-	"epic": Color(0.941, 0.478, 0.141),
+	"epic": Color(1.0, 0.3, 0.42),
 	"legendary": Color(1.0, 0.82, 0.28),
 }
 const MUSIC_DUCK_LINEAR := 0.18
@@ -116,13 +123,10 @@ func _build_confirmation(parent: Control) -> void:
 	confirmPanel.add_child(confirmCenter)
 
 	var box := PanelContainer.new()
-	var boxStyle := StyleBoxFlat.new()
-	boxStyle.bg_color = cardBackground
-	boxStyle.border_color = rarityColors.rare
-	boxStyle.set_border_width_all(2)
-	boxStyle.set_corner_radius_all(2)
-	boxStyle.set_content_margin_all(10)
+	var boxStyle := StyleBoxEmpty.new()
+	boxStyle.set_content_margin_all(16)
 	box.add_theme_stylebox_override("panel", boxStyle)
+	preload("res://ui/menu_frame.gd").apply(box)
 	confirmCenter.add_child(box)
 
 	var confirmColumn := VBoxContainer.new()
@@ -169,6 +173,7 @@ func _styleConfirmButton(button: Button, border: Color) -> void:
 	button.add_theme_stylebox_override("pressed", hover)
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.custom_minimum_size = Vector2(84, 28)
+	UI_SHADOWS.apply_button_text(button)
 
 
 func _askReplaceUpgrade(newId: String) -> bool:
@@ -208,8 +213,10 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 	card.size = dimensions
 	card.pivot_offset = dimensions * 0.5
 	card.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
-	var normal := makeCardStyle(rarityColor)
-	var hover := makeCardStyle(rarityColor.lerp(Color.WHITE, 0.45))
+	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var normal := makeAbilityCardStyle(choice.rarity)
+	var hover := makeAbilityCardStyle(choice.rarity)
+	hover.modulate_color = Color(1.2, 1.2, 1.2)
 	card.add_theme_stylebox_override("normal", normal)
 	card.add_theme_stylebox_override("hover", hover)
 	card.add_theme_stylebox_override("pressed", hover)
@@ -231,7 +238,7 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 
 	var column:=VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation",2)
+	column.add_theme_constant_override("separation",1)
 	margin.add_child(column)
 
 	column.add_child(makeBanner(choice.name, rarityColor))
@@ -256,10 +263,21 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 
 	if choice.rarity == "epic" or choice.rarity == "legendary":
 		var pulse := card.create_tween().set_loops()
-		pulse.tween_property(normal, "border_color", rarityColor.lerp(Color(1, 0.9, 0.6), 0.6), 0.5)
-		pulse.tween_property(normal, "border_color", rarityColor, 0.5)
+		pulse.tween_property(normal, "modulate_color", Color(1.18, 1.12, 1.04), 0.5)
+		pulse.tween_property(normal, "modulate_color", Color.WHITE, 0.5)
+	UI_SHADOWS.add_card(card, normal)
 	cards.append(card)
 	return slot
+
+
+func makeAbilityCardStyle(rarity: String) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = cardTextures.get(rarity, cardTextures.common)
+	# Preserve the pixel-art corners when shop cards are narrower and taller.
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_texture_margin(side, 8.0)
+	style.set_content_margin_all(8.0)
+	return style
 
 
 func makeCardStyle(border: Color) -> StyleBoxFlat:
@@ -281,10 +299,15 @@ func makeBanner(text:String, color:Color) -> Control:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.set_content_margin_all(2)
+	# Keep long single-word names inside the narrower shop cards.
+	style.set_content_margin(SIDE_LEFT, 0)
+	style.set_content_margin(SIDE_RIGHT, 0)
 	style.set_corner_radius_all(1)
 	banner.add_theme_stylebox_override("panel", style)
 	var label := makeLabel(text.to_upper(), wellBackground, 8)
 	label.remove_theme_constant_override("outline_size")
+	# Dark lettering on bright banners needs a lighter shadow to stay crisp.
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.3))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -298,10 +321,8 @@ func makeIcon(icon:Dictionary) -> Control:
 	var well := PanelContainer.new()
 	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	well.custom_minimum_size = Vector2(iconWell, iconWell)
-	var style := StyleBoxFlat.new()
-	style.bg_color = wellBackground
-	style.set_corner_radius_all(2)
-	well.add_theme_stylebox_override("panel", style)
+	# Reserve the icon's space without covering the rarity card artwork.
+	well.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	holder.add_child(well)
 
 	var texture:Texture2D = load(icon.texture)
@@ -325,6 +346,8 @@ func makeIcon(icon:Dictionary) -> Control:
 	image.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	image.modulate = icon.get("tint", Color.WHITE)
 	well.add_child(image)
+
+	UI_SHADOWS.add_texture(image)
 	return holder
 
 
@@ -495,6 +518,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func makeLabel(text:String, color: Color, size:int=8)->Label:
 	var label := Label.new()
+	UI_SHADOWS.apply_text(label)
 	label.text=text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_override("font", font)

@@ -5,12 +5,16 @@ const ACTIVATION_BANNER_TIME := 1.2
 const LEVELING := preload("res://levels/leveling.gd")
 const SLOT_SIZE := 36
 const TINY_FONT := preload("res://assets/fonts/tiny/tiny_3x5.fnt")
+const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
+## Red bars occupy the six cells after the outline in the sheet's first row.
+const HEALTH_STAGE_RATIOS := [1.0, 0.8, 0.6, 0.5, 0.3, 0.0]
+const HEALTH_FRAME_STRIDE := 48.0
+## Short yellow bars, from full to empty, in the sheet's sixth row.
+const XP_STAGE_RATIOS := [1.0, 0.8, 0.6, 0.4, 0.0]
 
-@onready var health_bar: Panel = $HealthBar
-@onready var health_fill: ColorRect = $HealthBar/Fill
+@onready var health_bar: TextureRect = $HealthBar
 @onready var health_label: Label = $HealthLabel
-@onready var xp_bar: Panel = $XpBar
-@onready var xp_fill: ColorRect = $XpBar/Fill
+@onready var xp_bar: TextureRect = $XpBar
 @onready var level_label: Label = $LevelLabel
 @onready var death_screen: ColorRect = $DeathScreen
 @onready var restart_button: Button = $DeathScreen/Center/Content/RestartButton
@@ -70,6 +74,11 @@ func _on_rare_unlocked() -> void:
 
 
 func _ready() -> void:
+	preload("res://ui/menu_frame.gd").apply($DeathScreen/Center/Content, Vector2(18, 16))
+	for image: TextureRect in [health_bar, xp_bar, $CoinIcon]:
+		UI_SHADOWS.add_texture(image)
+	for label: Label in [health_label, level_label, $CoinLabel]:
+		UI_SHADOWS.apply_text(label)
 	_player = get_parent()
 	_player.connect("health_changed", _on_health_changed)
 	_player.connect("died", _on_player_died)
@@ -258,7 +267,16 @@ func _apply_rare_icon(rare_id: String) -> void:
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
-	_set_fill(health_bar, health_fill, current / maxf(maximum, 1.0))
+	var ratio := clampf(current / maxf(maximum, 1.0), 0.0, 1.0)
+	var stage := HEALTH_STAGE_RATIOS.size() - 1
+	for i in HEALTH_STAGE_RATIOS.size():
+		if ratio >= HEALTH_STAGE_RATIOS[i]:
+			stage = i
+			break
+	var atlas := health_bar.texture as AtlasTexture
+	atlas.region.position.x = 51.0 + stage * HEALTH_FRAME_STRIDE
+	# The sheet has no empty red-bar frame; don't show health after death.
+	health_bar.visible = current > 0.0
 	health_label.text = "%d/%d" % [ceili(current), roundi(maximum)]
 
 
@@ -267,15 +285,16 @@ func _on_coins_changed(total: int) -> void:
 
 
 func update_xp(current: int, needed: int, level: int) -> void:
-	_set_fill(xp_bar, xp_fill, float(current) / maxf(float(needed), 1.0))
+	var ratio := clampf(float(current) / maxf(float(needed), 1.0), 0.0, 1.0)
+	var stage := 5 # Empty frame at zero XP, including after leveling up.
+	if ratio > 0.0:
+		for i in XP_STAGE_RATIOS.size():
+			if ratio >= XP_STAGE_RATIOS[i]:
+				stage = i
+				break
+	var atlas := xp_bar.texture as AtlasTexture
+	atlas.region.position.x = 55.0 + stage * 48.0
 	level_label.text = "LV %d" % level
-
-
-# Fills sit 1px inside the bar so the gray border stays visible.
-func _set_fill(bar: Control, fill: ColorRect, ratio: float) -> void:
-	var inner_width := bar.size.x - 2.0
-	fill.size.x = roundf(inner_width * clampf(ratio, 0.0, 1.0))
-	fill.visible = fill.size.x > 0.0
 
 
 func _on_player_died() -> void:

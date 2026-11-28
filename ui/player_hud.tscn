@@ -1,18 +1,23 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://ui/player_hud.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="3_font"]
 [ext_resource type="FontFile" path="res://assets/fonts/tiny/tiny_3x5.fnt" id="4_tiny"]
 [ext_resource type="Script" path="res://ui/minimap.gd" id="5_minimap"]
 [ext_resource type="Texture2D" path="res://pickups/coin_icon.tres" id="6_coin"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heart sprites/healthui.png" id="7_health"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
-bg_color = Color(0.08, 0.07, 0.11, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.6, 0.6, 0.66, 1)
+[sub_resource type="AtlasTexture" id="AtlasTexture_health"]
+resource_local_to_scene = true
+atlas = ExtResource("7_health")
+region = Rect2(51, 6, 42, 5)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xp"]
+resource_local_to_scene = true
+atlas = ExtResource("7_health")
+region = Rect2(295, 86, 34, 5)
+filter_clip = true
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
 bg_color = Color(0.42, 0.09, 0.12, 1)
@@ -35,24 +40,18 @@ process_mode = 3
 layer = 110
 script = ExtResource("1_script")
 
-[node name="HealthBar" type="Panel" parent="."]
+[node name="HealthBar" type="TextureRect" parent="."]
+texture_filter = 1
 offset_left = 8.0
-offset_top = 8.0
-offset_right = 116.0
-offset_bottom = 20.0
+offset_top = 9.0
+offset_right = 92.0
+offset_bottom = 19.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
-
-[node name="Fill" type="ColorRect" parent="HealthBar"]
-offset_left = 1.0
-offset_top = 1.0
-offset_right = 107.0
-offset_bottom = 11.0
-mouse_filter = 2
-color = Color(0.86, 0.2, 0.24, 1)
+texture = SubResource("AtlasTexture_health")
+expand_mode = 1
 
 [node name="HealthLabel" type="Label" parent="."]
-offset_left = 120.0
+offset_left = 96.0
 offset_top = 10.0
 offset_right = 168.0
 offset_bottom = 18.0
@@ -62,27 +61,21 @@ theme_override_fonts/font = ExtResource("4_tiny")
 theme_override_font_sizes/font_size = 6
 text = "5/5"
 
-[node name="XpBar" type="Panel" parent="."]
+[node name="XpBar" type="TextureRect" parent="."]
+texture_filter = 1
 offset_left = 8.0
 offset_top = 22.0
-offset_right = 116.0
-offset_bottom = 28.0
+offset_right = 76.0
+offset_bottom = 32.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
-
-[node name="Fill" type="ColorRect" parent="XpBar"]
-offset_left = 1.0
-offset_top = 1.0
-offset_right = 1.0
-offset_bottom = 5.0
-mouse_filter = 2
-color = Color(0.98, 0.85, 0.25, 1)
+texture = SubResource("AtlasTexture_xp")
+expand_mode = 1
 
 [node name="LevelLabel" type="Label" parent="."]
-offset_left = 120.0
-offset_top = 22.0
+offset_left = 80.0
+offset_top = 23.0
 offset_right = 168.0
-offset_bottom = 30.0
+offset_bottom = 31.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.98, 0.85, 0.25, 1)
 theme_override_colors/font_shadow_color = Color(0.05, 0.02, 0.02, 1)
@@ -92,9 +85,9 @@ text = "LV 1"
 
 [node name="CoinIcon" type="TextureRect" parent="."]
 offset_left = 8.0
-offset_top = 30.0
+offset_top = 35.0
 offset_right = 16.0
-offset_bottom = 38.0
+offset_bottom = 43.0
 mouse_filter = 2
 texture_filter = 1
 texture = ExtResource("6_coin")
@@ -103,9 +96,9 @@ stretch_mode = 5
 
 [node name="CoinLabel" type="Label" parent="."]
 offset_left = 20.0
-offset_top = 31.0
+offset_top = 36.0
 offset_right = 116.0
-offset_bottom = 38.0
+offset_bottom = 43.0
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("4_tiny")
 theme_override_font_sizes/font_size = 6

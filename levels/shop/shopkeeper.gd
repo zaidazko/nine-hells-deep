@@ -154,15 +154,13 @@ func _build_ui() -> void:
 	dialog.add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(220, 0)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("201b29")
-	style.border_color = Color("a88b54")
-	style.set_border_width_all(1)
+	var style := StyleBoxEmpty.new()
 	style.content_margin_left = 14
 	style.content_margin_right = 14
 	style.content_margin_top = 12
 	style.content_margin_bottom = 12
 	panel.add_theme_stylebox_override("panel", style)
+	preload("res://ui/menu_frame.gd").apply(panel, Vector2(4, 4))
 	center.add_child(panel)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 8)

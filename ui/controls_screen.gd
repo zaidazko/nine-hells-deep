@@ -10,6 +10,10 @@ const GAME_SCENE := "res://levels/lust/lust.tscn"
 var _starting := false
 
 
+func _ready() -> void:
+	preload("res://ui/menu_frame.gd").apply($Center/Content, Vector2(18, 16))
+
+
 # Godot calls _input() automatically for every input event
 # key presses, key releases, mouse clicks, mouse movement, and so on
 func _input(event: InputEvent) -> void:

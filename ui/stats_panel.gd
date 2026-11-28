@@ -10,7 +10,6 @@ const PANEL_SIZE := Vector2(404, 210)
 const ICON_WELL := 18
 const ROW_H := 20
 const ACCENT := Color(0.86, 0.22, 0.28)
-const PANEL_BG := Color(0.07, 0.06, 0.09, 0.96)
 const WELL_BG := Color(0.11, 0.1, 0.14, 1)
 const TEXT := Color(0.92, 0.9, 0.88)
 const MUTED := Color(0.62, 0.6, 0.66)
@@ -148,7 +147,8 @@ func _build() -> void:
 	_frame = PanelContainer.new()
 	_frame.custom_minimum_size = PANEL_SIZE
 	_frame.pivot_offset = PANEL_SIZE * 0.5
-	_frame.add_theme_stylebox_override("panel", _panel_style())
+	_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	preload("res://ui/menu_frame.gd").apply(_frame, Vector2(6, 6))
 	center.add_child(_frame)
 
 	var margin := MarginContainer.new()
@@ -225,19 +225,6 @@ func _section(title_text: String) -> VBoxContainer:
 	var title := _label(title_text, MUTED, 7)
 	col.add_child(title)
 	return col
-
-
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_BG
-	style.border_color = Color(0.55, 0.18, 0.22, 1)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(2)
-	style.shadow_color = Color(0, 0, 0, 0.55)
-	style.shadow_size = 6
-	style.shadow_offset = Vector2(0, 2)
-	style.set_content_margin_all(0)
-	return style
 
 
 func _make_stat_row(def: Dictionary) -> Control:

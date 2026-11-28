@@ -304,6 +304,10 @@ func _complete_level() -> void:
 	if completed:
 		return
 	completed = true
+	# Death signals remove entries from _living, so iterate over a snapshot.
+	for enemy in _living.values():
+		if is_instance_valid(enemy):
+			enemy.die_on_level_clear(not is_timed_mode())
 	_emit_progress()
 	level_completed.emit()
 

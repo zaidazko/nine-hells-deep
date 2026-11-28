@@ -10,7 +10,7 @@ const STAGE_PATHS := [
 const STAGE_NAMES := ["LIMBO", "LUST", "WRATH"]
 const SHOP_PATH := "res://levels/shop/shop_area.tscn"
 ## Testing-mode overrides (Normal leaves authored values alone).
-const TESTING_LEVEL_DURATION := 105.0 # 1:45
+const TESTING_LEVEL_DURATION := 52.5 # Half of the previous 1:45 testing duration.
 const TESTING_XP_MULT := 1.495 # was 1.3; +15%
 const TESTING_START_HEALTH := 8.0
 

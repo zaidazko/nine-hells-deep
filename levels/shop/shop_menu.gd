@@ -71,6 +71,7 @@ func buildMenu() -> void:
 	coinIcon.custom_minimum_size = Vector2(8, 8)
 	coinIcon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(coinIcon)
+	UI_SHADOWS.add_texture(coinIcon)
 	coinLabel = makeLabel("0", GOLD, 8)
 	coinLabel.name = "CoinLabel"
 	header.add_child(coinLabel)
