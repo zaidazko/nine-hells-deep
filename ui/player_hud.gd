@@ -3,7 +3,7 @@ extends CanvasLayer
 const UNLOCK_MESSAGE_TIME := 3.0
 const ACTIVATION_BANNER_TIME := 1.2
 const LEVELING := preload("res://levels/leveling.gd")
-const SLOT_SIZE := 36
+const SLOT_SIZE := 20
 const TINY_FONT := preload("res://assets/fonts/tiny/tiny_3x5.fnt")
 const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
 ## Red bars occupy the six cells after the outline in the sheet's first row.
@@ -23,6 +23,9 @@ const XP_STAGE_RATIOS := [1.0, 0.8, 0.6, 0.4, 0.0]
 @onready var wave_message: Label = $WaveMessage
 
 var _player: Node
+var _roll_slot: Control
+var _roll_overlay: ColorRect
+var _roll_status: Label
 var _rare_slot: Control
 var _rare_icon: TextureRect
 var _rare_overlay: ColorRect
@@ -88,7 +91,9 @@ func _ready() -> void:
 	_on_coins_changed(_player.coins)
 	restart_button.pressed.connect(_restart)
 	_build_activation_banner()
+	_build_roll_slot()
 	_build_rare_slot()
+	_refresh_roll_slot()
 	_refresh_rare_slot(true)
 
 
@@ -138,22 +143,48 @@ func show_activation_banner(text: String, color: Color, duration: float = ACTIVA
 func _process(_delta: float) -> void:
 	if _player == null:
 		return
+	_refresh_roll_slot()
 	_refresh_rare_slot(false)
 
 
+func _build_roll_slot() -> void:
+	_roll_slot = _build_ability_slot("RollAbilitySlot", 8.0, 24.0)
+	var icon: TextureRect = _roll_slot.get_node("Well/Icon")
+	icon.texture = preload("res://assets/sprites/abilities/icons/Blue2.png")
+	_roll_overlay = _roll_slot.get_node("Well/CooldownOverlay")
+	_roll_status = _roll_slot.get_node("Well/Status")
+	_roll_slot.get_node("AbilityName").text = "ROLL"
+	_roll_slot.get_node("Key").text = "SPACE"
+
+
 func _build_rare_slot() -> void:
-	_rare_slot = Control.new()
-	_rare_slot.name = "RareAbilitySlot"
+	_rare_slot = _build_ability_slot("RareAbilitySlot", 64.0)
 	_rare_slot.visible = false
-	_rare_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rare_slot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_rare_slot.offset_left = 8.0
-	_rare_slot.offset_top = -52.0
-	_rare_slot.offset_right = 8.0 + SLOT_SIZE + 70.0
-	_rare_slot.offset_bottom = -8.0
-	add_child(_rare_slot)
+	_rare_icon = _rare_slot.get_node("Well/Icon")
+	_rare_overlay = _rare_slot.get_node("Well/CooldownOverlay")
+	_rare_status = _rare_slot.get_node("Well/Status")
+	_rare_name = _rare_slot.get_node("AbilityName")
+	_rare_key = _rare_slot.get_node("Key")
+
+
+func _refresh_roll_slot() -> void:
+	_update_cooldown_display(_roll_overlay, _roll_status,
+		float(_player.call("get_roll_cooldown_remaining")), float(_player.get("roll_cooldown")))
+
+
+func _build_ability_slot(slot_name: String, left: float, label_width := 64.0) -> Control:
+	var slot := Control.new()
+	slot.name = slot_name
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	slot.offset_left = left
+	slot.offset_top = -8.0 - SLOT_SIZE
+	slot.offset_right = left + SLOT_SIZE + 4.0 + label_width
+	slot.offset_bottom = -8.0
+	add_child(slot)
 
 	var well := Panel.new()
+	well.name = "Well"
 	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	well.position = Vector2.ZERO
 	well.size = Vector2(SLOT_SIZE, SLOT_SIZE)
@@ -163,56 +194,63 @@ func _build_rare_slot() -> void:
 	well_style.set_border_width_all(1)
 	well_style.set_corner_radius_all(2)
 	well.add_theme_stylebox_override("panel", well_style)
-	_rare_slot.add_child(well)
+	slot.add_child(well)
 
-	_rare_icon = TextureRect.new()
-	_rare_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rare_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_rare_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_rare_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_rare_icon.position = Vector2(2, 2)
-	_rare_icon.size = Vector2(SLOT_SIZE - 4, SLOT_SIZE - 4)
-	well.add_child(_rare_icon)
+	var icon := TextureRect.new()
+	icon.name = "Icon"
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.position = Vector2(2, 2)
+	icon.size = Vector2(SLOT_SIZE - 4, SLOT_SIZE - 4)
+	well.add_child(icon)
 
-	_rare_overlay = ColorRect.new()
-	_rare_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rare_overlay.color = Color(0.02, 0.02, 0.05, 0.72)
-	_rare_overlay.position = Vector2(1, 1)
-	_rare_overlay.size = Vector2(SLOT_SIZE - 2, 0)
-	well.add_child(_rare_overlay)
+	var overlay := ColorRect.new()
+	overlay.name = "CooldownOverlay"
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.color = Color(0.02, 0.02, 0.05, 0.72)
+	overlay.position = Vector2(1, 1)
+	overlay.size = Vector2(SLOT_SIZE - 2, 0)
+	well.add_child(overlay)
 
-	_rare_status = Label.new()
-	_rare_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rare_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rare_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_rare_status.position = Vector2(0, 0)
-	_rare_status.size = Vector2(SLOT_SIZE, SLOT_SIZE)
-	_rare_status.add_theme_font_override("font", TINY_FONT)
-	_rare_status.add_theme_font_size_override("font_size", 6)
-	_rare_status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
-	_rare_status.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
-	well.add_child(_rare_status)
+	var status := Label.new()
+	status.name = "Status"
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status.position = Vector2(0, 0)
+	status.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	status.add_theme_font_override("font", TINY_FONT)
+	status.add_theme_font_size_override("font_size", 6)
+	status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	status.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
+	well.add_child(status)
 
-	_rare_name = Label.new()
-	_rare_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rare_name.position = Vector2(SLOT_SIZE + 4, 4)
-	_rare_name.size = Vector2(64, 12)
-	_rare_name.add_theme_font_override("font", TINY_FONT)
-	_rare_name.add_theme_font_size_override("font_size", 6)
-	_rare_name.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
-	_rare_name.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
-	_rare_slot.add_child(_rare_name)
+	var ability_name := Label.new()
+	ability_name.name = "AbilityName"
+	ability_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ability_name.position = Vector2(SLOT_SIZE + 4, 0)
+	ability_name.size = Vector2(label_width, 8)
+	ability_name.add_theme_font_override("font", TINY_FONT)
+	ability_name.add_theme_font_size_override("font_size", 6)
+	ability_name.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
+	ability_name.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
+	slot.add_child(ability_name)
 
-	_rare_key = Label.new()
-	_rare_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rare_key.position = Vector2(SLOT_SIZE + 4, 18)
-	_rare_key.size = Vector2(64, 12)
-	_rare_key.add_theme_font_override("font", TINY_FONT)
-	_rare_key.add_theme_font_size_override("font_size", 6)
-	_rare_key.add_theme_color_override("font_color", Color(0.373, 0.816, 0.91))
-	_rare_key.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
-	_rare_key.text = "RMB"
-	_rare_slot.add_child(_rare_key)
+	var key := Label.new()
+	key.name = "Key"
+	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	key.position = Vector2(SLOT_SIZE + 4, 11)
+	key.size = Vector2(label_width, 8)
+	key.add_theme_font_override("font", TINY_FONT)
+	key.add_theme_font_size_override("font_size", 6)
+	key.add_theme_color_override("font_color", Color(0.373, 0.816, 0.91))
+	key.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
+	key.text = "RMB"
+	slot.add_child(key)
+
+	return slot
 
 
 func _refresh_rare_slot(force_icon: bool) -> void:
@@ -240,19 +278,23 @@ func _refresh_rare_slot(force_icon: bool) -> void:
 		_rare_status.add_theme_color_override("font_color", Color(0.75, 1.0, 1.0))
 		return
 
+	_update_cooldown_display(_rare_overlay, _rare_status, cd_left, cd_total)
+
+
+func _update_cooldown_display(overlay: ColorRect, status: Label, cd_left: float, cd_total: float) -> void:
 	if cd_left > 0.0 and cd_total > 0.0:
 		var ratio := clampf(cd_left / cd_total, 0.0, 1.0)
-		_rare_overlay.size.y = (SLOT_SIZE - 2) * ratio
-		_rare_overlay.position.y = 1.0 + (SLOT_SIZE - 2) * (1.0 - ratio)
+		overlay.size.y = (SLOT_SIZE - 2) * ratio
+		overlay.position.y = 1.0 + (SLOT_SIZE - 2) * (1.0 - ratio)
 		if cd_left >= 10.0:
-			_rare_status.text = "%d" % ceili(cd_left)
+			status.text = "%d" % ceili(cd_left)
 		else:
-			_rare_status.text = "%.1f" % cd_left
-		_rare_status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+			status.text = "%.1f" % cd_left
+		status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
 	else:
-		_rare_overlay.size.y = 0.0
-		_rare_status.text = "RDY"
-		_rare_status.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
+		overlay.size.y = 0.0
+		status.text = "RDY"
+		status.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
 
 
 func _apply_rare_icon(rare_id: String) -> void:

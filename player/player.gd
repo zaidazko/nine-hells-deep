@@ -124,6 +124,10 @@ func _ready() -> void:
 	health_changed.emit(current_health, max_health)
 
 
+func get_roll_cooldown_remaining() -> float:
+	return _roll_cooldown_remaining
+
+
 func get_rare_cooldown_remaining() -> float:
 	return _rare_cooldown_remaining
 
