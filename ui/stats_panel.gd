@@ -2,13 +2,12 @@ extends CanvasLayer
 
 # Tab character sheet: live stats on the left, owned abilities on the right.
 
-const FONT := preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
 const LEVELING := preload("res://levels/leveling.gd")
 const ICON_DIR := "res://assets/sprites/abilities/icons/"
 
 const PANEL_SIZE := Vector2(404, 210)
 const ICON_WELL := 18
-const ROW_H := 20
+const ROW_H := 22
 const ACCENT := Color(0.86, 0.22, 0.28)
 const WELL_BG := Color(0.11, 0.1, 0.14, 1)
 const TEXT := Color(0.92, 0.9, 0.88)
@@ -50,6 +49,7 @@ func _ready() -> void:
 	add_to_group("stats_panel")
 	visible = false
 	_build()
+	UiFonts.font_changed.connect(_on_ui_font_changed)
 
 
 func bind(leveling: Node, player: Node) -> void:
@@ -166,11 +166,11 @@ func _build() -> void:
 	header.add_theme_constant_override("separation", 8)
 	column.add_child(header)
 
-	var title := _label("CHARACTER", ACCENT, 10)
+	var title := _label("CHARACTER", ACCENT, "title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 
-	var hint := _label("TAB / ESC", MUTED, 6)
+	var hint := _label("TAB / ESC", MUTED, "hint")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(hint)
 
@@ -214,7 +214,7 @@ func _build() -> void:
 	_ability_list.add_theme_constant_override("separation", 2)
 	scroll.add_child(_ability_list)
 
-	_empty_abilities = _label("NO ABILITIES YET", MUTED, 6)
+	_empty_abilities = _label("NO ABILITIES YET", MUTED, "hint")
 	_empty_abilities.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ability_list.add_child(_empty_abilities)
 
@@ -222,7 +222,7 @@ func _build() -> void:
 func _section(title_text: String) -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
-	var title := _label(title_text, MUTED, 7)
+	var title := _label(title_text, MUTED, "section")
 	col.add_child(title)
 	return col
 
@@ -234,15 +234,15 @@ func _make_stat_row(def: Dictionary) -> Control:
 
 	row.add_child(_icon_well("%s%s" % [ICON_DIR, def.icon], Color.WHITE))
 
-	var name_label := _label(str(def.name).to_upper(), TEXT, 6)
+	var name_label := _label(str(def.name).to_upper(), TEXT, "body")
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(name_label)
 
-	var value := _label("-", ACCENT, 6)
+	var value := _label("-", ACCENT, "body")
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	value.custom_minimum_size.x = 48
+	value.custom_minimum_size.x = 52
 	row.add_child(value)
 	_stat_value_labels[def.id] = value
 	return row
@@ -272,12 +272,12 @@ func _make_ability_row(id: String, level: int) -> Control:
 	var icon_info: Dictionary = LEVELING.icon_for_upgrade(data)
 	inner.add_child(_icon_well(str(icon_info.texture), accent.lerp(Color.WHITE, 0.15)))
 
-	var name_label := _label(str(data.get("name", id)).to_upper(), TEXT, 6)
+	var name_label := _label(str(data.get("name", id)).to_upper(), TEXT, "body")
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	inner.add_child(name_label)
 
-	var level_label := _label("LV %d" % level, accent, 6)
+	var level_label := _label("LV %d" % level, accent, "body")
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	inner.add_child(level_label)
@@ -306,16 +306,32 @@ func _icon_well(path: String, tint: Color) -> Control:
 	return well
 
 
-func _label(text: String, color: Color, size: int) -> Label:
+func _label(text: String, color: Color, role: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", size)
+	label.set_meta("ui_font_role", role)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", Color(0.02, 0.01, 0.02, 0.85))
+	# Outline stays crisp on Tiny5; soft shadow alone muddies 1-pixel stems.
+	label.add_theme_color_override("font_outline_color", Color(0.02, 0.01, 0.03, 0.95))
+	label.add_theme_constant_override("outline_size", 1)
+	label.add_theme_color_override("font_shadow_color", Color(0.02, 0.01, 0.02, 0.55))
 	label.add_theme_constant_override("shadow_offset_x", 1)
 	label.add_theme_constant_override("shadow_offset_y", 1)
+	_apply_label_font(label)
 	return label
+
+
+func _apply_label_font(label: Label) -> void:
+	var role := str(label.get_meta("ui_font_role", "body"))
+	label.add_theme_font_override("font", UiFonts.current_font())
+	label.add_theme_font_size_override("font_size", UiFonts.size_for(role))
+
+
+func _on_ui_font_changed(_font: Font) -> void:
+	if _root == null:
+		return
+	for label in _root.find_children("*", "Label", true, false):
+		_apply_label_font(label as Label)
 
 
 func _refresh() -> void:

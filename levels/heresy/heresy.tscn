@@ -267,6 +267,7 @@ texture = SubResource("GradientTexture2D_x0xav")
 script = ExtResource("7_ai66y")
 map_tier = 5
 win_mode = 1
+level_duration = 90.0
 max_alive_start = 30
 max_alive_end = 80
 spawn_interval_end = 0.12

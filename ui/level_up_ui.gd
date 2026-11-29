@@ -2,7 +2,6 @@ extends CanvasLayer
 
 # the pick-one-of-three upgrade screen, built in code
 
-const font:=preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
 const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
 const inputDelay = 0.35
 ## Tall enough for Press Start at native 8px with wrapped % descriptions.
@@ -49,6 +48,16 @@ func _ready()->void:
 	layer=105
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	buildMenu()
+	UiFonts.font_changed.connect(_on_ui_font_changed)
+
+
+func _font() -> Font:
+	return UiFonts.current_font()
+
+
+func _on_ui_font_changed(_font: Font) -> void:
+	if menu != null:
+		UiFonts.apply_font_overrides(menu)
 
 
 func bind(newLeveling:Node) -> void:
@@ -166,7 +175,7 @@ func _build_confirmation(parent: Control) -> void:
 func _styleConfirmButton(button: Button, border: Color) -> void:
 	var normal := makeCardStyle(border)
 	var hover := makeCardStyle(border.lerp(Color.WHITE, 0.45))
-	button.add_theme_font_override("font", font)
+	button.add_theme_font_override("font", _font())
 	button.add_theme_font_size_override("font_size", 8)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
@@ -521,7 +530,7 @@ func makeLabel(text:String, color: Color, size:int=8)->Label:
 	UI_SHADOWS.apply_text(label)
 	label.text=text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", font)
+	label.add_theme_font_override("font", _font())
 	label.add_theme_font_size_override("font_size",size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color",Color(0.05, 0.02,0.02))

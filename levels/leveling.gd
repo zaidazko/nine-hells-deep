@@ -9,7 +9,7 @@ signal levelUpDone
 const orbScene:=preload("res://pickups/xp_orb.tscn")
 const choiceCount=3
 ## Global XP pace (~8% slower than raw orbs; ~15% faster than the prior 0.8 rate).
-const GLOBAL_XP_RATE := 0.92
+const GLOBAL_XP_RATE := 0.552 # was 0.92; 40% slower leveling
 ## Fixed tick for Blood Regen; upgrade levels raise heal amount instead.
 const BLOOD_REGEN_INTERVAL := 10.0
 
@@ -142,14 +142,15 @@ func xpNeeded()->int:
 
 func rarity_weights() -> Dictionary:
 	# Bands from design pass; rare/legendary trimmed vs draft so commons stay the bulk of offers.
+	# Guaranteed epic is delayed so early swarm stages stay tense.
 	if level <= 5:
 		return {"common": 100}
-	if level == 6:
-		return {"epic": 100}
 	if level <= 15:
 		return {"common": 70, "rare": 8, "epic": 22}
-	if level <= 25:
+	if level <= 24:
 		return {"common": 55, "rare": 8, "epic": 30, "legendary": 7}
+	if level == 25:
+		return {"epic": 100}
 	return {"common": 55, "rare": 6, "epic": 30, "legendary": 9}
 
 

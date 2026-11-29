@@ -12,6 +12,7 @@ var _starting := false
 
 func _ready() -> void:
 	preload("res://ui/menu_frame.gd").apply($Center/Content, Vector2(18, 16))
+	UiFonts.register_themed_root(self)
 
 
 # Godot calls _input() automatically for every input event

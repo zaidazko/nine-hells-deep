@@ -99,6 +99,7 @@ color_ramp = SubResource("Gradient_p3ag7")
 script = ExtResource("5_kdnar")
 map_tier = 8
 win_mode = 1
+level_duration = 90.0
 max_alive_start = 35
 max_alive_end = 90
 spawn_interval_end = 0.08

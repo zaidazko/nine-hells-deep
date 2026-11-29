@@ -19,7 +19,7 @@ const STAGE_NAMES := [
 ]
 const SHOP_PATH := "res://levels/shop/shop_area.tscn"
 ## Testing-mode overrides (Normal leaves authored values alone).
-const TESTING_LEVEL_DURATION := 52.5 # Half of the previous 1:45 testing duration.
+const TESTING_LEVEL_DURATION := 45.0 # Half of normal 90s survival stages.
 const TESTING_XP_MULT := 1.495 # was 1.3; +15%
 const TESTING_START_HEALTH := 8.0
 

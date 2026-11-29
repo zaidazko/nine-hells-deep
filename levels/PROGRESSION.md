@@ -19,7 +19,7 @@ Enemy health scales with `RunState.stage_index` (`1.0 + 0.50 * index`).
 | Mode | Maps | End condition |
 | --- | --- | --- |
 | `KILL_TARGET` (default) | Wrath, test map | Reach `kill_target` kills (default 100) |
-| `SURVIVE_TIME` | Limbo, Lust, Gluttony, Greed, Heresy, Violence, Fraud, Treachery | Survive `level_duration` seconds (default 300 / 5:00) |
+| `SURVIVE_TIME` | Limbo, Lust, Gluttony, Greed, Heresy, Violence, Fraud, Treachery | Survive `level_duration` seconds (default 90 / 1:30) |
 
 ### Kill-target maps
 
@@ -35,17 +35,17 @@ Enemy health scales with `RunState.stage_index` (`1.0 + 0.50 * index`).
 
 - Spawns only in a ring **off-camera** around the player (no on-screen pops).
 - Pressure ramps with elapsed time (inspector-tunable). Authored ramps:
-  - Limbo alive cap ~20 → 60, interval 1.0s → 0.35s
+  - Limbo alive cap ~40 → 55, interval 0.55s → 0.3s, batch 4 → 6
   - Lust alive cap ~30 → 80, interval 1.0s → 0.1s
   - Gluttony ~25 → 70, interval 1.0s → 0.2s
   - Greed ~28 → 75, interval 1.0s → 0.15s
   - Heresy / Violence ~30 → 80, interval 1.0s → 0.12s
   - Fraud ~32 → 85, interval 1.0s → 0.1s
   - Treachery ~35 → 90, interval 1.0s → 0.08s
-  - batch size 2 → 6 on all timed maps
+  - batch size 2 → 6 on later timed maps (Limbo starts at 4)
 - Composition difficulty uses the same 30/60/90% steps against **time**, not kills
   (each map still uses its own enemy profile).
-- At 5:00 spawning stops and the level completes; living enemies remain for the
+- At 1:30 spawning stops and the level completes; living enemies remain for the
   post-clear XP gather window, then the stage transition runs through the shop.
 - HUD: `TIME M:SS`, `KILLS n`, and `ALIVE: n`.
 
@@ -57,12 +57,12 @@ spawn pool.
 
 | Map | Common starting chances | Strong starting chances |
 | --- | --- | --- |
-| Limbo | Slime 50, Orc 38, Skeleton Archer 12 | Werebear 4, Orc Rider 4, Hellbat 2 |
+| Limbo | Slime 60, Orc 40 | _(none)_ |
 | Lust / Gluttony / Greed | Swarmer 35, Skeleton Archer 25, Demoness 22 | Warlock 5, Hellbat 5, Werebear 4 |
 | Wrath / Heresy / Violence / Fraud / Treachery | Slime 18, Orc 14, Skeleton Archer 14, Demoness 12, Hellhound 10, Warlock 8, Hellbat 8 | Flame Golem 5, Werebear 6, Orc Rider 5 |
 
-Limbo opens on Slime/Orc only. Skeleton Archers unlock at **1:00**, strongs at **2:00**.
-Testing mode halves those delays (0:30 / 1:00).
+Limbo opens on **Slime only**. Orcs unlock at **0:30**. No ranged or strong enemies yet.
+Testing mode halves that delay (0:15).
 
 Weights are relative (normalized at spawn), not literal %.
 

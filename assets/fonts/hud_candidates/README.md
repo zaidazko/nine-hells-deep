@@ -1,10 +1,10 @@
 # HUD font candidates
 
-The shopkeeper interaction UI and developer tools HUD now use **Press Start 2P**,
-the same font as the intro cutscene, via `res://assets/fonts/press_start_2p/menu_theme.tres`.
-Body text is 8px and the shopkeeper heading is 16px. The three downloaded candidates
-remain available for comparison; Tiny5 is no longer selected for these interfaces.
-The main gameplay HUD is unchanged.
+UI menus, ability cards, and the Tab stats sheet use the live font selected by
+`UiFonts` (`autoload/ui_fonts.gd`). Press **F7** for the in-game picker, **F8**
+to cycle, or use **Options → UI FONT**. The choice is saved in `user://settings.cfg`.
+Shop prompts still share `menu_theme.tres`, which tracks the same selection.
+The main gameplay HUD bitmap font is unchanged.
 
 | Choice | Font file | Official source |
 | --- | --- | --- |

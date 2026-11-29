@@ -174,7 +174,7 @@ func _build_scene() -> Node2D:
 	waves.set("map_tier", 4)
 	waves.set("spawn_rect", wave_rect.grow(-48.0))
 	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
-	waves.set("level_duration", 300.0)
+	waves.set("level_duration", 90.0)
 	waves.set("max_alive_start", 28)
 	waves.set("max_alive_end", 75)
 	waves.set("spawn_batch_start", 2)

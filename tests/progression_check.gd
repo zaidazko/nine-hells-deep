@@ -18,7 +18,7 @@ func check() -> void:
 		"Warlock", "Hellbat", "Flame Golem", "Werebear", "Orc Rider",
 	]
 	var allowed := [
-		["Slime", "Orc", "Skeleton Archer", "Werebear", "Orc Rider", "Hellbat"],
+		["Slime", "Orc"],
 		lust_allowed,
 		wrath_allowed,
 		lust_allowed, # Gluttony
@@ -31,8 +31,8 @@ func check() -> void:
 	for tier in allowed.size():
 		controller.map_tier = tier
 		controller.win_mode = controller.WinMode.KILL_TARGET
-		# Limbo gates archers/strongs by elapsed time; open the full pool for weight checks.
-		controller._run_time = 120.0 if tier == 0 else 0.0
+		# Limbo gates orcs by elapsed time; open the full pool for weight checks.
+		controller._run_time = 30.0 if tier == 0 else 0.0
 		for kills in [0, 29, 30, 59, 60, 89, 90, 99]:
 			controller.kills = kills
 			var chances: Dictionary = controller.spawn_chances()
@@ -59,7 +59,7 @@ func check() -> void:
 		controller.kills = 10000
 		assert(is_equal_approx(controller._total(controller.spawn_chances()), 100.0))
 
-	# Limbo: Slime/Orc only at start, archers at 1:00, strongs at 2:00 (half in testing).
+	# Limbo: Slime only at start, Orcs at 0:30 (half in testing). No ranged/strongs.
 	var rs: Node = root.get_node("RunState")
 	controller.map_tier = 0
 	controller.kills = 0
@@ -67,32 +67,26 @@ func check() -> void:
 	rs.testing_mode = false
 	controller._run_time = 0.0
 	var early: Dictionary = controller.spawn_chances()
-	assert(early.size() == 2 and early.has("Slime") and early.has("Orc"))
-	controller._run_time = 59.9
-	assert(not controller.spawn_chances().has("Skeleton Archer"))
-	controller._run_time = 60.0
-	assert(controller.spawn_chances().has("Skeleton Archer"))
-	assert(not controller.spawn_chances().has("Werebear"))
-	controller._run_time = 120.0
-	assert(controller.spawn_chances().has("Werebear"))
-	assert(controller.spawn_chances().has("Orc Rider"))
-	assert(controller.spawn_chances().has("Hellbat"))
-	rs.testing_mode = true
+	assert(early.size() == 1 and early.has("Slime") and not early.has("Orc"))
 	controller._run_time = 29.9
-	assert(not controller.spawn_chances().has("Skeleton Archer"))
+	assert(not controller.spawn_chances().has("Orc"))
 	controller._run_time = 30.0
-	assert(controller.spawn_chances().has("Skeleton Archer"))
-	controller._run_time = 59.9
-	assert(not controller.spawn_chances().has("Werebear"))
-	controller._run_time = 60.0
-	assert(controller.spawn_chances().has("Werebear"))
+	var after_orc: Dictionary = controller.spawn_chances()
+	assert(after_orc.size() == 2 and after_orc.has("Slime") and after_orc.has("Orc"))
+	assert(not after_orc.has("Skeleton Archer"))
+	assert(not after_orc.has("Werebear"))
+	rs.testing_mode = true
+	controller._run_time = 14.9
+	assert(not controller.spawn_chances().has("Orc"))
+	controller._run_time = 15.0
+	assert(controller.spawn_chances().has("Orc"))
 	rs.testing_mode = false
 
 	assert(not controller.ENEMIES.has("Chort"))
 	assert(not controller.ENEMIES.has("Black Knight"))
 	controller.map_tier = 0
 	controller.kills = 0
-	controller._run_time = 120.0
+	controller._run_time = 30.0
 	controller.win_mode = controller.WinMode.KILL_TARGET
 
 	var arena = load("res://levels/developer/developer_arena.tscn").instantiate()
@@ -187,30 +181,34 @@ func check() -> void:
 
 		var is_survive: bool = progression.win_mode == progression.WinMode.SURVIVE_TIME
 		if is_survive:
-			assert(is_equal_approx(progression.level_duration, 300.0))
+			assert(is_equal_approx(progression.level_duration, 90.0))
 			# Force a timed HUD refresh as if the run just started.
 			progression._emit_progress()
 			assert(hud.wave_counter.text.begins_with("TIME "))
 			assert("KILLS" in hud.enemy_counter.text and "ALIVE" in hud.enemy_counter.text)
-			# Time-based difficulty: past the first 30% step (and Limbo strong unlock).
-			progression._run_time = maxf(progression.level_duration * 0.3, 120.0)
-			var strongest_timed: String = progression.PROFILES[expected_tier].strong.keys()[0]
-			var baseline_timed: float = progression.PROFILES[expected_tier].strong[strongest_timed]
-			var timed_steps := floorf(progression._pressure_t() / progression.difficulty_step)
-			assert(is_equal_approx(
-				progression.spawn_chances()[strongest_timed],
-				baseline_timed * pow(1.5, timed_steps)
-			))
+			# Time-based difficulty: past the first 30% step (skip if this tier has no strongs).
+			progression._run_time = progression.level_duration * 0.3
+			var strong_timed: Dictionary = progression.PROFILES[expected_tier].strong
+			if not strong_timed.is_empty():
+				var strongest_timed: String = strong_timed.keys()[0]
+				var baseline_timed: float = strong_timed[strongest_timed]
+				var timed_steps := floorf(progression._pressure_t() / progression.difficulty_step)
+				assert(is_equal_approx(
+					progression.spawn_chances()[strongest_timed],
+					baseline_timed * pow(1.5, timed_steps)
+				))
 		else:
 			assert(progression.win_mode == progression.WinMode.KILL_TARGET)
 			assert(hud.wave_counter.text == "KILLS 0/100")
-			# Limbo-tier maps gate strongs by elapsed time; open the full pool for the weight check.
-			progression._run_time = 120.0
-			var strongest: String = progression.PROFILES[expected_tier].strong.keys()[0]
-			var baseline: float = progression.PROFILES[expected_tier].strong[strongest]
+			# Limbo-tier maps gate orcs by elapsed time; open the full pool for the weight check.
+			progression._run_time = 30.0
+			var strong_kill: Dictionary = progression.PROFILES[expected_tier].strong
 			progression.kills = 30
 			progression._emit_progress()
-			assert(is_equal_approx(progression.spawn_chances()[strongest], baseline * 1.5))
+			if not strong_kill.is_empty():
+				var strongest: String = strong_kill.keys()[0]
+				var baseline: float = strong_kill[strongest]
+				assert(is_equal_approx(progression.spawn_chances()[strongest], baseline * 1.5))
 			assert(hud.wave_counter.text == "KILLS 30/100")
 
 		map._on_level_completed()

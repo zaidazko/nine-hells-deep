@@ -83,6 +83,7 @@ texture_scale = 3.4
 script = ExtResource("7_gdodn")
 map_tier = 7
 win_mode = 1
+level_duration = 90.0
 max_alive_start = 32
 max_alive_end = 85
 spawn_interval_end = 0.1

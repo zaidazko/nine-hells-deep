@@ -38,6 +38,7 @@ var _elapsed := 0.0
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	UiFonts.register_themed_root(self)
 	_play_story()
 
 

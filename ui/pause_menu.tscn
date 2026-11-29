@@ -142,6 +142,16 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
+[node name="FontLabel" type="Label" parent="Center/Content/OptionsPanel"]
+layout_mode = 2
+text = "UI FONT"
+horizontal_alignment = 1
+
+[node name="FontSelector" type="OptionButton" parent="Center/Content/OptionsPanel"]
+custom_minimum_size = Vector2(180, 24)
+layout_mode = 2
+alignment = 1
+
 [node name="BackButton" type="Button" parent="Center/Content/OptionsPanel"]
 layout_mode = 2
 text = "BACK"

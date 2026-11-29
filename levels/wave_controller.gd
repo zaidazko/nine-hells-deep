@@ -29,13 +29,11 @@ const UNLOCK_SCALE_TESTING := 0.5
 ## New circles reuse Lust/Wrath pools until dedicated enemy art lands.
 const PROFILES := [
 	{
-		"common": {"Slime": 50.0, "Orc": 38.0, "Skeleton Archer": 12.0},
-		"strong": {"Werebear": 4.0, "Orc Rider": 4.0, "Hellbat": 2.0},
+		# Limbo: soft slime swarm, then orcs after 30s. No ranged/strongs yet.
+		"common": {"Slime": 60.0, "Orc": 40.0},
+		"strong": {},
 		"unlock_at": {
-			"Skeleton Archer": 60.0,
-			"Werebear": 120.0,
-			"Orc Rider": 120.0,
-			"Hellbat": 120.0,
+			"Orc": 30.0,
 		},
 	},
 	{
@@ -107,13 +105,13 @@ const PROFILES := [
 @export_range(1, 20, 1) var spawn_batch := 2
 @export_range(0.1, 10.0, 0.1) var spawn_interval := 0.9
 ## Survival length when win_mode is SURVIVE_TIME.
-@export_range(30.0, 1800.0, 1.0) var level_duration := 300.0
-@export_range(1, 200, 1) var max_alive_start := 20
-@export_range(1, 200, 1) var max_alive_end := 60
-@export_range(1, 20, 1) var spawn_batch_start := 2
+@export_range(30.0, 1800.0, 1.0) var level_duration := 90.0
+@export_range(1, 200, 1) var max_alive_start := 40
+@export_range(1, 200, 1) var max_alive_end := 55
+@export_range(1, 20, 1) var spawn_batch_start := 4
 @export_range(1, 20, 1) var spawn_batch_end := 6
-@export_range(0.1, 10.0, 0.1) var spawn_interval_start := 1.0
-@export_range(0.1, 10.0, 0.1) var spawn_interval_end := 0.35
+@export_range(0.1, 10.0, 0.1) var spawn_interval_start := 0.55
+@export_range(0.1, 10.0, 0.1) var spawn_interval_end := 0.3
 @export_range(16.0, 256.0, 1.0) var spawn_ring_margin := 50.0
 @export_range(16.0, 256.0, 1.0) var spawn_ring_depth := 100.0
 @export_range(16, 128, 1) var spawn_ring_attempts := 96
