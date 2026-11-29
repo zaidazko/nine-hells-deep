@@ -35,6 +35,10 @@ var _knockback_velocity := Vector2.ZERO
 var _player: Node2D
 var _fire_cooldown: float = 0.0
 var _drop_xp_on_death := true
+var _stun_timer: Timer
+var _pre_stun_process_mode: ProcessMode
+var _stunned_spell: Node
+var _spell_process_mode: ProcessMode
 
 
 func _ready() -> void:
@@ -73,7 +77,7 @@ func _update_animation(chase_velocity: Vector2) -> void:
 		sprite.flip_h = false
 
 
-func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0) -> void:
+func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = true) -> void:
 	if amount <= 0.0 or current_health <= 0.0:
 		return
 
@@ -85,9 +89,53 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 	_request_hit_pause()
 
 	if current_health <= 0.0:
+		_clear_stun()
 		_die()
 	else:
 		sfx.play("enemyHit", global_position)
+	if counts_for_shock:
+		if not is_instance_valid(_player):
+			_player = get_tree().get_first_node_in_group("player") as Node2D
+		if is_instance_valid(_player) and _player.has_method("register_enemy_hit"):
+			_player.register_enemy_hit(self)
+
+
+func is_stunned() -> bool:
+	return _stun_timer != null and not _stun_timer.is_stopped()
+
+
+func apply_stun(duration: float) -> void:
+	if current_health <= 0.0 or duration <= 0.0 or is_queued_for_deletion():
+		return
+	if _stun_timer == null:
+		_stun_timer = Timer.new()
+		_stun_timer.name = "ShockStunTimer"
+		_stun_timer.one_shot = true
+		_stun_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+		# Explicit mode keeps this timer running under a disabled enemy, but respects game pause.
+		_stun_timer.process_mode = Node.PROCESS_MODE_PAUSABLE
+		_stun_timer.timeout.connect(_clear_stun)
+		add_child(_stun_timer)
+	if not is_stunned():
+		_pre_stun_process_mode = process_mode
+		# Freeze AI and animation-driven attacks together, across all enemy subclasses.
+		process_mode = Node.PROCESS_MODE_DISABLED
+		velocity = Vector2.ZERO
+		if "_spell" in self and is_instance_valid(get("_spell")):
+			_stunned_spell = get("_spell")
+			_spell_process_mode = _stunned_spell.process_mode
+			_stunned_spell.process_mode = Node.PROCESS_MODE_DISABLED
+	_stun_timer.start(maxf(duration, _stun_timer.time_left))
+
+
+func _clear_stun() -> void:
+	if _stun_timer == null:
+		return
+	_stun_timer.stop()
+	process_mode = _pre_stun_process_mode
+	if is_instance_valid(_stunned_spell):
+		_stunned_spell.process_mode = _spell_process_mode
+	_stunned_spell = null
 
 
 func die_on_level_clear(drop_xp: bool = true) -> void:
@@ -95,6 +143,7 @@ func die_on_level_clear(drop_xp: bool = true) -> void:
 		return
 	_drop_xp_on_death = drop_xp
 	current_health = 0.0
+	_clear_stun()
 	_die()
 
 

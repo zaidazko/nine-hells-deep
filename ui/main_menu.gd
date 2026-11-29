@@ -118,10 +118,14 @@ func _build_ui() -> void:
 	title.name = "Title"
 	title.text = "NINE HELLS DEEP"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", Color(0.86, 0.08, 0.24))
 	title.add_theme_color_override("font_outline_color", Color(0.12, 0.0, 0.03))
 	title.add_theme_constant_override("outline_size", 4)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	title.add_theme_constant_override("shadow_offset_x", 3)
+	title.add_theme_constant_override("shadow_offset_y", 4)
+	title.add_theme_constant_override("shadow_outline_size", 2)
 	column.add_child(title)
 
 	main_panel = VBoxContainer.new()
@@ -170,7 +174,7 @@ func _build_ui() -> void:
 	run_setup_panel = VBoxContainer.new()
 	run_setup_panel.name = "RunSetupPanel"
 	run_setup_panel.visible = false
-	run_setup_panel.add_theme_constant_override("separation", 6)
+	run_setup_panel.add_theme_constant_override("separation", 4)
 	run_setup_panel.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(run_setup_panel)
 
@@ -335,6 +339,7 @@ func _show_panel(panel: Control) -> void:
 	run_setup_panel.visible = panel == run_setup_panel
 	background.texture = STAGE_BACKGROUND if panel == run_setup_panel else MAIN_BACKGROUND
 	background_shade.color = Color(0.02, 0.005, 0.01, 0.3 if panel == run_setup_panel else 0.12)
+	$UI/Content.add_theme_constant_override("separation", 30 if panel == main_panel else 12)
 
 
 func _open_run_setup() -> void:

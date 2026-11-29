@@ -262,7 +262,7 @@ func _release_arc() -> void:
 	if not _enraged:
 		return
 	await get_tree().create_timer(arc_echo_delay, false).timeout
-	if _state != State.DEAD and is_inside_tree():
+	if _state != State.DEAD and is_inside_tree() and not is_stunned():
 		_spawn_arc()
 
 
@@ -285,7 +285,7 @@ func _release_slam() -> void:
 	for volley in slam_volleys:
 		if volley > 0:
 			await get_tree().create_timer(slam_volley_delay, false).timeout
-			if _state == State.DEAD or not is_inside_tree():
+			if _state == State.DEAD or not is_inside_tree() or is_stunned():
 				return
 		var aim := origin.direction_to(_player.global_position) if is_instance_valid(_player) else Vector2.RIGHT
 		var spread := deg_to_rad(slam_spread_degrees)

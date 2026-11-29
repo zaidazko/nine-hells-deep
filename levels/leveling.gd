@@ -69,6 +69,9 @@ const upgrades := {
 	"bloodRegen": {"name":"Blood Regen", "rarity":"epic", "values":[1.0,2.0,3.0,4.0],
 		"icon_color":"Red", "icon_index":12,
 		"text":["heal 1 hp every 10s","heal 2 hp every 10s","heal 3 hp every 10s","heal 4 hp every 10s"]},
+	"electricShock":{"name":"Electric Shock", "rarity":"epic", "values":[[4,5],[3,7],[2,9],[1,12]],
+		"icon_color":"Blue", "icon_index":6,
+		"text":["every 4 hits: shock 5 foes, stun 0.5s","every 3 hits: shock 7 foes, stun 0.5s","every 2 hits: shock 9 foes, stun 0.5s","every hit: shock 12 foes, stun 0.5s"]},
 	"splitGaze":{"name":"Split Gaze", "rarity":"epic", "values":[2,3,4,5],
 		"icon_color":"Yellow", "icon_index":13,
 		"text":["fire 2 shots","fire 3 shots","fire 4 shots","fire 5 shots"]},
@@ -297,6 +300,10 @@ func _clear_upgrade_effects(id: String) -> void:
 				player.clear_halo_shards()
 		"soulReach":
 			player.xp_magnet_multiplier = 1.0
+		"electricShock":
+			player.electric_shock_interval = 0
+			player.electric_shock_targets = 0
+			player._electric_shock_hits = 0
 
 
 func grant(id: String) -> void:
@@ -362,6 +369,9 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.unlock_rare("guardianShield")
 		"bloodRegen":
 			regenTimer = 0.0
+		"electricShock":
+			player.electric_shock_interval = int(value[0])
+			player.electric_shock_targets = int(value[1])
 		"splitGaze":
 			player.shotgun_fire_rate_mult = 1.0
 			player.shotgun_active = false

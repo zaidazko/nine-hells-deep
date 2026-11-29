@@ -38,6 +38,8 @@ func _ready() -> void:
 	elif not RunState.in_shop:
 		player.coins = DEVELOPER_COINS
 		player.coins_changed.emit(player.coins)
+	# Refill after restoring upgrades so Vitality and other max-health gains count.
+	player.refill_at_shop()
 
 	inventory = SHOP_INVENTORY.new()
 	inventory.setup(leveling, player)

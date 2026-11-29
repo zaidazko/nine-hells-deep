@@ -91,6 +91,9 @@ var bullet_pierce := 0
 ## 0 = off; otherwise fire Bullet Heaven beams every Nth volley (4 / 3 / 2).
 var bullet_heaven_interval := 0
 var explosion_damage_ratio := 0.0
+var electric_shock_interval := 0
+var electric_shock_targets := 0
+var _electric_shock_hits := 0
 var has_second_chance := false
 ## Shotgun slows fire rate while active; Split Gaze clears this back to 1.
 var shotgun_fire_rate_mult := 1.0
@@ -122,6 +125,22 @@ func _ready() -> void:
 	_shield_aura.position = Vector2(0, 4)
 	add_child(_shield_aura)
 	health_changed.emit(current_health, max_health)
+
+
+## Counts successful damage events across weapons; lightning itself is excluded by the enemy.
+func register_enemy_hit(target: Node2D) -> void:
+	if _is_dead or electric_shock_interval <= 0:
+		return
+	_electric_shock_hits += 1
+	if _electric_shock_hits < electric_shock_interval:
+		return
+	_electric_shock_hits = 0
+	var parent := get_tree().current_scene
+	if parent == null:
+		return
+	var shock := preload("res://abilities/electric_shock.gd").new()
+	parent.add_child(shock)
+	shock.start(target, electric_shock_targets, 2.0 * damageMultiplier)
 
 
 func get_roll_cooldown_remaining() -> float:
@@ -243,6 +262,14 @@ func add_coins(amount: int) -> void:
 func add_max_health(amount: float) -> void:
 	max_health += amount
 	current_health = max_health
+	health_changed.emit(current_health, max_health)
+
+
+func refill_at_shop() -> void:
+	current_health = max_health
+	fire_cooldown = 0.0
+	_roll_cooldown_remaining = 0.0
+	_rare_cooldown_remaining = 0.0
 	health_changed.emit(current_health, max_health)
 
 

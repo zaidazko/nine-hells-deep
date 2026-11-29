@@ -53,9 +53,13 @@ func _run() -> void:
 	var limbo_leveling := _find_leveling(limbo)
 	limbo_leveling.grant("strength")
 	limbo_leveling.grant("slash")
+	limbo_leveling.grant("vitality")
 	var limbo_player: Node = limbo.get_node("Player")
 	limbo_player.coins = 15
 	limbo_player.current_health = 4.0
+	limbo_player.fire_cooldown = 0.2
+	limbo_player._roll_cooldown_remaining = 1.0
+	limbo_player._rare_cooldown_remaining = 1.0
 	rs.enter_shop(limbo_leveling, limbo_player)
 	assert(rs.in_shop and rs.has_pending_restore)
 	change_scene_to_file(rs.SHOP_PATH)
@@ -67,7 +71,22 @@ func _run() -> void:
 	var player: CharacterBody2D = shop.player
 	var leveling: Node = shop.leveling
 	assert(player.coins == 15, "coins carried into the shop: %d" % player.coins)
-	assert(is_equal_approx(player.current_health, 4.0))
+	assert(is_equal_approx(player.max_health, 6.0))
+	assert(is_equal_approx(player.current_health, player.max_health))
+	assert(is_zero_approx(player.fire_cooldown))
+	assert(is_zero_approx(player.get_roll_cooldown_remaining()))
+	assert(is_zero_approx(player.get_rare_cooldown_remaining()))
+	# Exercise the refill itself with live cooldowns, not just fresh scene defaults.
+	player.current_health = 1.0
+	player.fire_cooldown = 0.2
+	player._roll_cooldown_remaining = 1.0
+	player._rare_cooldown_remaining = 30.0
+	player.refill_at_shop()
+	assert(is_equal_approx(player.current_health, player.max_health))
+	assert(is_zero_approx(player.fire_cooldown))
+	assert(is_zero_approx(player.get_roll_cooldown_remaining()))
+	assert(is_zero_approx(player.get_rare_cooldown_remaining()))
+	assert(player.get_node("PlayerHUD/HealthLabel").text == "6/6")
 	assert(leveling.upgradeLevels.get("strength", 0) == 1 and player.active_rare_id == "slash")
 	assert(not rs.has_pending_restore and rs.stage_index == 0)
 	assert(player.get_viewport().get_camera_2d() == shop.get_node("Camera2D"))
@@ -188,8 +207,11 @@ func _run() -> void:
 	assert(lust_player.active_rare_id == "guardianShield")
 	assert(lust_leveling.upgradeLevels.get("strength", 0) == 1)
 	assert(lust_leveling.upgradeLevels.get("explosiveShot", 0) == 1)
-	assert(is_equal_approx(lust_player.explosion_damage_ratio, 0.5))
-	assert(is_equal_approx(lust_player.current_health, 4.0))
+	assert(is_equal_approx(lust_player.explosion_damage_ratio, lust_leveling.upgrades.explosiveShot.values[0]))
+	assert(is_equal_approx(lust_player.current_health, lust_player.max_health))
+	assert(is_equal_approx(lust_player.max_health, 6.0))
+	assert(is_zero_approx(lust_player.get_roll_cooldown_remaining()))
+	assert(is_zero_approx(lust_player.get_rare_cooldown_remaining()))
 
 	# --- After the final stage (Treachery) the door ends the run instead.
 	rs.begin_run(8)
