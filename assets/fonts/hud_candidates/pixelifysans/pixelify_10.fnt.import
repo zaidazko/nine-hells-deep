@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bq5v7dvp26km0"
+path="res://.godot/imported/pixelify_10.fnt-856d9807c0d389cd68641697b2521cf6.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/hud_candidates/pixelifysans/pixelify_10.fnt"
+dest_files=["res://.godot/imported/pixelify_10.fnt-856d9807c0d389cd68641697b2521cf6.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=1

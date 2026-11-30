@@ -109,13 +109,11 @@ func _open_panel() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_dim.modulate.a = 0.0
 	_frame.modulate.a = 0.0
-	_frame.scale = Vector2(0.96, 0.96)
 	var tween := create_tween()
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.set_parallel(true)
 	tween.tween_property(_dim, "modulate:a", 1.0, 0.12)
 	tween.tween_property(_frame, "modulate:a", 1.0, 0.14)
-	tween.tween_property(_frame, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _close() -> void:
@@ -323,8 +321,7 @@ func _label(text: String, color: Color, role: String) -> Label:
 
 func _apply_label_font(label: Label) -> void:
 	var role := str(label.get_meta("ui_font_role", "body"))
-	label.add_theme_font_override("font", UiFonts.current_font())
-	label.add_theme_font_size_override("font_size", UiFonts.size_for(role))
+	UiFonts.apply_text_font(label, UiFonts.size_for(role))
 
 
 func _on_ui_font_changed(_font: Font) -> void:

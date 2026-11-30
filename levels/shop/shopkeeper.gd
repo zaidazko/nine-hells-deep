@@ -1,7 +1,20 @@
 extends Node2D
 
-const UI_THEME := preload("res://assets/fonts/press_start_2p/menu_theme.tres")
+const UI_THEME := preload("res://levels/shop/interaction_theme.tres")
 const SHOP_MENU := preload("res://levels/shop/shop_menu.gd")
+const MENU_FRAME := preload("res://ui/menu_frame.gd")
+const GREETINGS := [
+	"Welcome to my shop",
+	"Welcome! People are dying to get in here.",
+	"Ah, a living customer. How refreshing.",
+	"Come in! I don't bite. That's another department.",
+	"Take your time. Actually, that's usually my job.",
+	"Well, well... you're early. For shopping, I mean.",
+	"Welcome to my humble abode. Business has been dead lately.",
+	"Fancy seeing you on this side of existence.",
+	"You look familiar. Have I collected you before?",
+]
+const SECONDS_PER_CHARACTER := 0.035
 ## A retired reaper, now in retail. One line per chat, never the same twice in a row.
 const QUIPS := [
 	"I used to be a grim reaper. Now I'm a grim retailer.",
@@ -9,6 +22,20 @@ const QUIPS := [
 	"No refunds. All sales are final. Like me.",
 	"Spend it all. You can't take it with you. I checked.",
 	"I don't do discounts. I'm a scythe-ntist, not a saint.",
+	"I tried stand-up comedy once. The audience was dead silent.",
+	"I used to be a farmer. Turns out reaping was my calling.",
+	"I'd laugh, but I don't have the guts.",
+	"My doctor says I need more calcium.",
+	"You know what's killing me? These operating costs.",
+	"I haven't taken a breath in centuries. Very relaxing.",
+	"I'd shake your hand, but I'm a little cold.",
+	"People say I'm intimidating. I'm really just skin and bones. Minus the skin.",
+	"My love life? Nonexistent. Everyone ghosts me.",
+	"I tried retirement. Death benefits were surprisingly disappointing.",
+	"Being immortal is exhausting. The taxes never end.",
+	"I have a bone to pick with my supplier. Several, actually.",
+	"I used to have a heart for business. Misplaced it somewhere.",
+	"Between you and me, the afterlife has terrible customer service.",
 ]
 
 ## Press E within this distance of the player's feet to talk.
@@ -22,6 +49,8 @@ var open_shop_button: Button
 var talk_button: Button
 var shop_menu: CanvasLayer
 var _last_quip := -1
+var _last_greeting := -1
+var _speech_tween: Tween
 
 
 func _ready() -> void:
@@ -78,8 +107,12 @@ func open_dialog() -> void:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.set_interaction_locked(true)
-	speech.hide()
 	dialog.show()
+	var pick := randi() % GREETINGS.size()
+	if pick == _last_greeting:
+		pick = (pick + 1) % GREETINGS.size()
+	_last_greeting = pick
+	_say(GREETINGS[pick])
 	prompt.hide()
 	if open_shop_button.disabled:
 		talk_button.grab_focus()
@@ -90,6 +123,7 @@ func open_dialog() -> void:
 func close_dialog() -> void:
 	if not dialog.visible:
 		return
+	_stop_speech()
 	dialog.hide()
 	if is_instance_valid(player):
 		player.set_interaction_locked(false)
@@ -101,18 +135,37 @@ func open_shop() -> void:
 	if shop_menu == null or not dialog.visible:
 		return
 	# The player stays locked while browsing; the menu returns control when it closes.
+	_stop_speech()
 	dialog.hide()
 	get_viewport().gui_release_focus()
 	shop_menu.open()
 
 
 func talk() -> void:
+	if not dialog.visible:
+		return
 	var pick := randi() % QUIPS.size()
 	if pick == _last_quip:
 		pick = (pick + 1) % QUIPS.size()
 	_last_quip = pick
-	speech.text = "\"%s\"" % QUIPS[pick]
+	_say(QUIPS[pick])
+
+
+func _say(line: String) -> void:
+	_stop_speech()
+	speech.text = "\"%s\"" % line
+	speech.visible_characters = 0
 	speech.show()
+	var character_count := speech.get_total_character_count()
+	_speech_tween = create_tween()
+	_speech_tween.tween_property(speech, "visible_characters", character_count,
+		character_count * SECONDS_PER_CHARACTER)
+
+
+func _stop_speech() -> void:
+	if _speech_tween != null:
+		_speech_tween.kill()
+		_speech_tween = null
 
 
 func _on_shop_closed() -> void:
@@ -146,39 +199,70 @@ func _build_ui() -> void:
 	dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(dialog)
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.65)
+	shade.color = Color(0, 0, 0, 0.35)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dialog.add_child(shade)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dialog.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(220, 0)
-	var style := StyleBoxEmpty.new()
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	panel.add_theme_stylebox_override("panel", style)
-	preload("res://ui/menu_frame.gd").apply(panel, Vector2(4, 4))
-	center.add_child(panel)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 8)
-	panel.add_child(rows)
+	# A nameplate above the portrait, with the conversation alongside it.
+	var layout := HBoxContainer.new()
+	layout.name = "DialogueLayout"
+	layout.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	layout.offset_left = -180
+	layout.offset_right = 180
+	layout.offset_top = -116
+	layout.offset_bottom = -8
+	layout.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	layout.add_theme_constant_override("separation", 4)
+	dialog.add_child(layout)
+	var portrait_column := VBoxContainer.new()
+	portrait_column.add_theme_constant_override("separation", 0)
+	layout.add_child(portrait_column)
+	var nameplate := _framed_panel("Nameplate", Vector2(104, 32), 8)
+	portrait_column.add_child(nameplate)
 	var title := Label.new()
-	title.text = "SHOPKEEPER"
-	title.add_theme_font_size_override("font_size", 16)
+	title.text = "GRIM REAPER"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", Color("e2c895"))
-	rows.add_child(title)
+	nameplate.add_child(title)
+	var portrait_panel := _framed_panel("PortraitPanel", Vector2(104, 76))
+	portrait_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	portrait_column.add_child(portrait_panel)
+	var portrait_center := CenterContainer.new()
+	portrait_panel.add_child(portrait_center)
+	var portrait_space := Control.new()
+	portrait_space.custom_minimum_size = Vector2(80, 52)
+	portrait_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_center.add_child(portrait_space)
+	var portrait := AnimatedSprite2D.new()
+	portrait.name = "IdlePortrait"
+	portrait.sprite_frames = $AnimatedSprite2D.sprite_frames
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# The source's 100px frames have transparent padding around the character.
+	portrait.position = Vector2(44, 36)
+	portrait.scale = Vector2(2, 2)
+	portrait_space.add_child(portrait)
+	portrait.play("idle")
+	var choices_panel := _framed_panel("DialoguePanel", Vector2(0, 108), 12)
+	choices_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(choices_panel)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 2)
+	choices_panel.add_child(rows)
+	# Reserve room for speech so talking never shifts the portrait or choices.
+	var speech_space := Control.new()
+	speech_space.custom_minimum_size.y = 32
+	speech_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rows.add_child(speech_space)
 	speech = Label.new()
+	speech.add_theme_font_size_override("font_size", 8)
 	speech.name = "Speech"
 	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	speech.custom_minimum_size.x = 192
+	# Shape the whole line first so words stay put as characters are revealed.
+	speech.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	speech.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speech.add_theme_color_override("font_color", Color("c9b8e8"))
 	speech.hide()
-	rows.add_child(speech)
+	speech_space.add_child(speech)
 	open_shop_button = _choice(rows, "Open shop")
 	open_shop_button.pressed.connect(open_shop)
 	talk_button = _choice(rows, "Talk to shop keeper")
@@ -190,10 +274,22 @@ func _build_ui() -> void:
 	dialog.hide()
 
 
+func _framed_panel(node_name: String, minimum: Vector2, padding := 8) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = node_name
+	panel.custom_minimum_size = minimum
+	var style := StyleBoxEmpty.new()
+	style.set_content_margin_all(padding)
+	panel.add_theme_stylebox_override("panel", style)
+	MENU_FRAME.apply(panel)
+	return panel
+
+
 func _choice(parent: Node, text: String) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = 26
+	button.custom_minimum_size.y = 18
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_entered.connect(button.grab_focus)
 	parent.add_child(button)
 	return button

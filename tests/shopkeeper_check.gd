@@ -61,6 +61,9 @@ func _run() -> void:
 	_tap(KEY_E)
 	await process_frame
 	assert(keeper.dialog.visible and player.interaction_locked)
+	assert(keeper.speech.visible and keeper.GREETINGS.has(keeper.speech.text.trim_prefix("\"").trim_suffix("\"")))
+	var first_greeting: String = keeper.speech.text
+	assert(keeper.speech.visible_characters < keeper.speech.get_total_character_count())
 	assert(not keeper.prompt.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
 	assert(keeper.open_shop_button.text == "Open shop")
 	assert(keeper.talk_button.text == "Talk to shop keeper")
@@ -71,16 +74,25 @@ func _run() -> void:
 	Input.action_release("move_right")
 	assert(player.position == before and player.velocity == Vector2.ZERO)
 	assert(sprite.frame + sprite.frame_progress != animation_before, "NPC must keep idling while menu is open")
+	assert(keeper.speech.visible_characters > 0 and keeper.speech.visible_characters < keeper.speech.get_total_character_count(), "Greeting must reveal gradually")
+	await create_timer(keeper.speech.get_total_character_count() * keeper.SECONDS_PER_CHARACTER).timeout
+	assert(keeper.speech.visible_characters == keeper.speech.get_total_character_count(), "Greeting must finish typing")
+	await _capture("shopkeeper_greeting_preview")
 	keeper.talk_button.pressed.emit()
+	assert(keeper.speech.visible_characters == 0, "Jokes must start typing from the beginning")
 	assert(keeper.dialog.visible and keeper.speech.visible)
 	assert(keeper.QUIPS.has(keeper.speech.text.trim_prefix("\"").trim_suffix("\"")))
 	var first_quip: String = keeper.speech.text
+	await create_timer(0.15).timeout
+	assert(keeper.speech.visible_characters > 0 and keeper.speech.visible_characters < keeper.speech.get_total_character_count(), "Jokes must reveal gradually")
 	keeper.talk_button.pressed.emit()
 	assert(keeper.speech.text != first_quip, "Talking twice must not repeat the same line")
+	assert(keeper.speech.visible_characters == 0, "New speech must cancel and restart the previous animation")
 	# Open shop swaps the dialog for the cards; closing it returns to walking.
 	keeper.open_shop_button.pressed.emit()
 	assert(keeper.is_shop_open() and not keeper.dialog.visible and player.interaction_locked)
 	await create_timer(0.5).timeout
+	assert(keeper.speech.visible_characters == 0, "Opening the shop must stop hidden dialogue")
 	assert(keeper.shop_menu.cards.size() == 4)
 	assert(not keeper.prompt.visible, "Prompt must stay hidden under the shop")
 	_tap(KEY_E)
@@ -88,7 +100,8 @@ func _run() -> void:
 	assert(not keeper.is_shop_open() and not keeper.dialog.visible and not player.interaction_locked)
 	_tap(KEY_E)
 	await process_frame
-	assert(keeper.dialog.visible and not keeper.speech.visible, "Reopened dialog starts without old speech")
+	assert(keeper.dialog.visible and keeper.speech.visible and keeper.GREETINGS.has(keeper.speech.text.trim_prefix("\"").trim_suffix("\"")), "Reopened dialog must start a greeting")
+	assert(keeper.speech.text != first_greeting, "Consecutive greetings must not repeat")
 	_tap(KEY_E, true)
 	await process_frame
 	assert(keeper.dialog.visible, "Holding E must not repeatedly toggle the popup")

@@ -176,8 +176,6 @@ func pick(index: int) -> void:
 	bought.add_child(flash)
 	var outro := bought.create_tween().set_parallel()
 	outro.tween_property(flash, "color:a", 0.0, 0.2)
-	outro.tween_property(bought, "scale", Vector2(1.08, 1.08), 0.1)
-	outro.chain().tween_property(bought, "scale", Vector2.ONE, 0.1)
 	await outro.finished
 
 	# Prices, ranks and affordability of the other cards can all change after a purchase.
@@ -223,11 +221,10 @@ func _stamp(card: Button, text: String) -> void:
 	badge.set_content_margin_all(5)
 	stamp.add_theme_stylebox_override("normal", badge)
 	card.get_parent().add_child(stamp)
-	# Center the badge on the card, then tilt it like a rubber stamp.
+	# Keep the stamp on the pixel grid; rotating text distorts its glyphs.
 	stamp.size = stamp.get_combined_minimum_size()
 	stamp.position = ((SHOP_CARD_SIZE - stamp.size) * 0.5).round()
 	stamp.pivot_offset = stamp.size * 0.5
-	stamp.rotation_degrees = -12.0
 
 
 ## Unaffordable cards stay clickable so the player is told why they can't buy them.

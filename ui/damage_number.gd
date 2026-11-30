@@ -24,12 +24,13 @@ func setup(amount: float, is_crit: bool = false) -> void:
 	label.text = _format_amount(amount)
 	label.add_theme_color_override("font_color", _color_for_amount(amount, is_crit))
 	label.reset_size()
-	label.position = -label.size * 0.5 + Vector2(randf_range(-3.0, 3.0), randf_range(-6.0, -2.0))
+	label.position = (-label.size * 0.5).round() + Vector2(randi_range(-3, 3), randi_range(-6, -2))
 
+	global_position = global_position.round()
 	var start_y := global_position.y
 	var tween := create_tween().set_ignore_time_scale(true)
 	tween.set_parallel(true)
-	tween.tween_property(self, "global_position:y", start_y - RISE_PIXELS, DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_method(func(y: float): global_position.y = roundf(y), start_y, start_y - RISE_PIXELS, DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "modulate:a", 0.0, DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(queue_free)
 

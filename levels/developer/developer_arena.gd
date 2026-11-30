@@ -112,10 +112,10 @@ func _build_menu() -> void:
 	var hint := Label.new()
 	hint.text = "DEV LAB | Tab: tools | 1-9: spawn | C: clear | 0: exit"
 	hint.theme = UI_THEME
-	hint.add_theme_font_size_override("font_size", 7)
 	hint.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	hint.position = Vector2(4, 2)
 	ui.add_child(hint)
+	UiFonts.register_themed_root(hint)
 	health_bar = ProgressBar.new()
 	health_bar.position = Vector2(4, 14)
 	health_bar.size = Vector2(90, 9)
@@ -211,6 +211,8 @@ func _build_menu() -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_child(note)
+	for control: Control in [menu, health_label, coin_label]:
+		UiFonts.register_themed_root(control)
 	menu.hide()
 
 

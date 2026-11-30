@@ -43,6 +43,7 @@ func _ready() -> void:
 
 	UiFonts.register_themed_root(self)
 	UiFonts.font_changed.connect(_on_ui_font_changed)
+	_refresh_stage_card_layout()
 	_populate_font_selector()
 	_select_stage(clampi(RunState.stage_index, 0, RunState.STAGE_NAMES.size() - 1))
 	_refresh_mode_button()
@@ -121,7 +122,7 @@ func _build_ui() -> void:
 	title.name = "Title"
 	title.text = "NINE HELLS DEEP"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_size_override("font_size", 16)
 	title.add_theme_color_override("font_color", Color(0.86, 0.08, 0.24))
 	title.add_theme_color_override("font_outline_color", Color(0.12, 0.0, 0.03))
 	title.add_theme_constant_override("outline_size", 4)
@@ -414,8 +415,21 @@ func _on_font_selected(index: int) -> void:
 
 
 func _on_ui_font_changed(_font: Font) -> void:
+	_refresh_stage_card_layout()
 	if font_selector.selected != UiFonts.selected_index():
 		font_selector.select(UiFonts.selected_index())
+
+
+func _refresh_stage_card_layout() -> void:
+	# Native faces have different line heights. Keep previews below their titles
+	# without resizing the cards or changing the three-column stage layout.
+	for card in stage_buttons:
+		var title: Label = card.get_node("StageTitle")
+		var preview: TextureRect = card.get_node("MapPreview")
+		var title_height := ceili(title.get_theme_font("font").get_height(title.get_theme_font_size("font_size")))
+		title.size.y = title_height
+		preview.position.y = maxi(14, int(title.position.y) + title_height + 1)
+		preview.size.y = 42 - preview.position.y
 
 
 func _begin_run() -> void:

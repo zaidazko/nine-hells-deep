@@ -1,6 +1,6 @@
 """Builds a 3x5 pixel bitmap font for small HUD text.
 
-Press Start 2P can't go below 8px and stay crisp at our 320x180 viewport, so
+Press Start 2P can't go below 8px and stay crisp at our 448x252 viewport, so
 counters and bar numbers use this instead. Writes an AngelCode BMFont (.fnt),
 which Godot imports directly as a font.
 

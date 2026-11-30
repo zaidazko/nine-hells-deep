@@ -109,7 +109,7 @@ static func _draw_button_shadow(shadow: Control, button: Button, styles: Diction
 	match button.alignment:
 		HORIZONTAL_ALIGNMENT_CENTER: at.x += (inner.x - text_size.x) / 2.0
 		HORIZONTAL_ALIGNMENT_RIGHT: at.x += inner.x - text_size.x
-	paragraph.draw(canvas, at + offset, TEXT_COLOR)
+	paragraph.draw(canvas, (at + offset).round(), TEXT_COLOR)
 
 
 static func apply_text_theme(panel: Control) -> void:

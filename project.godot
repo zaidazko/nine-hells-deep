@@ -43,6 +43,11 @@ window/stretch/scale_mode="integer"
 
 enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
 
+[gui]
+
+fonts/dynamic_fonts/use_oversampling=false
+theme/custom="res://assets/fonts/press_start_2p/menu_theme.tres"
+
 [input]
 
 move_left={

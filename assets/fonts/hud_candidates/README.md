@@ -3,8 +3,9 @@
 UI menus, ability cards, and the Tab stats sheet use the live font selected by
 `UiFonts` (`autoload/ui_fonts.gd`). Press **F7** for the in-game picker, **F8**
 to cycle, or use **Options → UI FONT**. The choice is saved in `user://settings.cfg`.
-Shop prompts still share `menu_theme.tres`, which tracks the same selection.
-The main gameplay HUD bitmap font is unchanged.
+Shop conversation and exit prompts use a separate Tiny5 theme. Shop cards follow
+the menu selection. The main gameplay HUD uses the native 6px bitmap font.
+See [the font policy](../README.md) for grid sizes, imports and regression checks.
 
 | Choice | Font file | Official source |
 | --- | --- | --- |
@@ -19,9 +20,10 @@ the two variable-font filenames have been shortened for easier use in Godot.
 
 Preview: `res://docs/font_preview/hud_fonts_comparison.png`.
 The preview uses Godot's font renderer with antialiasing, hinting, and subpixel
-positioning disabled. All three use the same 16px and 10px samples. The 448 x 252
+positioning disabled. Samples use each face's native and 2x sizes: 8/16px for
+Silkscreen and Tiny5, 10/20px for the generated Pixelify bitmap. The 448 x 252
 native image is enlarged 3x with nearest-neighbor scaling, matching the project's
-default window scale. This does not alter project-wide font settings or the HUD.
+default window scale. This does not change the user's selected font or the HUD.
 
 The renderer can be rerun from the project root (a rendering display is required):
 

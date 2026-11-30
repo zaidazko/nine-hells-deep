@@ -1,18 +1,16 @@
 extends Node2D
 
-## Close-range ember ring. Chips enemies that walk into the player — not a screen clear.
+## Fire bursts and damage share one physics clock: each fade ends on a hit.
 
 const TICK_INTERVAL := 0.5
 const KNOCKBACK := 28.0
-## Soft ring only — no filled disc (that read as a distracting orange blob).
-const RING_COLOR := Color(1.35, 0.45, 0.12, 0.28)
+const BURST_FRAMES := preload("res://abilities/cinder_burst_frames.gd")
 
 var radius := 28.0
 var damage := 0.9
 var _player: Node2D
 var _tick_clock := 0.0
-var _pulse := 0.0
-var _hit_cooldowns: Dictionary = {}
+var _burst: AnimatedSprite2D
 
 
 func configure(aura_radius: float, aura_damage: float, player: Node2D) -> void:
@@ -20,40 +18,56 @@ func configure(aura_radius: float, aura_damage: float, player: Node2D) -> void:
 	radius = maxf(aura_radius, 8.0)
 	damage = maxf(aura_damage, 0.1)
 	set_physics_process(true)
-	queue_redraw()
+	if _burst == null:
+		_burst = AnimatedSprite2D.new()
+		_burst.name = "FireExplosion"
+		_burst.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_burst.scale = Vector2.ONE * BURST_FRAMES.PIXEL_SIZE
+		add_child(_burst)
+	var frames := BURST_FRAMES.for_radius(radius)
+	if _burst.sprite_frames != frames:
+		_burst.sprite_frames = frames
+	_burst.show()
+	_burst.animation = "explode"
+	_burst.pause()
+	_update_burst(_tick_clock / TICK_INTERVAL)
 
 
 func clear() -> void:
 	radius = 0.0
 	damage = 0.0
-	_hit_cooldowns.clear()
+	_tick_clock = 0.0
 	set_physics_process(false)
-	queue_redraw()
+	if _burst != null:
+		_burst.stop()
+		_burst.hide()
 
 
 func _ready() -> void:
-	z_index = 1
+	# Keep the central flash below the player so movement stays readable.
+	z_index = 0
+	show_behind_parent = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _physics_process(delta: float) -> void:
 	if radius <= 0.0 or _player == null:
 		return
-	_pulse += delta * 3.2
 	_tick_clock += delta
-	_decay_cooldowns(delta)
-	queue_redraw()
-	if _tick_clock >= TICK_INTERVAL:
-		_tick_clock = 0.0
+	if _tick_clock >= TICK_INTERVAL or is_equal_approx(_tick_clock, TICK_INTERVAL):
+		# Finish the fade on the same physics step that applies damage. Preserve
+		# the remainder so timing cannot drift; skip catch-up hits after a hitch.
+		_tick_clock = fmod(maxf(_tick_clock - TICK_INTERVAL, 0.0), TICK_INTERVAL)
+		_update_burst(1.0)
 		_damage_nearby()
+	else:
+		_update_burst(_tick_clock / TICK_INTERVAL)
 
 
-func _decay_cooldowns(delta: float) -> void:
-	var keys := _hit_cooldowns.keys()
-	for key in keys:
-		_hit_cooldowns[key] = float(_hit_cooldowns[key]) - delta
-		if float(_hit_cooldowns[key]) <= 0.0:
-			_hit_cooldowns.erase(key)
+func _update_burst(progress: float) -> void:
+	# Reserve the fully transparent final frame for the damage boundary.
+	var frame_position := clampf(progress, 0.0, 1.0) * (BURST_FRAMES.FRAME_COUNT - 1)
+	_burst.set_frame_and_progress(int(frame_position), fmod(frame_position, 1.0))
 
 
 func _damage_nearby() -> void:
@@ -69,19 +83,7 @@ func _damage_nearby() -> void:
 			continue
 		if center.distance_to(enemy.global_position) > radius:
 			continue
-		var id := enemy.get_instance_id()
-		if float(_hit_cooldowns.get(id, 0.0)) > 0.0:
-			continue
-		_hit_cooldowns[id] = TICK_INTERVAL
 		var away: Vector2 = enemy.global_position - center
 		if away.is_zero_approx():
 			away = Vector2.RIGHT
 		enemy.take_damage(dealt, away.normalized(), KNOCKBACK)
-
-
-func _draw() -> void:
-	if radius <= 0.0:
-		return
-	var pulse := 1.0 + sin(_pulse) * 0.04
-	var draw_radius := radius * pulse
-	draw_arc(Vector2.ZERO, draw_radius, 0.0, TAU, 48, RING_COLOR, 1.2, true)

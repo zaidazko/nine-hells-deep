@@ -14,4 +14,4 @@ dest_files=["res://.godot/imported/tiny_3x5.fnt-65a24deb608288c5e9ad4b4e8b4e7c39
 
 fallbacks=[]
 compress=true
-scaling_mode=2
+scaling_mode=1

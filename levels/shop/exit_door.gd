@@ -5,7 +5,7 @@ extends Marker2D
 
 signal exit_requested
 
-const UI_THEME := preload("res://assets/fonts/press_start_2p/menu_theme.tres")
+const UI_THEME := preload("res://levels/shop/interaction_theme.tres")
 
 ## Press E within this distance of the player's feet to leave.
 @export var interaction_radius := 30.0

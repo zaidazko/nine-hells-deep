@@ -89,7 +89,7 @@ func buildMenu() -> void:
 	column.add_theme_constant_override("separation", 6)
 	center.add_child(column)
 
-	var title := makeLabel("LEVEL UP!",Color(1, 0.85,0.5), 12)
+	var title := makeLabel("LEVEL UP!",Color(1, 0.85,0.5), 16)
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 
@@ -142,7 +142,7 @@ func _build_confirmation(parent: Control) -> void:
 	confirmColumn.add_theme_constant_override("separation", 10)
 	box.add_child(confirmColumn)
 
-	confirmTitle = makeLabel("REPLACE ABILITY?", Color(1, 0.85, 0.5), 10)
+	confirmTitle = makeLabel("REPLACE ABILITY?", Color(1, 0.85, 0.5), 8)
 	confirmTitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	confirmColumn.add_child(confirmTitle)
 
@@ -175,8 +175,7 @@ func _build_confirmation(parent: Control) -> void:
 func _styleConfirmButton(button: Button, border: Color) -> void:
 	var normal := makeCardStyle(border)
 	var hover := makeCardStyle(border.lerp(Color.WHITE, 0.45))
-	button.add_theme_font_override("font", _font())
-	button.add_theme_font_size_override("font_size", 8)
+	UiFonts.apply_text_font(button, 8, _font())
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
@@ -466,8 +465,6 @@ func pick(index:int) -> void:
 
 	var outro := chosen.create_tween().set_parallel()
 	outro.tween_property(flash, "color:a", 0.0, 0.2)
-	outro.tween_property(chosen, "scale", Vector2(1.08, 1.08), 0.1)
-	outro.chain().tween_property(chosen, "scale", Vector2.ONE, 0.1)
 	for card in cards:
 		if card != chosen:
 			outro.tween_property(card, "modulate:a", 0.0, 0.15)
@@ -530,8 +527,7 @@ func makeLabel(text:String, color: Color, size:int=8)->Label:
 	UI_SHADOWS.apply_text(label)
 	label.text=text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_override("font", _font())
-	label.add_theme_font_size_override("font_size",size)
+	UiFonts.apply_text_font(label, size, _font())
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color",Color(0.05, 0.02,0.02))
 	label.add_theme_constant_override("outline_size", 2)
