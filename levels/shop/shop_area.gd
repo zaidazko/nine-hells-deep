@@ -19,6 +19,8 @@ var _leaving := false
 
 
 func _ready() -> void:
+	# Keep purchased ranks, but never spawn the aura while shopping.
+	player.cinder_aura_enabled = false
 	# Keep physical walls active while hiding the editor's pink paint guide.
 	$Blockers.self_modulate.a = 0.0
 	player.global_position = $PlayerSpawn.global_position + SPAWN_OFFSET

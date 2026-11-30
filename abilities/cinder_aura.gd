@@ -44,9 +44,9 @@ func clear() -> void:
 
 
 func _ready() -> void:
-	# Keep the central flash below the player so movement stays readable.
-	z_index = 0
-	show_behind_parent = true
+	# Draw below combatants regardless of their Y sort position.
+	z_as_relative = false
+	z_index = -1
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 

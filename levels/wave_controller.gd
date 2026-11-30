@@ -117,10 +117,10 @@ const PROFILES := [
 @export_range(0.1, 10.0, 0.1) var spawn_interval := 0.9
 ## Survival length when win_mode is SURVIVE_TIME.
 @export_range(30.0, 1800.0, 1.0) var level_duration := 90.0
-@export_range(1, 1000, 1) var max_alive_start := 300
-@export_range(1, 1000, 1) var max_alive_end := 300
+@export_range(1, 1000, 1) var max_alive_start := 250
+@export_range(1, 1000, 1) var max_alive_end := 250
 ## Hard ceiling on active enemies (tracked + untracked + pending spawns).
-@export_range(1, 1000, 1) var global_max_enemies := 300
+@export_range(1, 1000, 1) var global_max_enemies := 250
 @export_range(1, 80, 1) var spawn_batch_start := 18
 @export_range(1, 80, 1) var spawn_batch_end := 40
 @export_range(0.1, 10.0, 0.1) var spawn_interval_start := 0.35

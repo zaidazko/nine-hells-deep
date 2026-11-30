@@ -53,13 +53,13 @@ func check() -> void:
 	assert(player._electric_shock_hits == 0)
 	leveling.grant("electricShock")
 	assert(player.active_rare_id.is_empty())
-	for i in 3:
+	for i in 4:
 		_hit(enemies[0])
-	assert(player._electric_shock_hits == 3)
+	assert(player._electric_shock_hits == 4)
 	var secondary := _enemy("armored_skeleton", Vector2(700, 700))
 	secondary.take_damage(1.0)
 	assert(secondary.current_health == 999.0)
-	assert(player._electric_shock_hits == 3, "Secondary damage must not charge or trigger Electric Shock")
+	assert(player._electric_shock_hits == 4, "Secondary damage must not charge or trigger Electric Shock")
 	secondary.queue_free()
 	assert(get_nodes_in_group("electric_shocks").is_empty())
 	_hit(enemies[0])
@@ -70,8 +70,8 @@ func check() -> void:
 		await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_png("res://.godot/electric_shock.png") == OK)
 	for i in 7:
-		assert(enemies[i].is_stunned() == (i < 5))
-		var expected := 1000.0 - (5.0 if i == 0 else 0.0) - (2.0 if i < 5 else 0.0)
+		assert(enemies[i].is_stunned() == (i < 3))
+		var expected := 1000.0 - (6.0 if i == 0 else 0.0) - (2.0 if i < 3 else 0.0)
 		assert(is_equal_approx(enemies[i].current_health, expected))
 	assert(player._electric_shock_hits == 0, "Lightning must not count as another hit")
 	assert(get_nodes_in_group("electric_shocks").size() == 1)
@@ -89,10 +89,11 @@ func check() -> void:
 	for enemy in enemies:
 		enemy.queue_free()
 	await process_frame
-	for rank in range(1, 5):
+	for rank in range(1, 6):
 		leveling.apply("electricShock", rank)
 		var interval: int = player.electric_shock_interval
 		var cap: int = player.electric_shock_targets
+		assert(interval == 6 - rank and cap == [3, 4, 5, 7, 9][rank - 1])
 		var crowd: Array[Node2D] = []
 		for i in cap + 1:
 			crowd.append(_enemy("orc", Vector2(50 + i * 24, 100)))
@@ -109,10 +110,10 @@ func check() -> void:
 		await create_timer(0.6).timeout
 
 	# Upgrade caps, scaled damage, range limits, and a lethal triggering hit.
-	for rank in range(2, 5):
+	for rank in range(2, 6):
 		leveling.grant("electricShock")
-		assert(player.electric_shock_interval == 5 - rank)
-	assert(player.electric_shock_targets == 12)
+		assert(player.electric_shock_interval == 6 - rank)
+	assert(player.electric_shock_targets == 9)
 	assert(not leveling.isAvailable("electricShock"))
 	player.damageMultiplier = 1.5
 	var doomed := _enemy("slime", Vector2(50, 100))
@@ -163,6 +164,15 @@ func check() -> void:
 	bat.queue_free()
 	# SceneTree timers already awaiting boss follow-up shots must not bypass a stun.
 	var boss := _enemy("black_knight", Vector2(900, 1000))
+	_hit(boss)
+	assert(get_nodes_in_group("electric_shocks").is_empty())
+	assert(is_equal_approx(boss.current_health, 999.0) and not boss.is_stunned())
+	var nearby_boss_target := _enemy("orc", boss.position + Vector2(15, 0))
+	_hit(nearby_boss_target)
+	await create_timer(0.1).timeout
+	assert(nearby_boss_target.is_stunned())
+	assert(is_equal_approx(boss.current_health, 999.0) and not boss.is_stunned())
+	nearby_boss_target.queue_free()
 	boss._release_slam()
 	var before_stun := stage.get_children().filter(func(node: Node) -> bool: return node.get_script() == preload("res://projectiles/enemy_bullet.gd")).size()
 	boss.apply_stun(0.5)
@@ -177,7 +187,7 @@ func check() -> void:
 	player.electric_shock_interval = 0
 	player.electric_shock_targets = 0
 	run_state.restore(leveling, player)
-	assert(player.electric_shock_interval == 1 and player.electric_shock_targets == 12)
+	assert(player.electric_shock_interval == 1 and player.electric_shock_targets == 9)
 	leveling.remove_upgrade("electricShock")
 	assert(player.electric_shock_interval == 0 and player._electric_shock_hits == 0)
 	if OS.get_cmdline_user_args().has("--capture"):
@@ -186,7 +196,7 @@ func check() -> void:
 		ui.bind(leveling)
 		var data: Dictionary = leveling.upgrades.electricShock
 		ui.showChoices([{"id": "electricShock", "name": data.name, "rarity": data.rarity,
-			"icon": leveling.icon_for_upgrade(data), "level": 1, "maxLevel": 4, "text": data.text[0]}])
+			"icon": leveling.icon_for_upgrade(data), "level": 1, "maxLevel": 5, "text": data.text[0]}])
 		await process_frame
 		await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_png("res://.godot/electric_shock_card.png") == OK)

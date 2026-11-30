@@ -24,6 +24,8 @@ const SHOTGUN_RECOIL := 110.0
 const SHOTGUN_PELLET_KNOCKBACK := 18.0
 const SHOTGUN_SHAKE := 3.4
 const ROLL_SPRITE_ALPHA := 0.55
+const ROLL_ECHO_SPACING := 8.0
+const ROLL_ECHO_FADE := 0.18
 const SHIELD_MODULATE := Color(0.55, 0.95, 1.35)
 const RARE_ANNOUNCE_COLOR := Color(0.373, 0.816, 0.91)
 const LEGENDARY_ANNOUNCE_COLOR := Color(1.0, 0.82, 0.28)
@@ -70,6 +72,7 @@ var facing_direction := Vector2.DOWN
 var fire_cooldown := 0.0
 var last_move_direction := Vector2.DOWN
 var _roll_direction := Vector2.DOWN
+var _roll_echo_distance := 0.0
 var _roll_time_remaining: float = 0.0
 var _roll_cooldown_remaining: float = 0.0
 var _roll_invuln_time_remaining: float = 0.0
@@ -110,6 +113,7 @@ var _step_side: float = 1.0
 var _shield_aura: Node2D
 var _halo_shards: Node2D
 var _cinder_aura: Node2D
+var cinder_aura_enabled := true
 var bone_dart_interval := 0.0
 var bone_dart_damage := 0.0
 var bone_dart_count := 0
@@ -140,7 +144,7 @@ func _ready() -> void:
 
 ## Counts successful direct hits from the mouse-aimed main attack.
 func register_enemy_hit(target: Node2D) -> void:
-	if _is_dead or electric_shock_interval <= 0:
+	if _is_dead or electric_shock_interval <= 0 or target.is_in_group("bosses"):
 		return
 	_electric_shock_hits += 1
 	if _electric_shock_hits < electric_shock_interval:
@@ -210,6 +214,8 @@ func _physics_process(delta: float) -> void:
 	_update_enemy_collision()
 	var previous_position := global_position
 	move_and_slide()
+	if _is_rolling():
+		_update_roll_trail(previous_position)
 	_leave_footprints(global_position - previous_position, not input_direction.is_zero_approx())
 	_update_timers(delta)
 
@@ -266,6 +272,8 @@ func clear_rare() -> void:
 
 
 func set_cinder_aura(aura_radius: float, aura_damage: float) -> void:
+	if not cinder_aura_enabled:
+		return
 	if _cinder_aura == null:
 		_cinder_aura = CINDER_AURA_SCRIPT.new()
 		_cinder_aura.name = "CinderAura"
@@ -541,10 +549,44 @@ func _try_start_roll(input_direction: Vector2) -> void:
 		_roll_direction = Vector2.DOWN
 
 	_roll_time_remaining = roll_duration
+	_roll_echo_distance = 0.0
 	_roll_cooldown_remaining = roll_cooldown
 	_start_roll_invulnerability(invulnerability_duration)
 	_apply_roll_visual(true)
 	sfx.play("playerRoll")
+
+
+func _update_roll_trail(previous_position: Vector2) -> void:
+	var traveled := global_position.distance_to(previous_position)
+	if is_zero_approx(traveled):
+		return
+	while _roll_echo_distance < traveled:
+		var sample := previous_position.lerp(global_position, _roll_echo_distance / traveled)
+		_spawn_roll_echo(sample)
+		_roll_echo_distance += ROLL_ECHO_SPACING
+	_roll_echo_distance -= traveled
+
+
+func _spawn_roll_echo(sample: Vector2) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var echo := Sprite2D.new()
+	echo.texture = animated_sprite.sprite_frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
+	echo.centered = animated_sprite.centered
+	echo.offset = animated_sprite.offset
+	echo.flip_h = animated_sprite.flip_h
+	echo.flip_v = animated_sprite.flip_v
+	echo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	echo.modulate = Color(0.78, 0.86, 1.0, 0.48)
+	echo.z_as_relative = false
+	echo.z_index = -1
+	scene.add_child(echo)
+	echo.global_transform = animated_sprite.global_transform
+	echo.global_position = (echo.global_position + sample - global_position).round()
+	var fade := echo.create_tween()
+	fade.tween_property(echo, "modulate:a", 0.0, ROLL_ECHO_FADE)
+	fade.tween_callback(echo.queue_free)
 
 
 func _update_timers(delta: float) -> void:

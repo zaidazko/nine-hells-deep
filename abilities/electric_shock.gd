@@ -62,7 +62,8 @@ func _physics_process(delta: float) -> void:
 
 func _can_hit(enemy: Node) -> bool:
 	return is_instance_valid(enemy) and not enemy.is_queued_for_deletion() \
-		and enemy.is_in_group("enemies") and float(enemy.get("current_health")) > 0.0 \
+		and enemy.is_in_group("enemies") and not enemy.is_in_group("bosses") \
+		and float(enemy.get("current_health")) > 0.0 \
 		and not _visited.has(enemy.get_instance_id())
 
 

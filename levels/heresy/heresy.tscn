@@ -268,10 +268,10 @@ script = ExtResource("7_ai66y")
 map_tier = 5
 win_mode = 1
 level_duration = 90.0
-max_alive_start = 300
+max_alive_start = 250
 enemy_speed_multiplier = 0.2
-max_alive_end = 300
-global_max_enemies = 300
+max_alive_end = 250
+global_max_enemies = 250
 spawn_interval_end = 0.12
 spawn_rect = Rect2(48, 48, 1824, 1824)
 
