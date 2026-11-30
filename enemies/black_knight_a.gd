@@ -3,7 +3,7 @@
 const FIRE_RING := preload("res://enemies/knight_a_fire_ring.gd")
 const SLAM_RADIUS := 46.0
 const ATTACKS := [&"melee", &"fire", &"leap"]
-const DASH_SPEED := 680.0
+const DASH_SPEED := 544.0
 const DASH_COOLDOWN := 1.6
 const DASH_STOP_DISTANCE := 16.0
 const LEAP_TAKEOFF_TIME := 0.16
@@ -132,6 +132,7 @@ func _update_leap(delta: float) -> void:
 		sprite.set_frame_and_progress(10, 0.0)
 		sprite.play()
 		_hit_player(SLAM_RADIUS, 2.0)
+		_player._shake_camera(3.0, 6, 0.04, 0.04)
 	queue_redraw()
 
 
