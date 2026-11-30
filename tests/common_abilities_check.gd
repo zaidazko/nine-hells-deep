@@ -33,11 +33,11 @@ func check() -> void:
 	var sum := 0
 	for i in 10:
 		sum += leveling._scaled_xp(1)
-	# 1 * 1.74 * 0.92 = 1.6008 per tick → 16 XP across 10 ticks.
+	# 1 * 1.74 * 0.92736 ≈ 1.614 per tick → 16 XP across 10 ticks.
 	assert(sum == 16)
 
 	leveling.apply("lightweight", 5)
-	assert(is_equal_approx(player.roll_cooldown, leveling.base.rollCooldown * 0.7))
+	assert(is_equal_approx(player.roll_cooldown, leveling.base.rollCooldown * 0.4))
 
 	leveling.apply("leaper", 5)
 	assert(is_equal_approx(player.roll_speed, leveling.base.rollSpeed * 1.75))

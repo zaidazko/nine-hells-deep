@@ -86,9 +86,17 @@ script = ExtResource("5_83ypj")
 map_tier = 4
 win_mode = 1
 level_duration = 90.0
-max_alive_start = 28
-max_alive_end = 75
-spawn_interval_end = 0.15
+max_alive_start = 300
+enemy_speed_multiplier = 0.2
+max_alive_end = 500
+spawn_batch_start = 18
+spawn_batch_end = 40
+spawn_interval_start = 0.35
+spawn_interval_end = 0.12
+spawn_axis = Vector2(1, 0)
+spawn_axis_strength = 0.85
+spawn_prefer_cutoff = true
+spawn_min_separation = 48.0
 spawn_rect = Rect2(48, 48, 95904, 352)
 
 [node name="CrosshairLayer" type="CanvasLayer" parent="." unique_id=1357533772 instance=ExtResource("6_s3s8n")]

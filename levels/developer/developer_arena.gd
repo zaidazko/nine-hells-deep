@@ -15,6 +15,8 @@ const ENEMIES := {
 	"Greatsword Skeleton": preload("res://enemies/greatsword_skeleton.tscn"),
 	"Armored Skeleton": preload("res://enemies/armored_skeleton.tscn"),
 	"Elite Orc": preload("res://enemies/elite_orc.tscn"),
+	"Skeleton": preload("res://enemies/skeleton.tscn"),
+	"Bat": preload("res://enemies/bat.tscn"),
 	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 	"Black Knight": preload("res://enemies/black_knight.tscn"),

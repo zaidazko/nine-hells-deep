@@ -78,8 +78,9 @@ script = ExtResource("5_tkfxl")
 map_tier = 6
 win_mode = 1
 level_duration = 90.0
-max_alive_start = 30
-max_alive_end = 80
+max_alive_start = 300
+enemy_speed_multiplier = 0.2
+max_alive_end = 500
 spawn_interval_end = 0.12
 spawn_rect = Rect2(48, 48, 3104, 3104)
 

@@ -25,6 +25,9 @@ func check() -> void:
 	var gluttony_allowed := [
 		"Orc", "Werewolf", "Greatsword Skeleton",
 	]
+	var greed_allowed := [
+		"Skeleton", "Bat", "Werebear",
+	]
 	var legacy_wrath_allowed := [
 		"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
 		"Warlock", "Hellbat",
@@ -35,7 +38,7 @@ func check() -> void:
 		lust_allowed,
 		wrath_allowed,
 		gluttony_allowed, # Gluttony
-		legacy_lust_allowed, # Greed
+		greed_allowed, # Greed
 		legacy_wrath_allowed, # Heresy
 		legacy_wrath_allowed, # Violence
 		legacy_wrath_allowed, # Fraud

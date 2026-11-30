@@ -128,6 +128,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_level_completed() -> void:
+	_vacuum_floor_loot()
 	var gate := get_node_or_null("BossGate")
 	if gate != null:
 		_hud.show_message("LEVEL CLEARED - THE GATE AWAITS")
@@ -138,9 +139,21 @@ func _on_level_completed() -> void:
 		_hud.show_message("THE GATE IS OPEN", 3.0)
 		return
 
-	_hud.show_message("LEVEL CLEARED - GATHER XP")
+	_hud.show_message("LEVEL CLEARED")
 	level_cleared.emit()
 	_begin_next_stage_transition()
+
+
+func _vacuum_floor_loot() -> void:
+	# Pull existing floor loot, then catch deferred death drops a beat later.
+	if not is_inside_tree():
+		return
+	get_tree().call_group("pickups", "vacuum_to_player")
+	for delay in [0.05, 0.2, 0.5, 1.0]:
+		get_tree().create_timer(delay, true).timeout.connect(func() -> void:
+			if is_inside_tree():
+				get_tree().call_group("pickups", "vacuum_to_player")
+		)
 
 
 func _on_boss_trigger_entered(area: Area2D) -> void:
@@ -172,6 +185,7 @@ func _start_boss_fight(gate: Node) -> void:
 func _on_boss_died() -> void:
 	music.stop(2.0)
 	_hud.show_message("WRATH CONQUERED")
+	_vacuum_floor_loot()
 	level_cleared.emit()
 	_begin_next_stage_transition()
 

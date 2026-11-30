@@ -8,8 +8,8 @@ signal levelUpDone
 
 const orbScene:=preload("res://pickups/xp_orb.tscn")
 const choiceCount=3
-## Global XP pace (~8% slower than raw orbs; ~15% faster than the prior 0.8 rate).
-const GLOBAL_XP_RATE := 0.552 # was 0.92; 40% slower leveling
+## Global XP pace: 40% faster than prior playtest rate (0.6624 * 1.4).
+const GLOBAL_XP_RATE := 0.92736 # was 0.6624
 ## Fixed tick for Blood Regen; upgrade levels raise heal amount instead.
 const BLOOD_REGEN_INTERVAL := 10.0
 
@@ -26,29 +26,29 @@ const ICON_DIR := "res://assets/sprites/abilities/icons/"
 
 const upgrades := {
 	"quickHands": {"name":"Quick Hands", "rarity":"common",
-		"values":[0.12,0.24,0.36,0.48,0.60,0.70,0.80,0.90],
+		"values":[0.20,0.32,0.45,0.55,0.70,0.80,0.90,1.00],
 		"icon_color":"White", "icon_index":9,
-		"text":["+12% fire rate","+24% fire rate","+36% fire rate","+48% fire rate","+60% fire rate","+70% fire rate","+80% fire rate","+90% fire rate"]},
+		"text":["+20% fire rate","+32% fire rate","+45% fire rate","+55% fire rate","+70% fire rate","+80% fire rate","+90% fire rate","+100% fire rate"]},
 	"strength":{"name":"Strength", "rarity":"common",
-		"values":[0.12,0.24,0.36,0.48,0.60,0.70,0.80,0.90],
+		"values":[0.20,0.32,0.45,0.55,0.70,0.80,0.90,1.00],
 		"icon_color":"Red", "icon_index":1,
-		"text":["+12% damage","+24% damage","+36% damage","+48% damage","+60% damage","+70% damage","+80% damage","+90% damage"]},
+		"text":["+20% damage","+32% damage","+45% damage","+55% damage","+70% damage","+80% damage","+90% damage","+100% damage"]},
 	"vitality":{"name":"Vitality", "rarity":"common",
-		"values":[1,1,1,1,1,1,1,1],
+		"values":[3,3,3,3,3,3,3,3],
 		"icon_color":"Green", "icon_index":2,
-		"text":["+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal","+1 max hp, full heal"]},
+		"text":["+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%"]},
 	"speedBoost":{"name":"Speed Boost", "rarity":"common",
-		"values":[0.08,0.16,0.24,0.32,0.40,0.46,0.52,0.58],
+		"values":[0.16,0.25,0.32,0.40,0.50,0.55,0.60,0.65],
 		"icon_color":"White", "icon_index":12,
-		"text":["+8% move speed","+16% move speed","+24% move speed","+32% move speed","+40% move speed","+46% move speed","+52% move speed","+58% move speed"]},
+		"text":["+16% move speed","+25% move speed","+32% move speed","+40% move speed","+50% move speed","+55% move speed","+60% move speed","+65% move speed"]},
 	"soulHunger":{"name":"Soul Hunger", "rarity":"common",
 		"values":[0.10,0.20,0.30,0.40,0.50,0.58,0.66,0.74],
 		"icon_color":"White", "icon_index":3,
 		"text":["+10% XP earned","+20% XP earned","+30% XP earned","+40% XP earned","+50% XP earned","+58% XP earned","+66% XP earned","+74% XP earned"]},
 	"lightweight":{"name":"Lightweight", "rarity":"common",
-		"values":[0.05,0.10,0.15,0.20,0.30,0.35,0.40,0.55],
+		"values":[0.12,0.24,0.36,0.48,0.60,0.72,0.84,1.00],
 		"icon_color":"Blue", "icon_index":2,
-		"text":["-5% roll cooldown","-10% roll cooldown","-15% roll cooldown","-20% roll cooldown","-30% roll cooldown","-35% roll cooldown","-40% roll cooldown","-55% roll cooldown"]},
+		"text":["-12% roll cooldown","-24% roll cooldown","-36% roll cooldown","-48% roll cooldown","-60% roll cooldown","-72% roll cooldown","-84% roll cooldown","-100% roll cooldown"]},
 	"leaper":{"name":"Leaper", "rarity":"common",
 		"values":[0.15,0.30,0.45,0.60,0.75,0.85,0.95,1.05],
 		"icon_color":"Blue", "icon_index":2,
@@ -386,7 +386,7 @@ func apply(id:String, upgradeLevel:int)->void:
 		"strength":
 			player.damageMultiplier = 1.0+value
 		"vitality":
-			player.add_max_health(value)
+			player.add_max_health(value, 0.7)
 		"speedBoost":
 			player.movement_speed = base.speed*(1.0+value)
 		"soulHunger":

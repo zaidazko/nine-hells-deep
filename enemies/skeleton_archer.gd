@@ -16,8 +16,6 @@ const WINDUP_FRAMES := 5
 @export var arrow_speed: float = 190.0
 @export var arrow_count: int = 3
 @export var arrow_spread_degrees: float = 18.0
-@export var separation_radius: float = 18.0
-@export var separation_strength: float = 70.0
 @export var flip_deadzone: float = 10.0
 
 var _state := State.MOVE
@@ -138,7 +136,7 @@ func _get_chase_velocity() -> Vector2:
 	if not _wall_normal.is_zero_approx() and not move.is_zero_approx() \
 			and move.normalized().dot(_wall_normal) < -0.5:
 		move = _wall_normal.orthogonal() * _strafe_sign * movement_speed
-	return move + EnemySpatialGrid.separation_force(self, separation_radius, separation_strength)
+	return move + _flock_separation()
 
 
 func _update_animation(move_velocity: Vector2) -> void:

@@ -196,12 +196,15 @@ func _build_scene() -> Node2D:
 	# Timed surround pressure: denser than Limbo's open, with orc-weight packs.
 	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
 	waves.set("level_duration", 90.0)
-	waves.set("max_alive_start", 48)
-	waves.set("max_alive_end", 70)
-	waves.set("spawn_batch_start", 5)
-	waves.set("spawn_batch_end", 8)
-	waves.set("spawn_interval_start", 0.45)
-	waves.set("spawn_interval_end", 0.18)
+	waves.set("max_alive_start", 300)
+	waves.set("max_alive_end", 500)
+	waves.set("spawn_batch_start", 18)
+	waves.set("spawn_batch_end", 40)
+	waves.set("spawn_interval_start", 0.35)
+	waves.set("spawn_interval_end", 0.12)
+	waves.set("spawn_face_aware", true)
+	waves.set("spawn_min_separation", 72.0)
+	waves.set("enemy_speed_multiplier", 0.2)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

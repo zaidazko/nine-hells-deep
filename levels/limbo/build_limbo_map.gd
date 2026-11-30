@@ -161,12 +161,17 @@ func _build_scene() -> Node2D:
 	# Limbo: 90s slime swarm, orcs after 30s, dense early surround.
 	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
 	waves.set("level_duration", 90.0)
-	waves.set("max_alive_start", 40)
-	waves.set("max_alive_end", 55)
-	waves.set("spawn_batch_start", 4)
-	waves.set("spawn_batch_end", 6)
-	waves.set("spawn_interval_start", 0.55)
-	waves.set("spawn_interval_end", 0.3)
+	waves.set("max_alive_start", 300)
+	waves.set("max_alive_end", 500)
+	# Higher batches so the 300–500 alive cap can actually fill.
+	waves.set("spawn_batch_start", 18)
+	waves.set("spawn_batch_end", 40)
+	waves.set("spawn_interval_start", 0.35)
+	waves.set("spawn_interval_end", 0.12)
+	waves.set("spawn_face_aware", true)
+	waves.set("spawn_min_separation", 72.0)
+	# TEMP Limbo playtest: enemies 0.2x speed. Revert by removing this line (default 1.0).
+	waves.set("enemy_speed_multiplier", 0.2)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

@@ -20,6 +20,8 @@ const ENEMIES := {
 	"Greatsword Skeleton": preload("res://enemies/greatsword_skeleton.tscn"),
 	"Armored Skeleton": preload("res://enemies/armored_skeleton.tscn"),
 	"Elite Orc": preload("res://enemies/elite_orc.tscn"),
+	"Skeleton": preload("res://enemies/skeleton.tscn"),
+	"Bat": preload("res://enemies/bat.tscn"),
 	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 }
@@ -61,16 +63,16 @@ const PROFILES := [
 	# Gluttony: melee only — orcs + werewolves, greatsword summoner as the strong.
 	{
 		"common": {
-			"Orc": 65.0, "Werewolf": 30.0,
+			"Orc": 73.0, "Werewolf": 22.0,
 		},
 		"strong": {"Greatsword Skeleton": 5.0},
 	},
-	# Greed (legacy Lust-style pool until retuned)
+	# Greed: horizontal pressure — skeleton walls + bat packs; werebears as strongs.
 	{
 		"common": {
-			"Swarmer": 35.0, "Skeleton Archer": 25.0, "Demoness": 22.0,
+			"Skeleton": 55.0, "Bat": 40.0,
 		},
-		"strong": {"Warlock": 5.0, "Hellbat": 5.0, "Werebear": 4.0},
+		"strong": {"Werebear": 5.0},
 	},
 	# Heresy (Wrath pool)
 	{
@@ -115,12 +117,12 @@ const PROFILES := [
 @export_range(0.1, 10.0, 0.1) var spawn_interval := 0.9
 ## Survival length when win_mode is SURVIVE_TIME.
 @export_range(30.0, 1800.0, 1.0) var level_duration := 90.0
-@export_range(1, 200, 1) var max_alive_start := 40
-@export_range(1, 200, 1) var max_alive_end := 55
-@export_range(1, 20, 1) var spawn_batch_start := 4
-@export_range(1, 20, 1) var spawn_batch_end := 6
-@export_range(0.1, 10.0, 0.1) var spawn_interval_start := 0.55
-@export_range(0.1, 10.0, 0.1) var spawn_interval_end := 0.3
+@export_range(1, 1000, 1) var max_alive_start := 300
+@export_range(1, 1000, 1) var max_alive_end := 500
+@export_range(1, 80, 1) var spawn_batch_start := 18
+@export_range(1, 80, 1) var spawn_batch_end := 40
+@export_range(0.1, 10.0, 0.1) var spawn_interval_start := 0.35
+@export_range(0.1, 10.0, 0.1) var spawn_interval_end := 0.12
 @export_range(16.0, 256.0, 1.0) var spawn_ring_margin := 50.0
 @export_range(16.0, 256.0, 1.0) var spawn_ring_depth := 100.0
 @export_range(16, 128, 1) var spawn_ring_attempts := 96
@@ -130,6 +132,16 @@ const PROFILES := [
 @export_range(0.0, 1.0, 0.05) var spawn_axis_strength := 0.0
 ## With spawn_axis, bias half of spawns ahead of the player's travel (cuts off retreat).
 @export var spawn_prefer_cutoff := false
+## Bias ring spawns vs player aim: rear / flanks / front. Off = equal surround slots.
+@export var spawn_face_aware := false
+## Share of face-aware spawns in the rear half (behind aim).
+@export_range(0.0, 1.0, 0.05) var spawn_rear_weight := 0.6
+## Share of face-aware spawns on the flanks. Remainder goes in front.
+@export_range(0.0, 1.0, 0.05) var spawn_flank_weight := 0.28
+## Reject ring points this close to living enemies / same-batch spawns. 0 = off.
+@export_range(0.0, 160.0, 1.0) var spawn_min_separation := 0.0
+## Multiplies spawned enemies' movement_speed (and dash/pounce speeds).
+@export_range(0.05, 3.0, 0.05) var enemy_speed_multiplier := 0.2
 ## Difficulty increases at 30%, 60%, and 90% of kill target (or level duration).
 @export_range(0.05, 1.0, 0.05) var difficulty_step := 0.3
 @export_range(1.0, 3.0, 0.1) var strong_chance_multiplier := 1.5
@@ -287,17 +299,135 @@ func _spawn_batch() -> void:
 	else:
 		count = mini(spawn_batch, mini(room, kill_target - kills - living))
 	# Spread this batch around the player so pressure comes from every side.
+	# Formation enemies (Skeleton walls / Bat packs) consume multiple slots per roll.
 	var base_yaw := _rng.randf() * TAU
-	for i in count:
-		var slot_angle := base_yaw + TAU * float(i) / float(maxi(count, 1))
-		var point := _spawn_position(slot_angle)
-		if not point.is_finite():
-			# Slot blocked; try a free random ring point before giving up on the batch.
-			point = _spawn_position()
-		if not point.is_finite():
-			break # Retry later rather than spawning inside obstacles / on-screen.
-		_spawn_enemy(pick_enemy(), point)
+	var batch_points: Array[Vector2] = []
+	var rolls := 0
+	while batch_points.size() < count and rolls < count:
+		rolls += 1
+		var remaining := count - batch_points.size()
+		if remaining <= 0:
+			break
+		var id := pick_enemy()
+		var points := _formation_points(id, remaining, batch_points, base_yaw, rolls, count)
+		if points.is_empty():
+			break
+		for point in points:
+			batch_points.append(point)
+			_spawn_enemy(id, point)
 	_emit_progress()
+
+
+func _formation_points(
+	id: String,
+	room: int,
+	batch_points: Array,
+	base_yaw: float,
+	roll_index: int,
+	roll_count: int
+) -> Array[Vector2]:
+	match id:
+		"Skeleton":
+			return _skeleton_wall_points(mini(5, room), batch_points)
+		"Bat":
+			return _bat_pack_points(mini(_rng.randi_range(8, 12), room), batch_points)
+		_:
+			var slot_angle := (
+				_face_biased_angle()
+				if spawn_face_aware
+				else base_yaw + TAU * float(roll_index - 1) / float(maxi(roll_count, 1))
+			)
+			var point := _spawn_position(slot_angle, batch_points)
+			if not point.is_finite():
+				point = _spawn_position(NAN, batch_points)
+			var single: Array[Vector2] = []
+			if point.is_finite():
+				single.append(point)
+			return single
+
+
+func _horizontal_side() -> float:
+	if spawn_axis != Vector2.ZERO and absf(spawn_axis.x) >= absf(spawn_axis.y) and spawn_axis_strength > 0.0:
+		return _pick_spawn_pole()
+	return -1.0 if _rng.randf() < 0.5 else 1.0
+
+
+func _offscreen_radius() -> Dictionary:
+	var camera := _player.get_viewport().get_camera_2d()
+	var half_view := _player.get_viewport_rect().size * 0.5
+	if camera != null:
+		half_view /= camera.zoom
+	var center := camera.get_screen_center_position() if camera != null else _player.global_position
+	return {
+		"half_view": half_view,
+		"visible_rect": Rect2(center - half_view, half_view * 2).grow(24),
+		"radius": maxf(half_view.x, half_view.y) + spawn_ring_margin,
+	}
+
+
+func _try_accept_point(candidate: Vector2, batch_points: Array, sep_override: float = -1.0) -> bool:
+	var info := _offscreen_radius()
+	var visible_rect: Rect2 = info.visible_rect
+	return (
+		spawn_rect.has_point(candidate)
+		and not visible_rect.has_point(candidate)
+		and _is_open(candidate)
+		and _is_spaced(candidate, batch_points, sep_override)
+	)
+
+
+func _skeleton_wall_points(n: int, batch_points: Array) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if n <= 0:
+		return out
+	var info := _offscreen_radius()
+	var radius: float = info.radius
+	var side := _horizontal_side()
+	var base_x := _player.global_position.x + side * _rng.randf_range(radius, radius + spawn_ring_depth)
+	var spacing := 22.0
+	var start_y := _player.global_position.y - spacing * float(n - 1) * 0.5
+	for i in n:
+		var placed := false
+		for attempt in 8:
+			var candidate := Vector2(
+				base_x + _rng.randf_range(-8.0, 8.0),
+				start_y + spacing * float(i) + _rng.randf_range(-3.0, 3.0)
+			)
+			candidate.y = clampf(candidate.y, spawn_rect.position.y + 8.0, spawn_rect.end.y - 8.0)
+			if _try_accept_point(candidate, batch_points + out, 12.0):
+				out.append(candidate)
+				placed = true
+				break
+		if not placed:
+			break
+	return out
+
+
+func _bat_pack_points(n: int, batch_points: Array) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if n <= 0:
+		return out
+	var info := _offscreen_radius()
+	var radius: float = info.radius
+	var side := _horizontal_side()
+	var center := _player.global_position + Vector2(
+		side * _rng.randf_range(radius, radius + spawn_ring_depth),
+		_rng.randf_range(-36.0, 36.0)
+	)
+	center.y = clampf(center.y, spawn_rect.position.y + 16.0, spawn_rect.end.y - 16.0)
+	for i in n:
+		var placed := false
+		for attempt in 10:
+			var offset := Vector2(_rng.randf_range(-28.0, 28.0), _rng.randf_range(-40.0, 40.0))
+			var candidate := center + offset
+			candidate.y = clampf(candidate.y, spawn_rect.position.y + 8.0, spawn_rect.end.y - 8.0)
+			if _try_accept_point(candidate, batch_points + out, 14.0):
+				out.append(candidate)
+				placed = true
+				break
+		if not placed:
+			break
+	return out
 
 
 func _spawn_enemy(id: String, at: Vector2) -> void:
@@ -308,6 +438,13 @@ func _spawn_enemy(id: String, at: Vector2) -> void:
 	if health_mult != 1.0 and "max_health" in enemy:
 		enemy.max_health = enemy.max_health * health_mult
 		enemy.current_health = enemy.max_health
+	if enemy_speed_multiplier != 1.0:
+		if "movement_speed" in enemy:
+			enemy.movement_speed = enemy.movement_speed * enemy_speed_multiplier
+		# Keep charged moves in sync with the playtest speed scale.
+		for prop in ["pounce_speed", "rush_speed"]:
+			if prop in enemy:
+				enemy.set(prop, float(enemy.get(prop)) * enemy_speed_multiplier)
 	var instance := enemy.get_instance_id()
 	_living[instance] = enemy
 	enemy.died.connect(_on_enemy_died.bind(instance), CONNECT_ONE_SHOT)
@@ -328,6 +465,8 @@ func _pick_spawn_pole() -> float:
 
 
 func _spawn_direction(pole: float) -> Vector2:
+	if spawn_face_aware:
+		return Vector2.RIGHT.rotated(_face_biased_angle())
 	if spawn_axis == Vector2.ZERO or spawn_axis_strength <= 0.0:
 		return Vector2.RIGHT.rotated(_rng.randf() * TAU)
 	var axis := spawn_axis.normalized()
@@ -337,7 +476,52 @@ func _spawn_direction(pole: float) -> Vector2:
 	return (axis * pole * cos(yaw) + perp * sin(yaw)).normalized()
 
 
-func _spawn_position(preferred_angle: float = NAN) -> Vector2:
+func _player_facing() -> Vector2:
+	if is_instance_valid(_player) and "facing_direction" in _player:
+		var face: Vector2 = _player.facing_direction
+		if not face.is_zero_approx():
+			return face.normalized()
+	if is_instance_valid(_player) and _player is CharacterBody2D:
+		var velocity: Vector2 = (_player as CharacterBody2D).velocity
+		if velocity.length() > 20.0:
+			return velocity.normalized()
+	return Vector2.DOWN
+
+
+func _face_biased_angle() -> float:
+	var face_angle := _player_facing().angle()
+	var rear := clampf(spawn_rear_weight, 0.0, 1.0)
+	var flank := clampf(spawn_flank_weight, 0.0, 1.0 - rear)
+	var roll := _rng.randf()
+	var offset: float
+	if roll < rear:
+		# Behind aim: ±90° through 180°.
+		offset = _rng.randf_range(PI * 0.5, PI * 1.5)
+	elif roll < rear + flank:
+		# Side arcs just outside the forward cone.
+		offset = _rng.randf_range(PI * 0.25, PI * 0.5)
+		if _rng.randf() < 0.5:
+			offset = -offset
+	else:
+		# Narrow forward cone so the front is never empty.
+		offset = _rng.randf_range(-PI * 0.25, PI * 0.25)
+	return face_angle + offset
+
+
+func _is_spaced(point: Vector2, batch_points: Array = [], sep_override: float = -1.0) -> bool:
+	var separation := spawn_min_separation if sep_override < 0.0 else sep_override
+	if separation <= 0.0:
+		return true
+	for other in batch_points:
+		if point.distance_to(other) < separation:
+			return false
+	for enemy in _living.values():
+		if is_instance_valid(enemy) and point.distance_to(enemy.global_position) < separation:
+			return false
+	return true
+
+
+func _spawn_position(preferred_angle: float = NAN, batch_points: Array = []) -> Vector2:
 	var camera := _player.get_viewport().get_camera_2d()
 	var half_view := _player.get_viewport_rect().size * 0.5
 	if camera != null:
@@ -365,7 +549,12 @@ func _spawn_position(preferred_angle: float = NAN) -> Vector2:
 				_rng.randf_range(spawn_rect.position.x, spawn_rect.end.x),
 				_rng.randf_range(spawn_rect.position.y, spawn_rect.end.y)
 			)
-		if spawn_rect.has_point(candidate) and not visible_rect.has_point(candidate) and _is_open(candidate):
+		if (
+			spawn_rect.has_point(candidate)
+			and not visible_rect.has_point(candidate)
+			and _is_open(candidate)
+			and _is_spaced(candidate, batch_points)
+		):
 			return candidate
 	return Vector2(INF, INF)
 

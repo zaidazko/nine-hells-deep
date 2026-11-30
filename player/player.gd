@@ -40,7 +40,7 @@ const PLAYER_BODY_LAYER := 9
 const FOOT_OFFSET := Vector2(-1, 11)
 
 @export var max_health: float = 5.0
-@export var movement_speed: float = 120.0
+@export var movement_speed: float = 60.0 # 0.5x prior baseline (120)
 @export_range(0.1, 30.0, 0.1, "or_greater") var fire_rate: float = 4.0 
 @export var roll_speed: float = 200.0
 @export var roll_duration: float = 0.2
@@ -393,9 +393,9 @@ func add_coins(amount: int) -> void:
 	coins_changed.emit(coins)
 
 
-func add_max_health(amount: float) -> void:
+func add_max_health(amount: float, heal_fraction: float = 1.0) -> void:
 	max_health += amount
-	current_health = max_health
+	current_health = minf(current_health + max_health * heal_fraction, max_health)
 	health_changed.emit(current_health, max_health)
 
 

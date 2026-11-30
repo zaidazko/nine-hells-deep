@@ -22,7 +22,7 @@ motion_mode = 1
 script = ExtResource("1_script")
 max_health = 24.0
 xpValue = 5
-movement_speed = 110.0
+movement_speed = 122.0
 projectile_scene = ExtResource("5_orb")
 attack_range = 320.0
 
