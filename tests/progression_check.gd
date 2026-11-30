@@ -10,23 +10,36 @@ func check() -> void:
 	var controller = load("res://levels/wave_controller.gd").new()
 	# Profiles contain only enemies already introduced on the current map.
 	var lust_allowed := [
+		"Orc", "Hellhound", "Werewolf", "Elite Orc",
+	]
+	var legacy_lust_allowed := [
 		"Swarmer", "Skeleton Archer", "Demoness",
 		"Warlock", "Hellbat", "Werebear",
 	]
 	var wrath_allowed := [
 		"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
-		"Warlock", "Hellbat", "Flame Golem", "Werebear", "Orc Rider",
+		"Warlock", "Hellbat", "Armored Skeleton",
+		"Flame Golem", "Werebear", "Orc Rider",
+		"Greatsword Skeleton", "Werewolf", "Elite Orc",
+	]
+	var gluttony_allowed := [
+		"Orc", "Werewolf", "Greatsword Skeleton",
+	]
+	var legacy_wrath_allowed := [
+		"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
+		"Warlock", "Hellbat",
+		"Flame Golem", "Werebear", "Orc Rider",
 	]
 	var allowed := [
 		["Slime", "Orc"],
 		lust_allowed,
 		wrath_allowed,
-		lust_allowed, # Gluttony
-		lust_allowed, # Greed
-		wrath_allowed, # Heresy
-		wrath_allowed, # Violence
-		wrath_allowed, # Fraud
-		wrath_allowed, # Treachery
+		gluttony_allowed, # Gluttony
+		legacy_lust_allowed, # Greed
+		legacy_wrath_allowed, # Heresy
+		legacy_wrath_allowed, # Violence
+		legacy_wrath_allowed, # Fraud
+		legacy_wrath_allowed, # Treachery
 	]
 	for tier in allowed.size():
 		controller.map_tier = tier

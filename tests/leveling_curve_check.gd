@@ -27,24 +27,36 @@ func check() -> void:
 	var starter: Dictionary = leveling.rarity_weights()
 	assert(int(starter.get("common", 0)) == 100)
 	assert(starter.size() == 1)
-	leveling.level = 6
-	var no_early_epic: Dictionary = leveling.rarity_weights()
-	assert(int(no_early_epic.common) == 70 and int(no_early_epic.rare) == 8 and int(no_early_epic.epic) == 22)
-	assert(not no_early_epic.has("legendary"))
-	leveling.level = 10
+	leveling.level = 4
 	var early: Dictionary = leveling.rarity_weights()
-	assert(int(early.common) == 70 and int(early.rare) == 8 and int(early.epic) == 22)
-	assert(not early.has("legendary"))
-	leveling.level = 20
+	assert(int(early.common) == 65 and int(early.rare) == 35)
+	assert(not early.has("epic") and not early.has("legendary"))
+	leveling.level = 8
+	var guaranteed_rare: Dictionary = leveling.rarity_weights()
+	assert(int(guaranteed_rare.get("rare", 0)) == 100)
+	assert(guaranteed_rare.size() == 1)
+	leveling.level = 11
+	var pre_epic: Dictionary = leveling.rarity_weights()
+	assert(int(pre_epic.common) == 65 and int(pre_epic.rare) == 35)
+	assert(not pre_epic.has("epic"))
+	leveling.level = 12
 	var mid: Dictionary = leveling.rarity_weights()
-	assert(int(mid.common) == 55 and int(mid.rare) == 8 and int(mid.epic) == 30 and int(mid.legendary) == 7)
-	leveling.level = 25
+	assert(int(mid.common) == 50 and int(mid.rare) == 35 and int(mid.epic) == 15)
+	assert(not mid.has("legendary"))
+	leveling.level = 18
 	var guaranteed_epic: Dictionary = leveling.rarity_weights()
 	assert(int(guaranteed_epic.get("epic", 0)) == 100)
 	assert(guaranteed_epic.size() == 1)
+	leveling.level = 25
+	var late_open: Dictionary = leveling.rarity_weights()
+	assert(int(late_open.common) == 40 and int(late_open.rare) == 35)
+	assert(int(late_open.epic) == 20 and int(late_open.legendary) == 5)
 	leveling.level = 40
 	var late: Dictionary = leveling.rarity_weights()
-	assert(int(late.common) == 55 and int(late.rare) == 6 and int(late.epic) == 30 and int(late.legendary) == 9)
+	assert(int(late.common) == 40 and int(late.rare) == 35 and int(late.epic) == 20 and int(late.legendary) == 5)
+	leveling.level = 41
+	var drift: Dictionary = leveling.rarity_weights()
+	assert(int(drift.common) == 39 and int(drift.rare) == 34 and int(drift.epic) == 21 and int(drift.legendary) == 6)
 
 	for id in ["quickHands", "strength", "vitality", "speedBoost", "soulHunger", "lightweight", "leaper", "soulReach"]:
 		assert(leveling.upgrades[id].values.size() == 8)

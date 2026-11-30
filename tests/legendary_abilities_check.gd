@@ -21,7 +21,7 @@ func check() -> void:
 	assert(leveling.upgrades.divineAscension.rarity == "legendary")
 	assert(leveling.upgrades.secondChance.rarity == "legendary")
 	assert(leveling.rarityWeights.has("legendary"))
-	leveling.level = 20
+	leveling.level = 25
 	assert(leveling.rarity_weights().has("legendary"))
 	leveling.level = 1
 	assert(not leveling.rarity_weights().has("legendary"))

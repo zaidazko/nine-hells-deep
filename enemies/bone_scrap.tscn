@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://enemies/bone_scrap.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://enemies/greatsword_skeleton_frames.tres" id="2_frames"]
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="3_outline"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fx/shadow.png" id="4_shadow"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+shader = ExtResource("3_outline")
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 5.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(14, 12)
+
+[node name="BoneScrap" type="CharacterBody2D"]
+collision_layer = 32
+collision_mask = 417
+motion_mode = 1
+scale = Vector2(0.55, 0.55)
+script = ExtResource("1_script")
+max_health = 3.0
+xpValue = 0
+coin_drop_chance = 0.0
+movement_speed = 78.0
+projectile_scene = null
+attack_range = 20.0
+
+[node name="Shadow" type="Sprite2D" parent="."]
+position = Vector2(0, 2)
+scale = Vector2(1.1, 0.85)
+texture = ExtResource("4_shadow")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+material = SubResource("ShaderMaterial_outline")
+modulate = Color(0.85, 0.82, 0.75, 1)
+sprite_frames = ExtResource("2_frames")
+animation = &"walk"
+autoplay = "walk"
+offset = Vector2(0, -6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("CircleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 2
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_hurtbox")
+
+[node name="ProjectileSpawn" type="Marker2D" parent="."]
+position = Vector2(0, -8)

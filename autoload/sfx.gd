@@ -9,14 +9,13 @@ const busName=&"sfx"
 
 # volumeDb trim, pitchJitter 0.05 = +/-5%, maxVoices before oldest gets cut
 const sounds := {
-	"playerShoot":{"volumeDb":-6.0, "pitchJitter":0.06,"maxVoices":4},
 	"playerRoll": {"volumeDb":0.0,"pitchJitter": 0.05, "maxVoices":1},
 	"playerHurt":{"volumeDb": 0.0, "pitchJitter":0.04,"maxVoices": 1},
 	"playerDeath":  {"volumeDb":0.0,"pitchJitter":0.0, "maxVoices":1},
 	"levelUp": {"volumeDb": 0.0, "pitchJitter": 0.0, "maxVoices": 1},
 	"menuClick": {"volumeDb": -3.0, "pitchJitter": 0.02, "maxVoices": 2},
 	"enemyShoot":{"volumeDb":-6.0,"pitchJitter":0.06, "maxVoices":4},
-	"enemyHit": {"volumeDb": -3.0, "pitchJitter":0.08,"maxVoices":4},
+	"enemyHit": {"volumeDb": -3.0, "pitchJitter":0.08,"maxVoices":6},
 	"enemyDeath":{"volumeDb":0.0, "pitchJitter": 0.05,"maxVoices":3},
 	"demonessDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},
 	"swarmerDeath": {"volumeDb": 0.0, "pitchJitter": 0.05, "maxVoices": 3},

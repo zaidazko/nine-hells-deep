@@ -11,6 +11,9 @@ const HEAVEN_BEAM_SCENE := preload("res://projectiles/heaven_beam.tscn")
 const SLASH_SCENE := preload("res://abilities/slash.tscn")
 const SHIELD_AURA_SCRIPT := preload("res://player/shield_aura.gd")
 const HALO_SHARDS_SCRIPT := preload("res://player/halo_shards.gd")
+const CINDER_AURA_SCRIPT := preload("res://abilities/cinder_aura.gd")
+const BONE_DART_SCRIPT := preload("res://projectiles/bone_dart.gd")
+const SEEKING_SHARD_SCRIPT := preload("res://projectiles/seeking_shard.gd")
 const LEVELING := preload("res://levels/leveling.gd")
 const DEFAULT_SPREAD_DEGREES := 10.0
 ## Tiny stagger so pellets read as a messy blast, not one sprite.
@@ -106,6 +109,14 @@ var _step_distance: float = 0.0
 var _step_side: float = 1.0
 var _shield_aura: Node2D
 var _halo_shards: Node2D
+var _cinder_aura: Node2D
+var bone_dart_interval := 0.0
+var bone_dart_damage := 0.0
+var bone_dart_count := 0
+var seeking_shard_interval := 0.0
+var seeking_shard_damage := 0.0
+var _bone_dart_clock := 0.0
+var _seeking_shard_clock := 0.0
 var _camera_shake_tween: Tween
 
 
@@ -188,6 +199,7 @@ func _physics_process(delta: float) -> void:
 		facing_direction = aim_direction.normalized()
 
 	_process_shooting(delta)
+	_tick_passive_rares(delta)
 	_rare_cooldown_remaining = maxf(_rare_cooldown_remaining - delta, 0.0)
 	if Input.is_action_just_pressed("slash"):
 		_try_active_rare()
@@ -238,6 +250,7 @@ func unlock_rare(id: String) -> void:
 
 
 func clear_rare() -> void:
+	# Active rare slot only — stacked passives stay until removed individually.
 	active_rare_id = ""
 	has_slash = false
 	slash_damage_multiplier = 1.0
@@ -250,6 +263,127 @@ func clear_rare() -> void:
 		_shield_time_remaining = 0.0
 		_apply_shield_visual(false)
 		_restore_hurtbox_if_clear()
+
+
+func set_cinder_aura(aura_radius: float, aura_damage: float) -> void:
+	if _cinder_aura == null:
+		_cinder_aura = CINDER_AURA_SCRIPT.new()
+		_cinder_aura.name = "CinderAura"
+		_cinder_aura.position = Vector2(0, 4)
+		add_child(_cinder_aura)
+	_cinder_aura.call("configure", aura_radius, aura_damage, self)
+
+
+func set_bone_darts(interval: float, dart_damage: float, count_per_side: int) -> void:
+	bone_dart_interval = maxf(interval, 0.15)
+	bone_dart_damage = maxf(dart_damage, 0.1)
+	bone_dart_count = maxi(count_per_side, 1)
+	_bone_dart_clock = minf(_bone_dart_clock, bone_dart_interval)
+
+
+func set_seeking_shard(shard_damage: float, interval: float) -> void:
+	seeking_shard_damage = maxf(shard_damage, 0.1)
+	seeking_shard_interval = maxf(interval, 0.1)
+	_seeking_shard_clock = minf(_seeking_shard_clock, seeking_shard_interval)
+
+
+func clear_cinder_aura() -> void:
+	if _cinder_aura != null and is_instance_valid(_cinder_aura):
+		_cinder_aura.call("clear")
+		_cinder_aura.queue_free()
+	_cinder_aura = null
+
+
+func clear_bone_darts() -> void:
+	bone_dart_interval = 0.0
+	bone_dart_damage = 0.0
+	bone_dart_count = 0
+	_bone_dart_clock = 0.0
+
+
+func clear_seeking_shard() -> void:
+	seeking_shard_interval = 0.0
+	seeking_shard_damage = 0.0
+	_seeking_shard_clock = 0.0
+
+
+func _tick_passive_rares(delta: float) -> void:
+	if _is_dead:
+		return
+	if bone_dart_interval > 0.0:
+		_bone_dart_clock += delta
+		if _bone_dart_clock >= bone_dart_interval:
+			_bone_dart_clock = 0.0
+			_fire_bone_darts()
+	if seeking_shard_interval > 0.0:
+		_seeking_shard_clock += delta
+		if _seeking_shard_clock >= seeking_shard_interval and _fire_seeking_shard():
+			_seeking_shard_clock = 0.0
+
+
+func _combat_parent() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	if tree.current_scene != null:
+		return tree.current_scene
+	return tree.root
+
+
+func _fire_bone_darts() -> void:
+	var parent := _combat_parent()
+	if parent == null:
+		return
+	# Aim with the mouse (facing_direction); fall back to move if somehow unset.
+	var aim := facing_direction
+	if aim.is_zero_approx():
+		aim = last_move_direction
+	if aim.is_zero_approx():
+		aim = Vector2.RIGHT
+	aim = aim.normalized()
+	var dealt := bone_dart_damage * damageMultiplier
+	# Same projectile count as the old left/right volley, fanned around aim.
+	var total := maxi(bone_dart_count * 2, 1)
+	for i in total:
+		var t := 0.5 if total == 1 else float(i) / float(total - 1)
+		var yaw := lerpf(-0.28, 0.28, t) + randf_range(-0.05, 0.05)
+		var dir: Vector2 = aim.rotated(yaw).normalized()
+		var dart: Area2D = BONE_DART_SCRIPT.new()
+		parent.add_child(dart)
+		dart.global_position = global_position + dir * 10.0
+		dart.call("setup", dir, dealt)
+
+
+func _fire_seeking_shard() -> bool:
+	var parent := _combat_parent()
+	if parent == null:
+		return false
+	var target := _nearest_enemy(260.0)
+	if target == null:
+		return false
+	var start_dir := facing_direction
+	if start_dir.is_zero_approx():
+		start_dir = (target.global_position - global_position).normalized()
+	var shard: Area2D = SEEKING_SHARD_SCRIPT.new()
+	parent.add_child(shard)
+	shard.global_position = global_position + start_dir * 8.0
+	shard.call("setup", start_dir, seeking_shard_damage * damageMultiplier, target)
+	return true
+
+
+func _nearest_enemy(max_range: float) -> Node2D:
+	var best: Node2D = null
+	var best_dist := max_range
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy):
+			continue
+		if "current_health" in enemy and float(enemy.current_health) <= 0.0:
+			continue
+		var dist := global_position.distance_to(enemy.global_position)
+		if dist < best_dist:
+			best_dist = dist
+			best = enemy
+	return best
 
 
 func add_coins(amount: int) -> void:
@@ -643,7 +777,6 @@ func _shoot() -> void:
 			_shoot_heaven_beams(projectile_parent, muzzle_position, shot_direction, first_angle)
 
 	companion.on_shot(shot_direction)
-	sfx.play("playerShoot")
 
 
 func _shoot_shotgun(projectile_parent: Node, muzzle_position: Vector2, shot_direction: Vector2) -> void:

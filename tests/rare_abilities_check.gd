@@ -70,5 +70,53 @@ func check() -> void:
 	assert(player.active_rare_id == "slash")
 	assert(leveling.upgradeLevels.bloodRegen == 1)
 
+	for id in ["cinderAura", "boneDarts", "seekingShard"]:
+		assert(leveling.upgrades.has(id))
+		assert(leveling.upgrades[id].rarity == "rare")
+		assert(leveling.upgrades[id].get("passive", false))
+		assert(leveling.is_passive_rare(id))
+
+	# Passives stack with each other and with the active rare.
+	leveling.grant("cinderAura")
+	assert(leveling.get_owned_rare() == "slash")
+	assert(player.active_rare_id == "slash")
+	assert(player.has_slash)
+	assert(player._cinder_aura != null)
+	assert(is_equal_approx(player._cinder_aura.radius, 44.0))
+	assert(is_equal_approx(player._cinder_aura.damage, 0.9))
+	assert(not leveling.would_replace_rare("cinderAura"))
+	assert(leveling.get_replaced_upgrade("boneDarts") == "")
+
+	leveling.grant("cinderAura")
+	assert(leveling.upgradeLevels.cinderAura == 2)
+	assert(is_equal_approx(player._cinder_aura.radius, 55.0))
+	assert(is_equal_approx(player._cinder_aura.damage, 1.2))
+
+	leveling.grant("boneDarts")
+	assert(leveling.upgradeLevels.has("cinderAura"))
+	assert(player._cinder_aura != null)
+	assert(leveling.get_owned_rare() == "slash")
+	assert(is_equal_approx(player.bone_dart_interval, 1.35))
+	assert(is_equal_approx(player.bone_dart_damage, 1.0))
+	assert(player.bone_dart_count == 1)
+	player._fire_bone_darts()
+	var darts := 0
+	for child in root.get_children():
+		if child.get_script() == load("res://projectiles/bone_dart.gd"):
+			darts += 1
+	assert(darts == 2)
+
+	leveling.grant("seekingShard")
+	assert(leveling.upgradeLevels.has("cinderAura"))
+	assert(leveling.upgradeLevels.has("boneDarts"))
+	assert(player.bone_dart_interval > 0.0)
+	assert(is_equal_approx(player.seeking_shard_damage, 1.5))
+	assert(is_equal_approx(player.seeking_shard_interval, 0.4167))
+	assert(leveling.get_owned_rare() == "slash")
+
+	leveling.grant("seekingShard")
+	assert(is_equal_approx(player.seeking_shard_interval, 0.3333))
+	assert(is_equal_approx(player.seeking_shard_damage, 1.8))
+
 	print("RARE ABILITIES CHECKS PASSED")
 	quit()

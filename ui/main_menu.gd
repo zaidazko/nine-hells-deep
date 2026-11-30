@@ -30,6 +30,7 @@ var dev_tools_panel: VBoxContainer
 var music_slider: HSlider
 var sfx_slider: HSlider
 var font_selector: OptionButton
+var god_mode_button: Button
 var options_back_button: Button
 var _launching := false
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_populate_font_selector()
 	_select_stage(clampi(RunState.stage_index, 0, RunState.STAGE_NAMES.size() - 1))
 	_refresh_mode_button()
+	_refresh_god_mode_button()
 	_load_volumes()
 
 	music_slider.value_changed.connect(_set_bus_volume.bind("music"))
@@ -53,6 +55,7 @@ func _ready() -> void:
 	start_button.pressed.connect(_open_run_setup)
 	options_button.pressed.connect(_open_options)
 	quit_button.pressed.connect(get_tree().quit)
+	god_mode_button.pressed.connect(_toggle_god_mode)
 	options_back_button.pressed.connect(_close_options)
 	mode_button.pressed.connect(_toggle_mode)
 	begin_run_button.pressed.connect(_begin_run)
@@ -166,6 +169,11 @@ func _build_ui() -> void:
 	font_selector = OptionButton.new()
 	font_selector.custom_minimum_size = Vector2(140, 22)
 	options_panel.add_child(font_selector)
+	god_mode_button = Button.new()
+	god_mode_button.name = "GodModeButton"
+	god_mode_button.text = "GOD MODE: OFF"
+	STONE.style_secondary(god_mode_button)
+	options_panel.add_child(STONE.wrap_framed(god_mode_button))
 	options_back_button = Button.new()
 	options_back_button.text = "BACK"
 	STONE.style_secondary(options_back_button)
@@ -314,7 +322,7 @@ func _add_slider(parent: Control) -> HSlider:
 func _focusable_controls() -> Array[Control]:
 	var list: Array[Control] = [
 		start_button, options_button, quit_button,
-		music_slider, sfx_slider, font_selector, options_back_button,
+		music_slider, sfx_slider, font_selector, god_mode_button, options_back_button,
 		mode_button, begin_run_button, setup_back_button, load_map_button,
 	]
 	list.append_array(stage_buttons)
@@ -353,6 +361,7 @@ func _close_run_setup() -> void:
 
 
 func _open_options() -> void:
+	_refresh_god_mode_button()
 	_show_panel(options_panel)
 	music_slider.grab_focus()
 
@@ -361,6 +370,17 @@ func _close_options() -> void:
 	_save_volumes()
 	_show_panel(main_panel)
 	options_button.grab_focus()
+
+
+func _toggle_god_mode() -> void:
+	RunState.set_god_mode(not RunState.god_mode)
+	_refresh_god_mode_button()
+
+
+func _refresh_god_mode_button() -> void:
+	if god_mode_button == null:
+		return
+	god_mode_button.text = "GOD MODE: ON" if RunState.god_mode else "GOD MODE: OFF"
 
 
 func _toggle_dev_tools() -> void:

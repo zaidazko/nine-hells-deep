@@ -261,18 +261,19 @@ func _refresh_rare_slot(force_icon: bool) -> void:
 		return
 
 	_rare_slot.visible = true
+	var data: Dictionary = LEVELING.upgrades.get(rare_id, {})
+	var is_passive: bool = bool(data.get("passive", false))
 	if force_icon or rare_id != _shown_rare_id:
 		_shown_rare_id = rare_id
 		_apply_rare_icon(rare_id)
-		var data: Dictionary = LEVELING.upgrades.get(rare_id, {})
 		_rare_name.text = str(data.get("name", rare_id)).to_upper()
-		_rare_key.text = "RMB"
+		_rare_key.text = "AUTO" if is_passive else "RMB"
 
 	var shield_left: float = float(_player.call("get_shield_time_remaining"))
 	var cd_left: float = float(_player.call("get_rare_cooldown_remaining"))
 	var cd_total: float = float(_player.get("rare_cooldown"))
 
-	if shield_left > 0.0:
+	if shield_left > 0.0 or is_passive:
 		_rare_overlay.size.y = 0.0
 		_rare_status.text = "ON"
 		_rare_status.add_theme_color_override("font_color", Color(0.75, 1.0, 1.0))

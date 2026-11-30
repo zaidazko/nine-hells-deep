@@ -87,12 +87,11 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback
 	_play_hit_flash()
 	_apply_knockback(hit_direction, knockback_strength)
 	_request_hit_pause()
+	sfx.play("enemyHit", global_position)
 
 	if current_health <= 0.0:
 		_clear_stun()
 		_die()
-	else:
-		sfx.play("enemyHit", global_position)
 	if counts_for_shock:
 		if not is_instance_valid(_player):
 			_player = get_tree().get_first_node_in_group("player") as Node2D
@@ -233,14 +232,14 @@ func _apply_damage(amount: float) -> void:
 	current_health = maxf(current_health - amount, 0.0)
 
 
-func _spawn_damage_number(amount: float) -> void:
+func _spawn_damage_number(amount: float, is_crit: bool = false) -> void:
 	var parent := get_tree().current_scene
 	if parent == null or amount <= 0.0:
 		return
 	var marker := DAMAGE_NUMBER_SCENE.instantiate() as Node2D
 	parent.add_child(marker)
 	marker.global_position = global_position + Vector2(0.0, -8.0)
-	marker.call("setup", amount)
+	marker.call("setup", amount, is_crit)
 
 
 func _play_hit_flash() -> void:

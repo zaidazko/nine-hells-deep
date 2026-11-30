@@ -4,6 +4,11 @@ extends Node2D
 
 const RISE_PIXELS := 16.0
 const DURATION := 0.4
+const COLOR_WHITE := Color(1, 1, 1, 1)
+const COLOR_YELLOW := Color(1.0, 0.92, 0.2, 1)
+const COLOR_ORANGE := Color(1.0, 0.55, 0.12, 1)
+const COLOR_RED := Color(1.0, 0.22, 0.18, 1)
+const COLOR_CRIT := Color(0.35, 0.75, 1.0, 1)
 
 @onready var label: Label = $Label
 
@@ -13,10 +18,11 @@ func _ready() -> void:
 	z_index = 80
 
 
-func setup(amount: float) -> void:
+func setup(amount: float, is_crit: bool = false) -> void:
 	if not is_node_ready():
 		await ready
 	label.text = _format_amount(amount)
+	label.add_theme_color_override("font_color", _color_for_amount(amount, is_crit))
 	label.reset_size()
 	label.position = -label.size * 0.5 + Vector2(randf_range(-3.0, 3.0), randf_range(-6.0, -2.0))
 
@@ -26,6 +32,18 @@ func setup(amount: float) -> void:
 	tween.tween_property(self, "global_position:y", start_y - RISE_PIXELS, DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "modulate:a", 0.0, DURATION).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(queue_free)
+
+
+func _color_for_amount(amount: float, is_crit: bool) -> Color:
+	if is_crit:
+		return COLOR_CRIT
+	if amount < 2.5:
+		return COLOR_WHITE
+	if amount < 5.0:
+		return COLOR_YELLOW
+	if amount < 7.5:
+		return COLOR_ORANGE
+	return COLOR_RED
 
 
 func _format_amount(amount: float) -> String:

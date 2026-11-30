@@ -15,6 +15,7 @@ const MUSIC_DUCK_LINEAR := 0.18
 @onready var music_slider: HSlider = $Center/Content/OptionsPanel/MusicSlider
 @onready var sfx_slider: HSlider = $Center/Content/OptionsPanel/SfxSlider
 @onready var font_selector: OptionButton = $Center/Content/OptionsPanel/FontSelector
+@onready var god_mode_button: Button = $Center/Content/OptionsPanel/GodModeButton
 @onready var back_button: Button = $Center/Content/OptionsPanel/BackButton
 
 var _previous_mouse_mode := Input.MOUSE_MODE_HIDDEN
@@ -29,6 +30,7 @@ func _ready() -> void:
 	UiFonts.font_changed.connect(_on_ui_font_changed)
 	_populate_font_selector()
 	_load_volumes()
+	_refresh_god_mode_button()
 	music_slider.value_changed.connect(_set_bus_volume.bind("music"))
 	sfx_slider.value_changed.connect(_set_bus_volume.bind("sfx"))
 	font_selector.item_selected.connect(_on_font_selected)
@@ -37,11 +39,12 @@ func _ready() -> void:
 	restart_button.pressed.connect(_restart_game)
 	options_button.pressed.connect(_open_options)
 	main_menu_button.pressed.connect(_return_to_main_menu)
+	god_mode_button.pressed.connect(_toggle_god_mode)
 	back_button.pressed.connect(_close_options)
 
 	for control: Control in [
 		resume_button, restart_button, options_button, main_menu_button,
-		music_slider, sfx_slider, font_selector, back_button,
+		music_slider, sfx_slider, font_selector, god_mode_button, back_button,
 	]:
 		control.mouse_entered.connect(control.grab_focus)
 
@@ -104,6 +107,7 @@ func _resume_game() -> void:
 
 
 func _open_options() -> void:
+	_refresh_god_mode_button()
 	main_panel.hide()
 	options_panel.show()
 	music_slider.grab_focus()
@@ -114,6 +118,15 @@ func _close_options() -> void:
 	options_panel.hide()
 	main_panel.show()
 	options_button.grab_focus()
+
+
+func _toggle_god_mode() -> void:
+	RunState.set_god_mode(not RunState.god_mode)
+	_refresh_god_mode_button()
+
+
+func _refresh_god_mode_button() -> void:
+	god_mode_button.text = "GOD MODE: ON" if RunState.god_mode else "GOD MODE: OFF"
 
 
 func _restart_game() -> void:

@@ -193,15 +193,15 @@ func _build_scene() -> Node2D:
 	waves.set_script(load(WAVE_SCRIPT))
 	waves.set("map_tier", 1)
 	waves.set("spawn_rect", wave_rect.grow(-48.0))
-	# Same timed survival pressure as Limbo (5:00, ramping off-camera spawns).
+	# Timed surround pressure: denser than Limbo's open, with orc-weight packs.
 	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
 	waves.set("level_duration", 90.0)
-	waves.set("max_alive_start", 30)
-	waves.set("max_alive_end", 80)
-	waves.set("spawn_batch_start", 2)
-	waves.set("spawn_batch_end", 6)
-	waves.set("spawn_interval_start", 1.0)
-	waves.set("spawn_interval_end", 0.1)
+	waves.set("max_alive_start", 48)
+	waves.set("max_alive_end", 70)
+	waves.set("spawn_batch_start", 5)
+	waves.set("spawn_batch_end", 8)
+	waves.set("spawn_interval_start", 0.45)
+	waves.set("spawn_interval_end", 0.18)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

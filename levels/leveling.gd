@@ -14,7 +14,7 @@ const GLOBAL_XP_RATE := 0.552 # was 0.92; 40% slower leveling
 const BLOOD_REGEN_INTERVAL := 10.0
 
 # Fallback / docs; live rolls use rarity_weights() by player level.
-const rarityWeights := {"common": 60, "rare": 10, "epic": 25, "legendary": 5}
+const rarityWeights := {"common": 40, "rare": 35, "epic": 20, "legendary": 5}
 ## Taking one removes the other (confirm UI in level-up).
 const EXCLUSIVE_PAIRS := {
 	"splitGaze": "shotgun",
@@ -66,6 +66,19 @@ const upgrades := {
 	"guardianShield":{"name":"Guardian Shield", "rarity":"rare", "values":[[2.0,30.0],[3.0,29.0],[4.0,28.0],[5.0,27.0],[6.0,26.0]],
 		"icon_color":"Green", "icon_index":3,
 		"text":["right click nullify 2s, 30s cd","right click nullify 3s, 29s cd","right click nullify 4s, 28s cd","right click nullify 5s, 27s cd","right click nullify 6s, 26s cd"]},
+	"cinderAura":{"name":"Cinder Aura", "rarity":"rare", "passive":true,
+		"values":[[44.0,0.9],[55.0,1.2],[68.75,1.5],[85.94,1.8],[107.42,2.2]],
+		"icon_color":"Red", "icon_index":5,
+		"text":["ember aura burns nearby foes","+25% aura size, hotter","+25% aura size, hotter","+25% aura size, hotter","+25% aura size, blazing"]},
+	"boneDarts":{"name":"Bone Darts", "rarity":"rare", "passive":true,
+		"values":[[1.35,1.0,1],[1.15,1.2,1],[1.0,1.4,1],[0.85,1.5,2],[0.7,1.8,2]],
+		"icon_color":"White", "icon_index":4,
+		"text":["auto bone darts toward aim","faster bone darts","faster, sharper darts","wider dart volley","rapid bone dart volleys"]},
+	# Interval = (1.25/3) / rate_mult; rank 1 is 3x old cadence. Rate mults: 1, 1.25, 1.5, 1.75, 2.25.
+	"seekingShard":{"name":"Seeking Shard", "rarity":"rare", "passive":true,
+		"values":[[1.5,0.4167],[1.8,0.3333],[2.1,0.2778],[2.4,0.2381],[2.8,0.1852]],
+		"icon_color":"Blue", "icon_index":9,
+		"text":["auto shard seeks nearest foe","+damage, 1.25x fire rate","+damage, 1.5x fire rate","+damage, 1.75x fire rate","+damage, 2.25x fire rate"]},
 	"bloodRegen": {"name":"Blood Regen", "rarity":"epic", "values":[1.0,2.0,3.0,4.0],
 		"icon_color":"Red", "icon_index":12,
 		"text":["heal 1 hp every 10s","heal 2 hp every 10s","heal 3 hp every 10s","heal 4 hp every 10s"]},
@@ -144,17 +157,30 @@ func xpNeeded()->int:
 
 
 func rarity_weights() -> Dictionary:
-	# Bands from design pass; rare/legendary trimmed vs draft so commons stay the bulk of offers.
-	# Guaranteed epic is delayed so early swarm stages stay tense.
-	if level <= 5:
+	# 1-3 common only; 4-11 common/rare; 12-24 adds epic; 25+ opens legendary.
+	# Level 8 / 18 force that tier onto every card. Past 40, each level moves
+	# 1pt common→epic and 1pt rare→legendary (floored at 0).
+	if level <= 3:
 		return {"common": 100}
-	if level <= 15:
-		return {"common": 70, "rare": 8, "epic": 22}
-	if level <= 24:
-		return {"common": 55, "rare": 8, "epic": 30, "legendary": 7}
-	if level == 25:
+	if level == 8:
+		return {"rare": 100}
+	if level <= 11:
+		return {"common": 65, "rare": 35}
+	if level == 18:
 		return {"epic": 100}
-	return {"common": 55, "rare": 6, "epic": 30, "legendary": 9}
+	if level <= 24:
+		return {"common": 50, "rare": 35, "epic": 15}
+	if level <= 40:
+		return {"common": 40, "rare": 35, "epic": 20, "legendary": 5}
+	var shift := level - 40
+	var common_take := mini(shift, 40)
+	var rare_take := mini(shift, 35)
+	return {
+		"common": 40 - common_take,
+		"rare": 35 - rare_take,
+		"epic": 20 + common_take,
+		"legendary": 5 + rare_take,
+	}
 
 
 func dropXp(at: Vector2, amount:int = 1)->void:
@@ -235,10 +261,18 @@ func offerChoices()->void:
 	choicesReady.emit(choices)
 
 
+func is_passive_rare(id: String) -> bool:
+	return bool(upgrades.get(id, {}).get("passive", false))
+
+
 func get_owned_rare() -> String:
+	# Active rares only — passives stack and never occupy this slot.
 	for id in upgradeLevels:
-		if upgrades[id].rarity == "rare" and upgradeLevels[id] > 0:
-			return id
+		if upgrades[id].rarity != "rare" or upgradeLevels[id] <= 0:
+			continue
+		if is_passive_rare(id):
+			continue
+		return id
 	return ""
 
 
@@ -247,7 +281,7 @@ func exclusive_partner(id: String) -> String:
 
 
 func get_replaced_upgrade(id: String) -> String:
-	if upgrades[id].rarity == "rare":
+	if upgrades[id].rarity == "rare" and not is_passive_rare(id):
 		var owned_rare := get_owned_rare()
 		if owned_rare != "" and owned_rare != id:
 			return owned_rare
@@ -258,7 +292,7 @@ func get_replaced_upgrade(id: String) -> String:
 
 
 func would_replace_rare(id: String) -> bool:
-	if upgrades[id].rarity != "rare":
+	if upgrades[id].rarity != "rare" or is_passive_rare(id):
 		return false
 	var owned := get_owned_rare()
 	return owned != "" and owned != id
@@ -286,6 +320,15 @@ func _clear_upgrade_effects(id: String) -> void:
 		"slash", "emergencyHeal", "guardianShield":
 			if player.has_method("clear_rare"):
 				player.clear_rare()
+		"cinderAura":
+			if player.has_method("clear_cinder_aura"):
+				player.clear_cinder_aura()
+		"boneDarts":
+			if player.has_method("clear_bone_darts"):
+				player.clear_bone_darts()
+		"seekingShard":
+			if player.has_method("clear_seeking_shard"):
+				player.clear_seeking_shard()
 		"splitGaze":
 			player.projectile_count = 1
 			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES
@@ -367,6 +410,12 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.guardian_shield_duration = value[0]
 			player.rare_cooldown = value[1]
 			player.unlock_rare("guardianShield")
+		"cinderAura":
+			player.set_cinder_aura(float(value[0]), float(value[1]))
+		"boneDarts":
+			player.set_bone_darts(float(value[0]), float(value[1]), int(value[2]))
+		"seekingShard":
+			player.set_seeking_shard(float(value[0]), float(value[1]))
 		"bloodRegen":
 			regenTimer = 0.0
 		"electricShock":

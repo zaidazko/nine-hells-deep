@@ -18,17 +18,27 @@ const STAGE_NAMES := [
 	"HERESY", "VIOLENCE", "FRAUD", "TREACHERY",
 ]
 const SHOP_PATH := "res://levels/shop/shop_area.tscn"
+const SETTINGS_PATH := "user://settings.cfg"
+const GAMEPLAY_SECTION := "gameplay"
 ## Testing-mode overrides (Normal leaves authored values alone).
 const TESTING_LEVEL_DURATION := 45.0 # Half of normal 90s survival stages.
 const TESTING_XP_MULT := 1.495 # was 1.3; +15%
 const TESTING_START_HEALTH := 8.0
+const GOD_MODE_HEALTH := 100.0
+const BASE_HEALTH := 5.0
 
 var stage_index := 0
 var testing_mode := false
+## Persistent cheat: 100 max/current HP while on; restores to base 5 when off.
+var god_mode := false
 var has_pending_restore := false
 var _snapshot := {}
 ## True between beating a stage and walking out of the shop's door.
 var in_shop := false
+
+
+func _ready() -> void:
+	load_god_mode()
 
 
 func begin_run(new_stage_index: int = 0) -> void:
@@ -82,11 +92,57 @@ func timed_level_duration(authored: float) -> float:
 	return TESTING_LEVEL_DURATION if testing_mode else authored
 
 
-func apply_starting_health(player: Node) -> void:
-	if not testing_mode or player == null:
+func load_god_mode() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	god_mode = bool(config.get_value(GAMEPLAY_SECTION, "god_mode", false))
+
+
+func save_god_mode() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value(GAMEPLAY_SECTION, "god_mode", god_mode)
+	config.save(SETTINGS_PATH)
+
+
+func set_god_mode(enabled: bool) -> void:
+	god_mode = enabled
+	save_god_mode()
+	apply_god_mode_health(_find_live_player())
+
+
+## On: 100/100. Off mid-run: hard reset to base 5/5. No-op if player is missing.
+func apply_god_mode_health(player: Node) -> void:
+	if player == null:
 		return
-	player.max_health = TESTING_START_HEALTH
-	player.current_health = TESTING_START_HEALTH
+	if god_mode:
+		player.max_health = GOD_MODE_HEALTH
+		player.current_health = GOD_MODE_HEALTH
+	else:
+		player.max_health = BASE_HEALTH
+		player.current_health = BASE_HEALTH
+	if player.has_signal("health_changed"):
+		player.health_changed.emit(player.current_health, player.max_health)
+
+
+func _find_live_player() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	return tree.get_first_node_in_group("player")
+
+
+func apply_starting_health(player: Node) -> void:
+	if player == null:
+		return
+	if god_mode:
+		player.max_health = GOD_MODE_HEALTH
+		player.current_health = GOD_MODE_HEALTH
+	elif testing_mode:
+		player.max_health = TESTING_START_HEALTH
+		player.current_health = TESTING_START_HEALTH
+	else:
+		return
 	if player.has_signal("health_changed"):
 		player.health_changed.emit(player.current_health, player.max_health)
 
@@ -159,6 +215,10 @@ func restore(leveling: Node, player: Node) -> void:
 	player.current_health = float(_snapshot.get("current_health", player.current_health))
 	player.coins = int(_snapshot.get("coins", 0))
 	player.has_second_chance = bool(_snapshot.get("has_second_chance", false))
+	# God mode overrides restored HP so the setting stays authoritative across shops.
+	if god_mode:
+		player.max_health = GOD_MODE_HEALTH
+		player.current_health = GOD_MODE_HEALTH
 	player.health_changed.emit(player.current_health, player.max_health)
 	player.coins_changed.emit(player.coins)
 	leveling.xpChanged.emit(leveling.xp, leveling.xpNeeded(), leveling.level)

@@ -16,6 +16,10 @@ const ENEMIES := {
 	"Hellbat": preload("res://enemies/hellbat.tscn"),
 	"Warlock": preload("res://enemies/warlock.tscn"),
 	"Werebear": preload("res://enemies/werebear.tscn"),
+	"Werewolf": preload("res://enemies/werewolf.tscn"),
+	"Greatsword Skeleton": preload("res://enemies/greatsword_skeleton.tscn"),
+	"Armored Skeleton": preload("res://enemies/armored_skeleton.tscn"),
+	"Elite Orc": preload("res://enemies/elite_orc.tscn"),
 	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 }
@@ -37,26 +41,31 @@ const PROFILES := [
 		},
 	},
 	{
+		# Lust: mostly orcs, some hellhounds; werewolves / elite orcs as rare strongs.
 		"common": {
-			"Swarmer": 35.0, "Skeleton Archer": 25.0, "Demoness": 22.0,
+			"Orc": 75.0, "Hellhound": 25.0,
 		},
-		"strong": {"Warlock": 5.0, "Hellbat": 5.0, "Werebear": 4.0},
+		"strong": {"Werewolf": 4.0, "Elite Orc": 3.0},
 	},
 	{
 		"common": {
-			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
-			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+			"Slime": 14.0, "Orc": 12.0, "Skeleton Archer": 12.0,
+			"Demoness": 10.0, "Hellhound": 9.0, "Warlock": 7.0, "Hellbat": 7.0,
+			"Armored Skeleton": 8.0,
 		},
-		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+		"strong": {
+			"Flame Golem": 4.0, "Werebear": 4.0, "Orc Rider": 4.0,
+			"Greatsword Skeleton": 4.0, "Werewolf": 3.0, "Elite Orc": 3.0,
+		},
 	},
-	# Gluttony (Lust pool)
+	# Gluttony: melee only — orcs + werewolves, greatsword summoner as the strong.
 	{
 		"common": {
-			"Swarmer": 35.0, "Skeleton Archer": 25.0, "Demoness": 22.0,
+			"Orc": 65.0, "Werewolf": 30.0,
 		},
-		"strong": {"Warlock": 5.0, "Hellbat": 5.0, "Werebear": 4.0},
+		"strong": {"Greatsword Skeleton": 5.0},
 	},
-	# Greed (Lust pool)
+	# Greed (legacy Lust-style pool until retuned)
 	{
 		"common": {
 			"Swarmer": 35.0, "Skeleton Archer": 25.0, "Demoness": 22.0,
@@ -277,8 +286,14 @@ func _spawn_batch() -> void:
 		count = mini(_current_batch(), room)
 	else:
 		count = mini(spawn_batch, mini(room, kill_target - kills - living))
+	# Spread this batch around the player so pressure comes from every side.
+	var base_yaw := _rng.randf() * TAU
 	for i in count:
-		var point := _spawn_position()
+		var slot_angle := base_yaw + TAU * float(i) / float(maxi(count, 1))
+		var point := _spawn_position(slot_angle)
+		if not point.is_finite():
+			# Slot blocked; try a free random ring point before giving up on the batch.
+			point = _spawn_position()
 		if not point.is_finite():
 			break # Retry later rather than spawning inside obstacles / on-screen.
 		_spawn_enemy(pick_enemy(), point)
@@ -322,7 +337,7 @@ func _spawn_direction(pole: float) -> Vector2:
 	return (axis * pole * cos(yaw) + perp * sin(yaw)).normalized()
 
 
-func _spawn_position() -> Vector2:
+func _spawn_position(preferred_angle: float = NAN) -> Vector2:
 	var camera := _player.get_viewport().get_camera_2d()
 	var half_view := _player.get_viewport_rect().size * 0.5
 	if camera != null:
@@ -331,11 +346,19 @@ func _spawn_position() -> Vector2:
 	var visible_rect := Rect2(center - half_view, half_view * 2).grow(24)
 	var radius := maxf(half_view.x, half_view.y) + spawn_ring_margin
 	var attempts := spawn_ring_attempts if is_timed_mode() else 64
+	var use_slot := preferred_angle == preferred_angle # false when NAN
 	var pole := _pick_spawn_pole() if spawn_axis != Vector2.ZERO and spawn_axis_strength > 0.0 else 1.0
 	for attempt in attempts:
 		var candidate: Vector2
 		if is_timed_mode() or attempt < attempts / 2:
-			candidate = _player.global_position + _spawn_direction(pole) * _rng.randf_range(radius, radius + spawn_ring_depth)
+			var direction: Vector2
+			if use_slot and attempt < attempts / 2:
+				# Keep each batch member on its surround slot, with light jitter.
+				var jitter := deg_to_rad(_rng.randf_range(-22.0, 22.0))
+				direction = Vector2.RIGHT.rotated(preferred_angle + jitter)
+			else:
+				direction = _spawn_direction(pole)
+			candidate = _player.global_position + direction * _rng.randf_range(radius, radius + spawn_ring_depth)
 		else:
 			# Kill-target maps may fall back to authored spawn bounds.
 			candidate = Vector2(
