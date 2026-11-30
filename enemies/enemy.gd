@@ -16,6 +16,8 @@ const COIN_SCENE := preload("res://pickups/coin.tscn")
 @export var knockback_decay: float = 450.0
 @export var hit_pause_duration: float = 0.0
 @export var death_sound: String = "enemyDeath"
+## Bosses / unique enemies stay put when the wave controller recycles distant trash.
+@export var exclude_from_recycle := false
 ## VS-style cloud movement: speed noise, soft aim offsets, neighbor separation.
 @export var flocking_enabled := true
 @export_range(0.0, 0.5, 0.01) var speed_variance := 0.18

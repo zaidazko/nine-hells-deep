@@ -16,6 +16,7 @@ func setup(summoner: Node, tint: Color = Color(0.85, 0.82, 0.75)) -> void:
 	_drop_xp_on_death = false
 	coin_drop_chance = 0.0
 	xpValue = 0
+	exclude_from_recycle = true
 
 
 func _ready() -> void:

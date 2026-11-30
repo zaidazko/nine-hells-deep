@@ -278,14 +278,27 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func spawn_enemy(index: int, count: int, at: Vector2) -> void:
+	const GLOBAL_MAX := 300
 	var packed: PackedScene = ENEMIES.values()[index]
-	for i in count:
+	var alive := 0
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(node) and not node.is_queued_for_deletion():
+			if "current_health" in node and float(node.current_health) <= 0.0:
+				continue
+			alive += 1
+	var room := maxi(0, GLOBAL_MAX - alive)
+	var spawned := 0
+	for i in mini(count, room):
 		var enemy := packed.instantiate() as CharacterBody2D
-		var offset := Vector2.RIGHT.rotated(TAU * i / count) * (24.0 if count > 1 else 0.0)
+		var offset := Vector2.RIGHT.rotated(TAU * i / maxi(count, 1)) * (24.0 if count > 1 else 0.0)
 		enemy.position = (at + offset).clamp(Vector2.ONE * (-HALF_SIZE + 48), Vector2.ONE * (HALF_SIZE - 48))
 		enemy.detection_range = INF
 		add_child(enemy)
-	status.text = "Spawned %d %s. Tab to resume." % [count, ENEMIES.keys()[index]]
+		spawned += 1
+	if spawned < count:
+		status.text = "Spawned %d/%d %s (cap %d). Tab to resume." % [spawned, count, ENEMIES.keys()[index], GLOBAL_MAX]
+	else:
+		status.text = "Spawned %d %s. Tab to resume." % [spawned, ENEMIES.keys()[index]]
 
 
 func clear_arena() -> void:

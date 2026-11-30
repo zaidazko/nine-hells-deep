@@ -28,6 +28,7 @@ xpValue = 0
 movement_speed = 40.0
 projectile_scene = ExtResource("5_orb")
 hit_pause_duration = 0.00
+exclude_from_recycle = true
 
 [node name="Shadow" type="Sprite2D" parent="."]
 position = Vector2(0, 1)

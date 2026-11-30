@@ -118,7 +118,9 @@ const PROFILES := [
 ## Survival length when win_mode is SURVIVE_TIME.
 @export_range(30.0, 1800.0, 1.0) var level_duration := 90.0
 @export_range(1, 1000, 1) var max_alive_start := 300
-@export_range(1, 1000, 1) var max_alive_end := 500
+@export_range(1, 1000, 1) var max_alive_end := 300
+## Hard ceiling on active enemies (tracked + untracked + pending spawns).
+@export_range(1, 1000, 1) var global_max_enemies := 300
 @export_range(1, 80, 1) var spawn_batch_start := 18
 @export_range(1, 80, 1) var spawn_batch_end := 40
 @export_range(0.1, 10.0, 0.1) var spawn_interval_start := 0.35
@@ -142,21 +144,44 @@ const PROFILES := [
 @export_range(0.0, 160.0, 1.0) var spawn_min_separation := 0.0
 ## Multiplies spawned enemies' movement_speed (and dash/pounce speeds).
 @export_range(0.05, 3.0, 0.05) var enemy_speed_multiplier := 0.2
+## Extra health scale for every enemy spawned on this map (stacks with RunState stage scaling).
+@export_range(0.05, 10.0, 0.05) var enemy_health_multiplier := 1.0
+## Optional per-type health scale on top of enemy_health_multiplier. Keys match ENEMIES ids.
+@export var enemy_health_by_type: Dictionary = {}
 ## Difficulty increases at 30%, 60%, and 90% of kill target (or level duration).
 @export_range(0.05, 1.0, 0.05) var difficulty_step := 0.3
 @export_range(1.0, 3.0, 0.1) var strong_chance_multiplier := 1.5
 @export var spawn_rect := Rect2(32, 32, 3136, 3136)
 
+@export_group("Enemy Recycling")
+## Extra padding beyond the camera rect before an enemy is considered off-screen.
+@export_range(0.0, 256.0, 1.0) var camera_safety_margin := 48.0
+## Must be farther than max recycle spawn distance to avoid thrashing.
+@export_range(64.0, 2000.0, 1.0) var min_despawn_distance := 560.0
+@export_range(64.0, 2000.0, 1.0) var min_spawn_distance := 280.0
+@export_range(64.0, 2000.0, 1.0) var max_spawn_distance := 380.0
+@export_range(0.1, 5.0, 0.05) var recycle_interval := 0.5
+@export_range(0, 64, 1) var max_recycled_per_check := 12
+@export var recycle_debug := false
+
 var kills := 0
 var completed := false
 var _started := false
 var _spawn_clock := 0.0
+var _recycle_clock := 0.0
 var _run_time := 0.0
 var _player: Node2D
 var _living: Dictionary = {}
+## Reserved slots for in-flight spawn attempts so concurrent batches can't overshoot.
+var _pending_spawns := 0
 var _shape: RectangleShape2D
 var _rng := RandomNumberGenerator.new()
 var _spawn_pole := 1.0
+var _recycle_total := 0
+var _recycle_last_batch := 0
+var _debug_label: Label
+## Cached during a spawn batch so we don't rescan the enemies group per instantiate.
+var _untracked_cache := -1
 
 
 func is_timed_mode() -> bool:
@@ -188,9 +213,38 @@ func _current_interval() -> float:
 
 
 func _current_max_alive() -> int:
+	var soft: int
 	if not is_timed_mode():
-		return max_alive
-	return int(round(lerpf(float(max_alive_start), float(max_alive_end), _pressure_t())))
+		soft = max_alive
+	else:
+		soft = int(round(lerpf(float(max_alive_start), float(max_alive_end), _pressure_t())))
+	return mini(soft, global_max_enemies)
+
+
+## Living wave enemies + untracked (bosses/summons) + pending spawn reservations.
+func active_enemy_count() -> int:
+	return _living.size() + _untracked_alive_count() + _pending_spawns
+
+
+func _untracked_alive_count() -> int:
+	if _untracked_cache >= 0:
+		return _untracked_cache
+	if not is_inside_tree():
+		return 0
+	var count := 0
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		if _living.has(node.get_instance_id()):
+			continue
+		if "current_health" in node and float(node.current_health) <= 0.0:
+			continue
+		count += 1
+	return count
+
+
+func _spawn_room() -> int:
+	return maxi(0, _current_max_alive() - _living.size() - _pending_spawns - _untracked_alive_count())
 
 
 func difficulty_multiplier() -> float:
@@ -267,6 +321,7 @@ func start(player: Node2D) -> void:
 	if is_timed_mode():
 		level_duration = RunState.timed_level_duration(level_duration)
 	_rng.randomize()
+	_ensure_debug_label()
 	_emit_progress()
 	_spawn_batch()
 
@@ -286,26 +341,38 @@ func _process(delta: float) -> void:
 	elif is_timed_mode():
 		# Keep the countdown smooth even between spawn ticks.
 		_emit_progress()
+	_recycle_clock += delta
+	if _recycle_clock >= recycle_interval:
+		_recycle_clock = 0.0
+		_recycle_distant_enemies()
+	_update_debug_label()
 
 
 func _spawn_batch() -> void:
 	if completed or not is_instance_valid(_player) or _player.current_health <= 0:
 		return
 	var living := _living.size()
-	var room := _current_max_alive() - living
+	var room := _spawn_room()
 	var count: int
 	if is_timed_mode():
 		count = mini(_current_batch(), room)
 	else:
 		count = mini(spawn_batch, mini(room, kill_target - kills - living))
+	if count <= 0:
+		_emit_progress()
+		return
+	# Reserve slots up front so nested / overlapping spawn requests can't exceed the cap.
+	_pending_spawns += count
+	_untracked_cache = _untracked_alive_count()
 	# Spread this batch around the player so pressure comes from every side.
 	# Formation enemies (Skeleton walls / Bat packs) consume multiple slots per roll.
 	var base_yaw := _rng.randf() * TAU
 	var batch_points: Array[Vector2] = []
 	var rolls := 0
-	while batch_points.size() < count and rolls < count:
+	var spawned := 0
+	while spawned < count and rolls < count:
 		rolls += 1
-		var remaining := count - batch_points.size()
+		var remaining := count - spawned
 		if remaining <= 0:
 			break
 		var id := pick_enemy()
@@ -314,7 +381,15 @@ func _spawn_batch() -> void:
 			break
 		for point in points:
 			batch_points.append(point)
-			_spawn_enemy(id, point)
+			if _spawn_enemy(id, point):
+				spawned += 1
+				# Convert reservation into a living slot so active_enemy_count stays accurate.
+				_pending_spawns = maxi(0, _pending_spawns - 1)
+			if spawned >= count:
+				break
+	# Release any reservations that never became living enemies.
+	_pending_spawns = maxi(0, _pending_spawns - (count - spawned))
+	_untracked_cache = -1
 	_emit_progress()
 
 
@@ -352,17 +427,22 @@ func _horizontal_side() -> float:
 	return -1.0 if _rng.randf() < 0.5 else 1.0
 
 
-func _offscreen_radius() -> Dictionary:
-	var camera := _player.get_viewport().get_camera_2d()
-	var half_view := _player.get_viewport_rect().size * 0.5
+func _camera_view() -> Dictionary:
+	var camera := _player.get_viewport().get_camera_2d() if is_instance_valid(_player) else null
+	var half_view := _player.get_viewport_rect().size * 0.5 if is_instance_valid(_player) else Vector2(224, 126)
 	if camera != null:
 		half_view /= camera.zoom
 	var center := camera.get_screen_center_position() if camera != null else _player.global_position
 	return {
 		"half_view": half_view,
-		"visible_rect": Rect2(center - half_view, half_view * 2).grow(24),
+		"center": center,
+		"visible_rect": Rect2(center - half_view, half_view * 2).grow(camera_safety_margin),
 		"radius": maxf(half_view.x, half_view.y) + spawn_ring_margin,
 	}
+
+
+func _offscreen_radius() -> Dictionary:
+	return _camera_view()
 
 
 func _try_accept_point(candidate: Vector2, batch_points: Array, sep_override: float = -1.0) -> bool:
@@ -430,11 +510,18 @@ func _bat_pack_points(n: int, batch_points: Array) -> Array[Vector2]:
 	return out
 
 
-func _spawn_enemy(id: String, at: Vector2) -> void:
+func _spawn_enemy(id: String, at: Vector2) -> bool:
+	if not ENEMIES.has(id):
+		return false
+	# Pending reservation already counts toward the hard cap; refuse if somehow over.
+	if _living.size() + _untracked_alive_count() >= global_max_enemies:
+		return false
 	var enemy := ENEMIES[id].instantiate() as CharacterBody2D
 	enemy.position = get_parent().to_local(at)
 	enemy.detection_range = INF
-	var health_mult := RunState.enemy_health_multiplier()
+	var health_mult := RunState.enemy_health_multiplier() * enemy_health_multiplier
+	if enemy_health_by_type.has(id):
+		health_mult *= float(enemy_health_by_type[id])
 	if health_mult != 1.0 and "max_health" in enemy:
 		enemy.max_health = enemy.max_health * health_mult
 		enemy.current_health = enemy.max_health
@@ -450,6 +537,7 @@ func _spawn_enemy(id: String, at: Vector2) -> void:
 	enemy.died.connect(_on_enemy_died.bind(instance), CONNECT_ONE_SHOT)
 	enemy.tree_exiting.connect(_on_enemy_removed.bind(instance), CONNECT_ONE_SHOT)
 	get_parent().add_child(enemy)
+	return true
 
 
 func _pick_spawn_pole() -> float:
@@ -522,13 +610,9 @@ func _is_spaced(point: Vector2, batch_points: Array = [], sep_override: float = 
 
 
 func _spawn_position(preferred_angle: float = NAN, batch_points: Array = []) -> Vector2:
-	var camera := _player.get_viewport().get_camera_2d()
-	var half_view := _player.get_viewport_rect().size * 0.5
-	if camera != null:
-		half_view /= camera.zoom
-	var center := camera.get_screen_center_position() if camera != null else _player.global_position
-	var visible_rect := Rect2(center - half_view, half_view * 2).grow(24)
-	var radius := maxf(half_view.x, half_view.y) + spawn_ring_margin
+	var view := _camera_view()
+	var visible_rect: Rect2 = view.visible_rect
+	var radius: float = view.radius
 	var attempts := spawn_ring_attempts if is_timed_mode() else 64
 	var use_slot := preferred_angle == preferred_angle # false when NAN
 	var pole := _pick_spawn_pole() if spawn_axis != Vector2.ZERO and spawn_axis_strength > 0.0 else 1.0
@@ -568,6 +652,129 @@ func _is_open(point: Vector2) -> bool:
 	query.transform = Transform2D(0, point)
 	query.collision_mask = 1 | 32 | 64 | 128 # World, enemies, water/lava, cover.
 	return _player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+## Relocate far, off-camera trash near the player without kills/XP/loot or health resets.
+func _recycle_distant_enemies() -> void:
+	if max_recycled_per_check <= 0 or not is_instance_valid(_player):
+		_recycle_last_batch = 0
+		return
+	var view := _camera_view()
+	var visible_rect: Rect2 = view.visible_rect
+	var player_pos := _player.global_position
+	var despawn_sq := min_despawn_distance * min_despawn_distance
+	var candidates: Array[Dictionary] = []
+	for enemy in _living.values():
+		if not _can_recycle(enemy):
+			continue
+		var pos: Vector2 = enemy.global_position
+		if visible_rect.has_point(pos):
+			continue
+		var dist_sq := player_pos.distance_squared_to(pos)
+		if dist_sq < despawn_sq:
+			continue
+		candidates.append({"enemy": enemy, "dist_sq": dist_sq})
+	if candidates.is_empty():
+		_recycle_last_batch = 0
+		return
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a.dist_sq) > float(b.dist_sq)
+	)
+	var relocated_points: Array[Vector2] = []
+	var recycled := 0
+	var limit := mini(max_recycled_per_check, candidates.size())
+	for i in limit:
+		var enemy: Node2D = candidates[i].enemy
+		if not _can_recycle(enemy):
+			continue
+		# Re-check visibility in case the camera moved during this pass.
+		if visible_rect.has_point(enemy.global_position):
+			continue
+		var point := _recycle_spawn_position(relocated_points)
+		if not point.is_finite():
+			continue
+		_relocate_enemy(enemy, point)
+		relocated_points.append(point)
+		recycled += 1
+	_recycle_last_batch = recycled
+	_recycle_total += recycled
+
+
+func _can_recycle(enemy: Node) -> bool:
+	if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+		return false
+	if "exclude_from_recycle" in enemy and bool(enemy.exclude_from_recycle):
+		return false
+	if "current_health" in enemy and float(enemy.current_health) <= 0.0:
+		return false
+	return true
+
+
+func _relocate_enemy(enemy: Node2D, global_point: Vector2) -> void:
+	# Preserve type, health, and status — only move the instance off-screen near the player.
+	enemy.global_position = global_point
+	if enemy is CharacterBody2D:
+		(enemy as CharacterBody2D).velocity = Vector2.ZERO
+	if "_knockback_velocity" in enemy:
+		enemy.set("_knockback_velocity", Vector2.ZERO)
+
+
+func _recycle_spawn_position(batch_points: Array = []) -> Vector2:
+	var view := _camera_view()
+	var visible_rect: Rect2 = view.visible_rect
+	var min_dist := maxf(min_spawn_distance, view.radius * 0.85)
+	var max_dist := maxf(max_spawn_distance, min_dist + 16.0)
+	# Prefer surround slots so recycled density stays natural around the player.
+	var base_yaw := _rng.randf() * TAU
+	var attempts := 24
+	for attempt in attempts:
+		var direction: Vector2
+		if spawn_face_aware and attempt < attempts / 2:
+			direction = Vector2.RIGHT.rotated(_face_biased_angle())
+		elif spawn_axis != Vector2.ZERO and spawn_axis_strength > 0.0 and attempt < attempts / 2:
+			direction = _spawn_direction(_pick_spawn_pole())
+		else:
+			var slot := base_yaw + TAU * float(attempt) / float(attempts)
+			direction = Vector2.RIGHT.rotated(slot + deg_to_rad(_rng.randf_range(-18.0, 18.0)))
+		var candidate := _player.global_position + direction * _rng.randf_range(min_dist, max_dist)
+		if (
+			spawn_rect.has_point(candidate)
+			and not visible_rect.has_point(candidate)
+			and _is_open(candidate)
+			and _is_spaced(candidate, batch_points)
+		):
+			return candidate
+	return Vector2(INF, INF)
+
+
+func _ensure_debug_label() -> void:
+	if not recycle_debug or _debug_label != null or not is_inside_tree():
+		return
+	_debug_label = Label.new()
+	_debug_label.name = "RecycleDebug"
+	_debug_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_debug_label.position = Vector2(8, 64)
+	_debug_label.z_index = 100
+	var layer := CanvasLayer.new()
+	layer.name = "RecycleDebugLayer"
+	layer.layer = 80
+	layer.add_child(_debug_label)
+	add_child(layer)
+
+
+func _update_debug_label() -> void:
+	if not recycle_debug:
+		return
+	_ensure_debug_label()
+	if _debug_label == null:
+		return
+	_debug_label.text = "ENEMIES %d/%d  pending %d  recycled +%d (total %d)" % [
+		active_enemy_count(),
+		global_max_enemies,
+		_pending_spawns,
+		_recycle_last_batch,
+		_recycle_total,
+	]
 
 
 func _on_enemy_died(instance: int) -> void:

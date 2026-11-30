@@ -6,10 +6,14 @@ const RISE_PIXELS := 16.0
 const DURATION := 0.4
 ## Combat math stays fractional; popups show amount * DISPLAY_SCALE.
 const DISPLAY_SCALE := 10.0
+const COLOR_GRAY := Color(0.62, 0.62, 0.66, 1)
 const COLOR_WHITE := Color(1, 1, 1, 1)
 const COLOR_YELLOW := Color(1.0, 0.92, 0.2, 1)
 const COLOR_ORANGE := Color(1.0, 0.55, 0.12, 1)
 const COLOR_RED := Color(1.0, 0.22, 0.18, 1)
+const COLOR_LIGHT_BLUE := Color(0.45, 0.82, 1.0, 1)
+const COLOR_PURPLE := Color(0.72, 0.35, 1.0, 1)
+const COLOR_PINK := Color(1.0, 0.45, 0.78, 1)
 const COLOR_CRIT := Color(0.35, 0.75, 1.0, 1)
 
 @onready var label: Label = $Label
@@ -41,13 +45,21 @@ func setup(amount: float, is_crit: bool = false) -> void:
 func _color_for_amount(displayed: float, is_crit: bool) -> Color:
 	if is_crit:
 		return COLOR_CRIT
-	if displayed < 25.0:
+	if displayed < 10.0:
+		return COLOR_GRAY
+	if displayed < 20.0:
 		return COLOR_WHITE
-	if displayed < 50.0:
+	if displayed < 30.0:
 		return COLOR_YELLOW
-	if displayed < 75.0:
+	if displayed < 40.0:
 		return COLOR_ORANGE
-	return COLOR_RED
+	if displayed < 50.0:
+		return COLOR_RED
+	if displayed < 60.0:
+		return COLOR_LIGHT_BLUE
+	if displayed < 70.0:
+		return COLOR_PURPLE
+	return COLOR_PINK
 
 
 func _format_amount(displayed: float) -> String:
