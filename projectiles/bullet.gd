@@ -17,6 +17,7 @@ var pierce := 0
 var explosive := false
 var explosion_damage_ratio := 0.0
 var shotgun_pellet := false
+var counts_for_shock := false
 var _hit_targets: Dictionary = {}
 var _initial_speed: float = 420.0
 var _distance_traveled: float = 0.0
@@ -86,7 +87,10 @@ func _on_area_entered(area: Area2D) -> void:
 	if _hit_targets.has(target_id):
 		return
 	_hit_targets[target_id] = true
-	target.call("take_damage", damage, direction, knockback_strength)
+	if counts_for_shock:
+		target.call("take_damage", damage, direction, knockback_strength, true)
+	else:
+		target.call("take_damage", damage, direction, knockback_strength)
 	if explosive and explosion_damage_ratio > 0.0:
 		_explode_around(target)
 	# Shotgun pellets always disappear on contact; other shots may pierce.

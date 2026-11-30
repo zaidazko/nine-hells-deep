@@ -22,8 +22,8 @@ func _enemy(kind: String, at: Vector2) -> Node2D:
 
 
 func _hit(enemy: Node2D) -> void:
-	var bullet = load("res://projectiles/bullet.tscn").instantiate()
-	stage.add_child(bullet)
+	player._spawn_bullet(stage, player.position, Vector2.RIGHT, false)
+	var bullet = stage.get_child(stage.get_child_count() - 1)
 	bullet.damage = 1.0
 	bullet.knockback_strength = 0.0
 	bullet._on_area_entered(enemy.get_node("Hurtbox"))
@@ -56,6 +56,11 @@ func check() -> void:
 	for i in 3:
 		_hit(enemies[0])
 	assert(player._electric_shock_hits == 3)
+	var secondary := _enemy("armored_skeleton", Vector2(700, 700))
+	secondary.take_damage(1.0)
+	assert(secondary.current_health == 999.0)
+	assert(player._electric_shock_hits == 3, "Secondary damage must not charge or trigger Electric Shock")
+	secondary.queue_free()
 	assert(get_nodes_in_group("electric_shocks").is_empty())
 	_hit(enemies[0])
 	assert(player._electric_shock_hits == 0)

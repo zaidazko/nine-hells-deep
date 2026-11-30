@@ -138,7 +138,7 @@ func _ready() -> void:
 	health_changed.emit(current_health, max_health)
 
 
-## Counts successful damage events across weapons; lightning itself is excluded by the enemy.
+## Counts successful direct hits from the mouse-aimed main attack.
 func register_enemy_hit(target: Node2D) -> void:
 	if _is_dead or electric_shock_interval <= 0:
 		return
@@ -813,6 +813,7 @@ func _shoot_shotgun(projectile_parent: Node, muzzle_position: Vector2, shot_dire
 
 func _spawn_bullet(projectile_parent: Node, muzzle_position: Vector2, aim: Vector2, as_shotgun: bool) -> void:
 	var bullet := BULLET_SCENE.instantiate() as Area2D
+	bullet.counts_for_shock = true
 	bullet.damage *= damageMultiplier
 	bullet.pierce = 0 if as_shotgun else bullet_pierce
 	if explosion_damage_ratio > 0.0:

@@ -77,7 +77,7 @@ func _update_animation(chase_velocity: Vector2) -> void:
 		sprite.flip_h = false
 
 
-func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = true) -> void:
+func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = false) -> void:
 	if amount <= 0.0 or current_health <= 0.0:
 		return
 

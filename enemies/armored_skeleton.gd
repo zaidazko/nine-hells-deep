@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = true) -> void:
+func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = false) -> void:
 	var dealt := amount
 	if _guard_down <= 0.0 and not hit_direction.is_zero_approx():
 		var face := _face_dir()
