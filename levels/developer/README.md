@@ -12,6 +12,14 @@ Press **0** again to return to the main menu.
 - **1–9**: spawn the first nine entries in `ENEMIES` (Swarmer, Slime, Orc, Skeleton Archer, Demoness, Hellhound, Warlock, Hellbat, Werebear). Remaining types (Orc Rider, Flame Golem, Black Knight) spawn from the tools menu.
 
 Black Knight is available only for manual testing; it is excluded from level spawning.
+Black Knight A and B are also available from the tools menu. B has 3,360 HP,
+movement speed 60, and the same sprite scale as A. He keeps his distance and
+cycles through a traveling ground rupture, three rapid waves of five fireballs,
+and a slowly sweeping fire laser that flashes a warning above or below the player
+before holding his firing pose for two seconds. His ground wave raises a wall of
+brown stone spikes that stays for 3.5 seconds, then sinks into the ground. The
+player must roll through it; normal movement is blocked until the sinking begins.
+Walls block the wave and laser.
 - **C**: clear enemies and projectiles.
 - The menu can spawn batches of 1–30 enemies, heal, toggle invincibility or
   orbiting knives, and apply each upgrade one rank at a time.

@@ -38,6 +38,8 @@ const WATER_LAYER := 7
 const COVER_LAYER := 8
 ## Player body layer. Cleared while rolling so enemies can't catch on us.
 const PLAYER_BODY_LAYER := 9
+## Temporary Black Knight B spike walls; rolls may phase through them.
+const EARTH_SPIKE_LAYER := 10
 ## Where the feet touch the ground, matching the drop shadow.
 const FOOT_OFFSET := Vector2(-1, 11)
 
@@ -134,6 +136,7 @@ func _ready() -> void:
 	set_collision_mask_value(ENEMY_BODY_LAYER, true)
 	set_collision_mask_value(WATER_LAYER, true)
 	set_collision_mask_value(COVER_LAYER, true)
+	set_collision_mask_value(EARTH_SPIKE_LAYER, true)
 	current_health = max_health
 	_sprite_modulate_rest = animated_sprite.modulate
 	_shield_aura = SHIELD_AURA_SCRIPT.new()
@@ -618,9 +621,11 @@ func _update_enemy_collision() -> void:
 		if solid_to_enemies:
 			set_collision_layer_value(PLAYER_BODY_LAYER, false)
 			set_collision_mask_value(ENEMY_BODY_LAYER, false)
-	elif not solid_to_enemies and not _is_overlapping_enemy():
+		set_collision_mask_value(EARTH_SPIKE_LAYER, false)
+	elif not solid_to_enemies and not _is_overlapping_roll_through_body():
 		set_collision_layer_value(PLAYER_BODY_LAYER, true)
 		set_collision_mask_value(ENEMY_BODY_LAYER, true)
+		set_collision_mask_value(EARTH_SPIKE_LAYER, true)
 		_restore_hurtbox_if_clear()
 
 
@@ -635,6 +640,14 @@ func _is_overlapping_enemy() -> bool:
 	query.shape = body_shape.shape
 	query.transform = body_shape.global_transform
 	query.collision_mask = 1 << (ENEMY_BODY_LAYER - 1)
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _is_overlapping_roll_through_body() -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body_shape.shape
+	query.transform = body_shape.global_transform
+	query.collision_mask = (1 << (ENEMY_BODY_LAYER - 1)) | (1 << (EARTH_SPIKE_LAYER - 1))
 	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
