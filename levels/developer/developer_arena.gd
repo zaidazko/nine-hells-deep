@@ -20,6 +20,7 @@ const ENEMIES := {
 	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
 	"Black Knight": preload("res://enemies/black_knight.tscn"),
+	"Black Knight A": preload("res://enemies/black_knight_a.tscn"),
 }
 const PLAYER := preload("res://player/player.tscn")
 const TEST_PLAYER := preload("res://levels/developer/testing_player.gd")
