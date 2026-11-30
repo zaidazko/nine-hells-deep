@@ -13,8 +13,6 @@ enum State { MOVE, ATTACKING }
 @export var orb_speed: float = 150.0
 @export var orb_fire_interval: float = 0.18
 @export var orb_aim_jitter_degrees: float = 10.0
-@export var separation_radius: float = 22.0
-@export var separation_strength: float = 80.0
 @export var flip_deadzone: float = 12.0
 
 var _state := State.MOVE
@@ -27,6 +25,8 @@ var _wall_normal := Vector2.ZERO
 
 
 func _ready() -> void:
+	separation_radius = 22.0
+	separation_strength = 80.0
 	super()
 	_cooldown = randf_range(0.6, attack_cooldown)
 	_strafe_sign = 1.0 if randf() < 0.5 else -1.0
@@ -136,7 +136,7 @@ func _get_chase_velocity() -> Vector2:
 	if not _wall_normal.is_zero_approx() and not move.is_zero_approx() \
 			and move.normalized().dot(_wall_normal) < -0.5:
 		move = _wall_normal.orthogonal() * _strafe_sign * movement_speed
-	return move + EnemySpatialGrid.separation_force(self, separation_radius, separation_strength)
+	return move + _flock_separation()
 
 
 func _update_animation(move_velocity: Vector2) -> void:

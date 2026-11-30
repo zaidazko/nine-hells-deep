@@ -58,10 +58,7 @@ func _physics_process(delta: float) -> void:
 					elif distance <= attack_range:
 						_start_attack(Attack.SHOVE if distance <= 40.0 and randf() < 0.45 else Attack.OVERHEAD)
 				elif distance > 30.0:
-					movement = global_position.direction_to(_player.global_position) * movement_speed
-					if not _wall_normal.is_zero_approx() and movement.normalized().dot(_wall_normal) < -0.5:
-						var tangent := _wall_normal.orthogonal()
-						movement = tangent * movement_speed * (1.0 if tangent.dot(movement) >= 0.0 else -1.0)
+					movement = _slide_along_wall(_flock_chase_movement(), _wall_normal)
 			if _state == State.CHASE:
 				sprite.play("walk" if movement.length() > 1.0 else "idle")
 				var face_x := _player.global_position.x - global_position.x

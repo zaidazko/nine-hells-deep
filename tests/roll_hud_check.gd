@@ -40,10 +40,11 @@ func check() -> void:
 	assert(hud._roll_status.text == "RDY")
 	assert(is_zero_approx(hud._roll_overlay.size.y))
 
-	leveling.apply("lightweight", 8)
+	leveling.apply("lightweight", 5)
 	player._try_start_roll(Vector2.RIGHT)
-	assert(is_equal_approx(player.get_roll_cooldown_remaining(), 0.675))
-	player._update_timers(0.3375)
+	# Rank 5 = -60% CDR → 1.5 * 0.4 = 0.6s remaining after roll starts.
+	assert(is_equal_approx(player.get_roll_cooldown_remaining(), 0.6))
+	player._update_timers(0.3)
 	hud._refresh_roll_slot()
 	assert(is_equal_approx(hud._roll_overlay.size.y, (hud.SLOT_SIZE - 2) * 0.5))
 

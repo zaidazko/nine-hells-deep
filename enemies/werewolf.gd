@@ -11,7 +11,7 @@ const SHRED_WINDUP := 0.28
 
 @export var pounce_damage := 2.0
 @export var shred_damage := 1.0
-@export var pounce_speed := 364.0
+@export var pounce_speed := 560.0
 @export var pounce_duration := 0.28
 @export var stalk_distance := 90.0
 @export var shred_reach := 20.0
@@ -52,16 +52,14 @@ func _physics_process(delta: float) -> void:
 					_start_pounce()
 				elif distance < stalk_distance - 18.0:
 					# Back off to pounce range.
-					movement = -to_player.normalized() * movement_speed * 0.85
+					movement = -to_player.normalized() * _flock_scaled_speed() * 0.85 + _flock_separation()
 				elif distance > stalk_distance + 18.0:
-					movement = to_player.normalized() * movement_speed
+					movement = _flock_chase_movement()
 				else:
 					# Circle the player while winding the pounce timer.
 					var tangent := to_player.normalized().orthogonal() * _orbit_sign
-					movement = tangent * movement_speed
-				if not _wall_normal.is_zero_approx() and movement.length() > 1.0 and movement.normalized().dot(_wall_normal) < -0.5:
-					var slide := _wall_normal.orthogonal()
-					movement = slide * movement_speed * (1.0 if slide.dot(movement) >= 0.0 else -1.0)
+					movement = tangent * _flock_scaled_speed() + _flock_separation()
+				movement = _slide_along_wall(movement, _wall_normal)
 			if _state == State.STALK:
 				sprite.play("walk" if movement.length() > 1.0 else "idle")
 				if absf(to_player.x) > 1.0:

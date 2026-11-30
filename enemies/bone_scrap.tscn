@@ -23,7 +23,7 @@ script = ExtResource("1_script")
 max_health = 3.0
 xpValue = 0
 coin_drop_chance = 0.0
-movement_speed = 78.0
+movement_speed = 100.0
 projectile_scene = null
 attack_range = 20.0
 

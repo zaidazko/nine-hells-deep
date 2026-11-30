@@ -6,7 +6,7 @@ const COIN_SCENE := preload("res://pickups/coin.tscn")
 
 @export var max_health: float = 10.0
 @export var xpValue:int = 1
-@export_range(0.0, 1.0, 0.01) var coin_drop_chance := 0.1
+@export_range(0.0, 1.0, 0.01) var coin_drop_chance := 0.025
 @export var movement_speed: float = 40.0
 @export var detection_range: float = 500.0
 @export var attack_range: float = 140.0
@@ -16,6 +16,14 @@ const COIN_SCENE := preload("res://pickups/coin.tscn")
 @export var knockback_decay: float = 450.0
 @export var hit_pause_duration: float = 0.0
 @export var death_sound: String = "enemyDeath"
+## VS-style cloud movement: speed noise, soft aim offsets, neighbor separation.
+@export var flocking_enabled := true
+@export_range(0.0, 0.5, 0.01) var speed_variance := 0.18
+@export var flank_distance := 44.0
+@export var separation_radius := 18.0
+@export var separation_strength := 75.0
+## Flank offset fades out as enemies close in so they still reach the player.
+@export var flank_fade_distance := 120.0
 
 const DAMAGE_NUMBER_SCENE := preload("res://ui/damage_number.tscn")
 
@@ -39,12 +47,62 @@ var _stun_timer: Timer
 var _pre_stun_process_mode: ProcessMode
 var _stunned_spell: Node
 var _spell_process_mode: ProcessMode
+var _speed_scale := 1.0
+var _flank_offset := Vector2.ZERO
 
 
 func _ready() -> void:
 	add_to_group("enemies")
 	current_health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node2D
+	_init_flocking()
+
+
+func _init_flocking() -> void:
+	if not flocking_enabled:
+		_speed_scale = 1.0
+		_flank_offset = Vector2.ZERO
+		return
+	_speed_scale = 1.0 + randf_range(-speed_variance, speed_variance)
+	_flank_offset = Vector2.RIGHT.rotated(randf() * TAU) * randf_range(0.0, flank_distance)
+
+
+func _flock_separation() -> Vector2:
+	if not flocking_enabled:
+		return Vector2.ZERO
+	return EnemySpatialGrid.separation_force(self, separation_radius, separation_strength)
+
+
+func _flock_chase_target() -> Vector2:
+	if not is_instance_valid(_player):
+		return global_position
+	if not flocking_enabled:
+		return _player.global_position
+	var distance := global_position.distance_to(_player.global_position)
+	var fade := clampf(distance / maxf(flank_fade_distance, 1.0), 0.0, 1.0)
+	return _player.global_position + _flank_offset * fade
+
+
+func _flock_chase_movement(speed_mult: float = 1.0) -> Vector2:
+	var target := _flock_chase_target()
+	var dir := global_position.direction_to(target)
+	if dir.is_zero_approx():
+		return _flock_separation()
+	return dir * movement_speed * _speed_scale * speed_mult + _flock_separation()
+
+
+func _flock_scaled_speed() -> float:
+	return movement_speed * _speed_scale
+
+
+func _slide_along_wall(movement: Vector2, wall_normal: Vector2) -> Vector2:
+	if movement.length() <= 1.0 or wall_normal.is_zero_approx():
+		return movement
+	if movement.normalized().dot(wall_normal) >= -0.5:
+		return movement
+	var tangent := wall_normal.orthogonal()
+	var speed := movement.length()
+	return tangent * speed * (1.0 if tangent.dot(movement) >= 0.0 else -1.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -225,7 +283,7 @@ func _get_chase_velocity() -> Vector2:
 	if to_player.length() > detection_range:
 		return Vector2.ZERO
 
-	return to_player.normalized() * movement_speed
+	return _flock_chase_movement()
 
 
 func _apply_damage(amount: float) -> void:

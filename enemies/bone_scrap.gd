@@ -19,6 +19,10 @@ func setup(summoner: Node, tint: Color = Color(0.85, 0.82, 0.75)) -> void:
 
 
 func _ready() -> void:
+	flank_distance = 22.0
+	separation_radius = 12.0
+	separation_strength = 55.0
+	speed_variance = 0.22
 	super()
 	_life = lifetime
 	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation("walk"):
@@ -41,7 +45,9 @@ func _physics_process(delta: float) -> void:
 	var to_player := _player.global_position - global_position
 	var movement := Vector2.ZERO
 	if to_player.length() > 10.0:
-		movement = to_player.normalized() * movement_speed
+		movement = _flock_chase_movement()
+	else:
+		movement = _flock_separation()
 	if absf(movement.x) > 1.0 and sprite != null:
 		sprite.flip_h = movement.x < 0.0
 	_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, knockback_decay * delta)
