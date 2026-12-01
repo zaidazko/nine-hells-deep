@@ -133,7 +133,7 @@ func _on_animation_finished() -> void:
 		var wave := EARTH_WAVE.new()
 		wave.caster = self
 		wave.target = _player
-		wave.direction = global_position.direction_to(_player.global_position)
+		wave.direction = global_position.direction_to(_player.global_position + EARTH_WAVE.TARGET_OFFSET)
 		get_parent().add_child(wave)
 		wave.global_position = global_position
 		_player._shake_camera(3.0, 6, 0.04, 0.04)

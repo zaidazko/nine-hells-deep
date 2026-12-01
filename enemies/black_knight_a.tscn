@@ -21,7 +21,7 @@ motion_mode = 1
 script = ExtResource("1_script")
 max_health = 3360.0
 xpValue = 0
-movement_speed = 84.0
+movement_speed = 67.2
 hit_pause_duration = 0.00
 exclude_from_recycle = true
 

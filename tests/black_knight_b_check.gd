@@ -54,13 +54,18 @@ func check() -> void:
 		return
 	var wave = effects[0]
 	expect(wave.distance > 0 and wave._trail.size() > 1, "Ground wave travels and leaves spikes")
-	expect(wave._spikes.size() == wave._trail.size() - 1, "Every trail step places a spike formation")
+	expect(wave._spikes.size() == wave._trail.size() - 1, "Each trail step places one spike")
+	expect(wave._spikes[0].position.is_equal_approx(wave._trail[1]), "Spike base follows the trail centerline")
 	expect(is_zero_approx(wave._spikes[0].rotation), "Ground spikes remain upright")
 	var reveal: float = wave._spikes[0].material.get_shader_parameter("reveal")
 	expect(reveal > 0.0 and reveal <= 1.0, "Ground spikes rise from their baseline")
+	if wave._spikes.size() > 1:
+		var next_reveal: float = wave._spikes[1].material.get_shader_parameter("reveal")
+		expect(next_reveal < reveal, "Individual spikes rise in sequence")
 	expect(wave._barrier.get_collision_layer_value(10), "Ground spikes use the roll-through collision layer")
 	var barrier_size: Vector2 = wave._barrier_shape.shape.size
 	expect(is_equal_approx(barrier_size.x, wave.distance), "Spike collision grows with the trail")
+	expect(is_equal_approx(barrier_size.y, wave.GROUND_WIDTH), "Spike collision matches the visible ground width")
 	var trail_side: Vector2 = wave.direction.orthogonal()
 	arena.player.global_position = wave.global_position + wave.direction * wave.distance * 0.5 + trail_side * 40.0
 	await physics_frame
@@ -77,14 +82,20 @@ func check() -> void:
 	arena.player.god_mode = false
 	arena.player.current_health = 5
 	arena.player._hit_invuln_time_remaining = 0
-	arena.player.position = wave.global_position + wave.direction * (wave.distance + 10) - Vector2(0, 4)
+	arena.player.global_position = wave.global_position + wave.direction * (wave.distance + 10) + trail_side * 8.0 - wave.TARGET_OFFSET
+	wave._physics_process(0.1)
+	expect(arena.player.current_health == 5, "The ground wave misses a player outside its visible footprint")
+	arena.player.global_position = wave.global_position + wave.direction * (wave.distance + 10) - wave.TARGET_OFFSET
 	wave._physics_process(0.1)
 	expect(arena.player.current_health == 3, "Moving ground deals two damage")
 	wave.stopped = true
-	wave._physics_process(3.2)
+	wave._physics_process(wave.TRAIL_LIFETIME - wave.SINK_DURATION * 0.75)
 	var sinking_reveal: float = wave._spikes[0].material.get_shader_parameter("reveal")
 	expect(sinking_reveal < 1.0, "Spikes sink before the ability expires")
 	expect(wave._barrier.collision_layer == 0, "Sinking spikes stop blocking movement")
+	var settled_spike: Sprite2D = wave._spikes[0]
+	var rest_offset: float = settled_spike.texture.get_width() * 0.5 - wave.SPIKE_BASE_CENTER_X
+	expect(is_equal_approx(absf(settled_spike.offset.x), rest_offset), "A spike stops shaking after it settles")
 	wave._physics_process(0.4)
 	expect(wave.is_queued_for_deletion(), "Spike wall expires after sinking")
 	await process_frame

@@ -7,7 +7,7 @@ const DASH_SPEED := 544.0
 const DASH_COOLDOWN := 1.6
 const DASH_STOP_DISTANCE := 16.0
 const LEAP_TAKEOFF_TIME := 0.16
-const LEAP_AIR_TIME := 2.0
+const LEAP_AIR_TIME := 1.6
 const LEAP_DODGE_TIME := 0.65
 const LEAP_DROP_TIME := 0.18
 

@@ -1,7 +1,7 @@
 extends Node2D
 
 const DURATION := 2.0
-const TURN_SPEED := 0.45
+const TURN_SPEED := 0.27
 const WIDTH := 24.0
 const MAX_LENGTH := 580.0
 const DAMAGE := 0.5
@@ -73,3 +73,28 @@ func _draw() -> void:
 	draw_line(Vector2.ZERO, end, Color(1.0, 0.55, 0.08), WIDTH * 0.65)
 	draw_line(Vector2.ZERO, end, Color(1.0, 0.95, 0.65), WIDTH * 0.25)
 	draw_circle(Vector2.ZERO, WIDTH * 0.65 + pulse, Color(1.0, 0.55, 0.08, 0.85))
+	_draw_embers()
+
+
+func _draw_embers() -> void:
+	var side := direction.orthogonal()
+	for i in range(ceili(length / 22.0)):
+		var cycle := elapsed * (2.2 + 0.2 * (i % 4)) + i * 0.618
+		var progress := fposmod(cycle, 1.0)
+		# Keep the launch parameters stable for each ember's lifetime.
+		var launch := hash(Vector3i(i, floori(cycle), get_instance_id()))
+		var forward_travel := float((launch >> 6) & 63) - 31.5
+		var outward_travel := 7.0 + float((launch >> 12) & 31) * 0.3
+		var along := i * 22.0 + float(launch & 63) / 3.0 + progress * forward_travel
+		var edge_fade := clampf(minf(along, length - along) / 12.0, 0.0, 1.0)
+		var glow := sin(progress * PI) * edge_fade
+		if glow <= 0.0:
+			continue
+		var outward := side if (launch & (1 << 17)) == 0 else -side
+		var point := direction * along + outward * (WIDTH * 0.4 + progress * outward_travel)
+		var travel := direction * forward_travel + outward * outward_travel
+		var tail := point - travel.normalized() * (3.0 + progress * 4.0)
+		draw_circle(point, 6.0, Color(1.0, 0.22, 0.02, glow * 0.16))
+		draw_circle(point, 3.5, Color(1.0, 0.42, 0.03, glow * 0.35))
+		draw_line(tail, point, Color(1.0, 0.48, 0.06, glow * 0.75), 2.0)
+		draw_circle(point, 1.4, Color(1.0, 0.9, 0.5, glow))
