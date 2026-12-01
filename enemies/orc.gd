@@ -8,8 +8,8 @@ const RELEASE_FRAME := 3
 const WINDUP_TIME := 0.4
 
 @export var swing_damage := 1.0
-@export var swing_reach := 20.0
-@export var swing_radius := 18.0
+@export var swing_reach := 16.0
+@export var swing_radius := 15.0
 
 var _state := State.CHASE
 var _aim := Vector2.RIGHT

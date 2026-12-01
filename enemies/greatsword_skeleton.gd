@@ -114,15 +114,29 @@ func _spawn_scraps() -> void:
     var parent := get_parent()
     if parent == null:
         return
+    var speed_mult := _map_enemy_speed_multiplier()
     var need := maxi(max_scraps - _living_scrap_count(), 0)
     for i in need:
         var scrap := BONE_SCRAP_SCENE.instantiate()
         parent.add_child(scrap)
         var offset := Vector2.RIGHT.rotated(randf() * TAU) * randf_range(18.0, 30.0)
         scrap.global_position = global_position + offset
+        if speed_mult != 1.0 and "movement_speed" in scrap:
+            scrap.movement_speed = float(scrap.movement_speed) * speed_mult
         if scrap.has_method("setup"):
             scrap.setup(self)
         _scraps.append(scrap)
+
+
+func _map_enemy_speed_multiplier() -> float:
+    var waves := get_tree().get_first_node_in_group("wave_controller")
+    if waves == null:
+        var scene := get_tree().current_scene
+        if scene != null:
+            waves = scene.get_node_or_null("WaveController")
+    if waves != null and "enemy_speed_multiplier" in waves:
+        return float(waves.enemy_speed_multiplier)
+    return 1.0
 
 
 func _living_scrap_count() -> int:
