@@ -238,7 +238,7 @@ func check() -> void:
 			assert(gate.is_open)
 			assert(hud.wave_message.text == "THE GATE IS OPEN")
 		else:
-			assert(hud.wave_message.text == "LEVEL CLEARED - GATHER XP")
+			assert(hud.wave_message.text == "LEVEL CLEARED")
 		map.queue_free()
 		await process_frame
 		current_scene = null

@@ -181,6 +181,24 @@ func advance_and_get_next_path() -> String:
 	return path
 
 
+## Fold retired common splits into the merged Lightweight / Harvester cards.
+func _migrate_upgrade_levels(raw: Dictionary) -> Dictionary:
+	var levels := raw.duplicate(true)
+	var mobility := 0
+	for id in ["lightweight", "leaper", "speedBoost"]:
+		mobility = maxi(mobility, int(levels.get(id, 0)))
+		levels.erase(id)
+	if mobility > 0:
+		levels["lightweight"] = mobility
+	var harvest := 0
+	for id in ["harvester", "soulHunger", "soulReach"]:
+		harvest = maxi(harvest, int(levels.get(id, 0)))
+		levels.erase(id)
+	if harvest > 0:
+		levels["harvester"] = harvest
+	return levels
+
+
 func restore(leveling: Node, player: Node) -> void:
 	if not has_pending_restore or leveling == null or player == null or _snapshot.is_empty():
 		has_pending_restore = false
@@ -193,8 +211,8 @@ func restore(leveling: Node, player: Node) -> void:
 	leveling._xp_fraction = float(_snapshot.get("_xp_fraction", 0.0))
 	leveling.regenTimer = float(_snapshot.get("regenTimer", 0.0))
 
-	var levels: Dictionary = _snapshot.get("upgradeLevels", {})
-	leveling.upgradeLevels = levels.duplicate(true)
+	var levels: Dictionary = _migrate_upgrade_levels(_snapshot.get("upgradeLevels", {}))
+	leveling.upgradeLevels = levels
 
 	for id in leveling.upgradeLevels.keys():
 		var owned_level: int = int(leveling.upgradeLevels[id])
@@ -202,6 +220,8 @@ func restore(leveling: Node, player: Node) -> void:
 			continue
 		if id == "divineAscension":
 			# Ascension bumps are already baked into upgradeLevels.
+			continue
+		if not leveling.upgrades.has(id):
 			continue
 		if id == "vitality":
 			for step in range(1, owned_level + 1):

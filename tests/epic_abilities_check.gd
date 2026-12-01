@@ -22,7 +22,7 @@ func check() -> void:
 	assert(leveling.upgrades.has("bloodRegen"))
 	assert(leveling.upgrades.has("shotgun"))
 	assert(leveling.upgrades.has("haloShards"))
-	assert(leveling.upgrades.has("soulReach"))
+	assert(leveling.upgrades.has("harvester"))
 	assert(leveling.upgrades.bloodRegen.rarity == "epic")
 	assert(leveling.upgrades.bloodRegen.values == [1.0, 2.0, 3.0, 4.0])
 	assert(leveling.upgrades.bulletHeaven.values == [4, 3, 2])
@@ -119,10 +119,12 @@ func check() -> void:
 	assert(player.SHOTGUN_BURST_DELAY > 0.0)
 	assert(player.shotgun_active == false)
 
-	leveling.grant("soulReach")
+	leveling.grant("harvester")
 	assert(is_equal_approx(player.xp_magnet_multiplier, 1.2))
-	leveling.grant("soulReach")
+	assert(is_equal_approx(leveling.xp_multiplier, 1.1))
+	leveling.grant("harvester")
 	assert(is_equal_approx(player.xp_magnet_multiplier, 1.4))
+	assert(is_equal_approx(leveling.xp_multiplier, 1.2))
 
 	# Explosive splash damages neighbors, not the primary target twice.
 	var primary = enemy_scene.instantiate()

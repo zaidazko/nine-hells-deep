@@ -5,9 +5,10 @@ signal level_cleared
 const BOSS_SCENE := preload("res://enemies/black_knight.tscn")
 const BOSS_BAR_SCENE := preload("res://ui/boss_bar.tscn")
 const PAUSE_MENU_SCENE := preload("res://ui/pause_menu.tscn")
-const NEXT_LEVEL_DELAY := 10.0
 ## Pause between wave clear and the Wrath gate opening.
 const GATE_OPEN_DELAY := 1.5
+const XP_DESPAWN_SECONDS := 10.0
+const ADVANCE_PROMPT := "Press E to advance"
 
 ## Size of the map in pixels; the camera stops at these edges.
 @export var map_pixel_width: int = 3200
@@ -128,7 +129,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_level_completed() -> void:
-	_vacuum_floor_loot()
 	var gate := get_node_or_null("BossGate")
 	if gate != null:
 		_hud.show_message("LEVEL CLEARED - THE GATE AWAITS")
@@ -142,18 +142,6 @@ func _on_level_completed() -> void:
 	_hud.show_message("LEVEL CLEARED")
 	level_cleared.emit()
 	_begin_next_stage_transition()
-
-
-func _vacuum_floor_loot() -> void:
-	# Pull existing floor loot, then catch deferred death drops a beat later.
-	if not is_inside_tree():
-		return
-	get_tree().call_group("pickups", "vacuum_to_player")
-	for delay in [0.05, 0.2, 0.5, 1.0]:
-		get_tree().create_timer(delay, true).timeout.connect(func() -> void:
-			if is_inside_tree():
-				get_tree().call_group("pickups", "vacuum_to_player")
-		)
 
 
 func _on_boss_trigger_entered(area: Area2D) -> void:
@@ -185,7 +173,6 @@ func _start_boss_fight(gate: Node) -> void:
 func _on_boss_died() -> void:
 	music.stop(2.0)
 	_hud.show_message("WRATH CONQUERED")
-	_vacuum_floor_loot()
 	level_cleared.emit()
 	_begin_next_stage_transition()
 
@@ -194,8 +181,7 @@ func _begin_next_stage_transition() -> void:
 	if _transitioning:
 		return
 	_transitioning = true
-	# Grace window to vacuum XP / level up; timer keeps ticking even if a level-up pauses the tree.
-	await get_tree().create_timer(NEXT_LEVEL_DELAY, true).timeout
+	await _run_xp_grab_window()
 	if not is_inside_tree():
 		return
 	# Never tear down the scene while the level-up UI still owns tree.paused.
@@ -209,3 +195,44 @@ func _begin_next_stage_transition() -> void:
 		return
 	RunState.enter_shop(_leveling, $Player)
 	await SceneFader.change_scene(RunState.SHOP_PATH)
+
+
+## Floor XP stays for a short window; leftover orbs despawn. E advances anytime after clear.
+func _run_xp_grab_window() -> void:
+	var remaining := XP_DESPAWN_SECONDS
+	var last_shown := -1
+	var orbs_cleared := false
+	while is_inside_tree():
+		if _leveling != null and (_leveling.choosing or _leveling.pendingLevelUps > 0):
+			_hud.show_advance_prompt(maxi(ceili(remaining), 0), true)
+			await get_tree().process_frame
+			continue
+		if get_tree().paused:
+			await get_tree().process_frame
+			continue
+		var secs := maxi(ceili(remaining), 0)
+		if secs != last_shown:
+			last_shown = secs
+			_hud.show_advance_prompt(secs, false)
+		if Input.is_action_just_pressed("interact"):
+			if not orbs_cleared:
+				_despawn_floor_xp()
+				orbs_cleared = true
+			return
+		if remaining <= 0.0:
+			if not orbs_cleared:
+				_despawn_floor_xp()
+				orbs_cleared = true
+				_hud.show_advance_prompt(0, false)
+			# Keep waiting for E after the XP window ends.
+			await get_tree().process_frame
+			continue
+		var delta := get_process_delta_time()
+		remaining = maxf(remaining - delta, 0.0)
+		await get_tree().process_frame
+
+
+func _despawn_floor_xp() -> void:
+	if not is_inside_tree():
+		return
+	get_tree().call_group("pickups", "despawn_uncollected")
