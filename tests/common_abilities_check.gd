@@ -16,20 +16,25 @@ func check() -> void:
 	player.current_health = player.max_health
 	leveling.setup(player)
 
-	assert(leveling.upgrades.has("soulHunger"))
+	assert(leveling.upgrades.has("harvester"))
 	assert(leveling.upgrades.has("lightweight"))
-	assert(leveling.upgrades.has("leaper"))
-	assert(leveling.upgrades.soulHunger.rarity == "common")
+	assert(not leveling.upgrades.has("leaper"))
+	assert(not leveling.upgrades.has("soulHunger"))
+	assert(not leveling.upgrades.has("soulReach"))
+	assert(not leveling.upgrades.has("speedBoost"))
+	assert(leveling.upgrades.harvester.rarity == "common")
 	assert(leveling.upgrades.lightweight.rarity == "common")
-	assert(leveling.upgrades.leaper.rarity == "common")
-	assert(leveling.upgrades.soulHunger.values.size() == 8)
+	assert(leveling.upgrades.harvester.values.size() == 8)
+	assert(leveling.upgrades.lightweight.values.size() == 8)
 	assert(leveling.base.has("rollCooldown"))
 	assert(leveling.base.has("rollSpeed"))
 
-	leveling.apply("soulHunger", 5)
+	leveling.apply("harvester", 5)
 	assert(is_equal_approx(leveling.xp_multiplier, 1.5))
-	leveling.apply("soulHunger", 8)
+	assert(is_equal_approx(player.xp_magnet_multiplier, 2.0))
+	leveling.apply("harvester", 8)
 	assert(is_equal_approx(leveling.xp_multiplier, 1.74))
+	assert(is_equal_approx(player.xp_magnet_multiplier, 2.8))
 	var sum := 0
 	for i in 10:
 		sum += leveling._scaled_xp(1)
@@ -38,9 +43,8 @@ func check() -> void:
 
 	leveling.apply("lightweight", 5)
 	assert(is_equal_approx(player.roll_cooldown, leveling.base.rollCooldown * 0.4))
-
-	leveling.apply("leaper", 5)
 	assert(is_equal_approx(player.roll_speed, leveling.base.rollSpeed * 1.75))
+	assert(is_equal_approx(player.movement_speed, leveling.base.speed * 1.5))
 	assert(is_equal_approx(player.roll_speed * player.roll_duration, 70.0))
 
 	var seen := {}
@@ -48,9 +52,8 @@ func check() -> void:
 		var id: String = leveling.pickUpgrade([])
 		if id != "":
 			seen[id] = true
-	assert(seen.has("soulHunger"))
+	assert(seen.has("harvester"))
 	assert(seen.has("lightweight"))
-	assert(seen.has("leaper"))
 
 	print("COMMON ABILITIES CHECKS PASSED")
 	quit()

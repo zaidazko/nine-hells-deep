@@ -57,12 +57,35 @@ func hide_wave_message() -> void:
 
 ## Shows a center-screen banner; it stays up when duration is 0.
 func show_message(text: String, duration: float = 0.0) -> void:
+	_apply_select_font(wave_message)
 	wave_message.text = text
 	wave_message.show()
 	if duration > 0.0:
 		get_tree().create_timer(duration).timeout.connect(func() -> void:
 			if wave_message.text == text:
 				wave_message.hide())
+
+
+## End-of-round prompt in the player's selected UI font.
+func show_advance_prompt(seconds_left: int, leveling_paused: bool = false) -> void:
+	_apply_select_font(wave_message)
+	if leveling_paused:
+		wave_message.text = "Press E to advance\nXP timer paused"
+	elif seconds_left > 0:
+		wave_message.text = "Press E to advance\nXP Disappearing in %d" % seconds_left
+	else:
+		wave_message.text = "Press E to advance\nXP gone"
+	wave_message.show()
+
+
+func _apply_select_font(label: Label) -> void:
+	var fonts := get_node_or_null("/root/UiFonts")
+	if fonts == null or label == null:
+		return
+	if fonts.has_method("current_font"):
+		label.add_theme_font_override("font", fonts.current_font())
+	if fonts.has_method("size_for"):
+		label.add_theme_font_size_override("font_size", int(fonts.size_for("section")))
 
 
 func hide_wave_counters() -> void:
@@ -82,6 +105,10 @@ func _ready() -> void:
 		UI_SHADOWS.add_texture(image)
 	for label: Label in [health_label, level_label, $CoinLabel]:
 		UI_SHADOWS.apply_text(label)
+	_apply_select_font(wave_message)
+	var fonts := get_node_or_null("/root/UiFonts")
+	if fonts != null and fonts.has_signal("font_changed"):
+		fonts.font_changed.connect(func(_font): _apply_select_font(wave_message))
 	_player = get_parent()
 	_player.connect("health_changed", _on_health_changed)
 	_player.connect("died", _on_player_died)

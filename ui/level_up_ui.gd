@@ -4,8 +4,8 @@ extends CanvasLayer
 
 const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
 const inputDelay = 0.35
-## Tall enough for Press Start at native 8px with wrapped % descriptions.
-const cardSize := Vector2(120, 152)
+## Tall enough for Press Start at native 8px with multi-line combined commons.
+const cardSize := Vector2(120, 168)
 const iconWell := 32
 const pipSize := 6
 const cardBackground := Color(0.165, 0.17, 0.227)

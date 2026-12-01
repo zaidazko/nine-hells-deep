@@ -37,6 +37,14 @@ func vacuum_to_player() -> void:
 	speed = VACUUM_SPEED
 
 
+func despawn_uncollected() -> void:
+	## End-of-round timeout: leftover floor loot vanishes without awarding.
+	if _collected:
+		return
+	_collected = true
+	queue_free()
+
+
 func _process(delta: float) -> void:
 	if _collected:
 		return

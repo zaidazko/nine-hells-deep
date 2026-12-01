@@ -49,7 +49,7 @@ func check() -> void:
 	assert(leveling.upgradeLevels.splitGaze == 1)
 	assert(player.projectile_count == 2)
 	# Unowned commons stay unowned.
-	assert(not leveling.upgradeLevels.has("soulHunger"))
+	assert(not leveling.upgradeLevels.has("harvester"))
 
 	# Cap at the ability's own max rank.
 	leveling.remove_rare("slash")

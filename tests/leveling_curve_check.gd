@@ -58,7 +58,7 @@ func check() -> void:
 	var drift: Dictionary = leveling.rarity_weights()
 	assert(int(drift.common) == 39 and int(drift.rare) == 34 and int(drift.epic) == 21 and int(drift.legendary) == 6)
 
-	for id in ["quickHands", "strength", "vitality", "speedBoost", "soulHunger", "lightweight", "leaper", "soulReach"]:
+	for id in ["quickHands", "strength", "vitality", "lightweight", "harvester"]:
 		assert(leveling.upgrades[id].values.size() == 8)
 		assert(leveling.upgrades[id].text.size() == 8)
 

@@ -37,26 +37,40 @@ const upgrades := {
 		"values":[3,3,3,3,3,3,3,3],
 		"icon_color":"Green", "icon_index":2,
 		"text":["+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%"]},
-	"speedBoost":{"name":"Speed Boost", "rarity":"common",
-		"values":[0.16,0.25,0.32,0.40,0.50,0.55,0.60,0.65],
-		"icon_color":"White", "icon_index":12,
-		"text":["+16% move speed","+25% move speed","+32% move speed","+40% move speed","+50% move speed","+55% move speed","+60% move speed","+65% move speed"]},
-	"soulHunger":{"name":"Soul Hunger", "rarity":"common",
-		"values":[0.10,0.20,0.30,0.40,0.50,0.58,0.66,0.74],
-		"icon_color":"White", "icon_index":3,
-		"text":["+10% XP earned","+20% XP earned","+30% XP earned","+40% XP earned","+50% XP earned","+58% XP earned","+66% XP earned","+74% XP earned"]},
+	# Mobility kit: former Lightweight + Leaper + Speed Boost.
 	"lightweight":{"name":"Lightweight", "rarity":"common",
-		"values":[0.12,0.24,0.36,0.48,0.60,0.72,0.84,1.00],
+		"values":[
+			[0.12,0.15,0.16],[0.24,0.30,0.25],[0.36,0.45,0.32],[0.48,0.60,0.40],
+			[0.60,0.75,0.50],[0.72,0.85,0.55],[0.84,0.95,0.60],[1.00,1.05,0.65],
+		],
 		"icon_color":"Blue", "icon_index":2,
-		"text":["-12% roll cooldown","-24% roll cooldown","-36% roll cooldown","-48% roll cooldown","-60% roll cooldown","-72% roll cooldown","-84% roll cooldown","-100% roll cooldown"]},
-	"leaper":{"name":"Leaper", "rarity":"common",
-		"values":[0.15,0.30,0.45,0.60,0.75,0.85,0.95,1.05],
-		"icon_color":"Blue", "icon_index":2,
-		"text":["+15% roll distance","+30% roll distance","+45% roll distance","+60% roll distance","+75% roll distance","+85% roll distance","+95% roll distance","+105% roll distance"]},
-	"soulReach":{"name":"Soul Reach", "rarity":"common",
-		"values":[0.20,0.40,0.60,0.80,1.00,1.25,1.50,1.80],
-		"icon_color":"White", "icon_index":11,
-		"text":["+20% XP grab range","+40% XP grab range","+60% XP grab range","+80% XP grab range","+100% XP grab range","+125% XP grab range","+150% XP grab range","+180% XP grab range"]},
+		"text":[
+			"-12% roll CD\n+15% roll dist\n+16% move",
+			"-24% roll CD\n+30% roll dist\n+25% move",
+			"-36% roll CD\n+45% roll dist\n+32% move",
+			"-48% roll CD\n+60% roll dist\n+40% move",
+			"-60% roll CD\n+75% roll dist\n+50% move",
+			"-72% roll CD\n+85% roll dist\n+55% move",
+			"-84% roll CD\n+95% roll dist\n+60% move",
+			"-100% roll CD\n+105% roll dist\n+65% move",
+		]},
+	# XP kit: former Soul Hunger + Soul Reach.
+	"harvester":{"name":"Harvester", "rarity":"common",
+		"values":[
+			[0.10,0.20],[0.20,0.40],[0.30,0.60],[0.40,0.80],
+			[0.50,1.00],[0.58,1.25],[0.66,1.50],[0.74,1.80],
+		],
+		"icon_color":"White", "icon_index":3,
+		"text":[
+			"+10% XP\n+20% grab range",
+			"+20% XP\n+40% grab range",
+			"+30% XP\n+60% grab range",
+			"+40% XP\n+80% grab range",
+			"+50% XP\n+100% grab range",
+			"+58% XP\n+125% grab range",
+			"+66% XP\n+150% grab range",
+			"+74% XP\n+180% grab range",
+		]},
 	"slash":{"name":"Slash", "rarity":"rare", "values":[[1.0,1.0],[0.8,1.2],[0.65,1.4],[0.5,1.6]],
 		"icon_color":"Yellow", "icon_index":15,
 		"text":["right click to slash","0.8s cooldown, +20% dmg","0.65s cooldown, +40% dmg","0.5s cooldown, +60% dmg"]},
@@ -341,7 +355,12 @@ func _clear_upgrade_effects(id: String) -> void:
 		"haloShards":
 			if player.has_method("clear_halo_shards"):
 				player.clear_halo_shards()
-		"soulReach":
+		"lightweight":
+			player.roll_cooldown = base.rollCooldown
+			player.roll_speed = base.rollSpeed
+			player.movement_speed = base.speed
+		"harvester":
+			xp_multiplier = 1.0
 			player.xp_magnet_multiplier = 1.0
 		"electricShock":
 			player.electric_shock_interval = 0
@@ -387,16 +406,13 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.damageMultiplier = 1.0+value
 		"vitality":
 			player.add_max_health(value, 0.7)
-		"speedBoost":
-			player.movement_speed = base.speed*(1.0+value)
-		"soulHunger":
-			xp_multiplier = 1.0 + value
-		"soulReach":
-			player.xp_magnet_multiplier = 1.0 + value
 		"lightweight":
-			player.roll_cooldown = base.rollCooldown * (1.0 - value)
-		"leaper":
-			player.roll_speed = base.rollSpeed * (1.0 + value)
+			player.roll_cooldown = base.rollCooldown * (1.0 - float(value[0]))
+			player.roll_speed = base.rollSpeed * (1.0 + float(value[1]))
+			player.movement_speed = base.speed * (1.0 + float(value[2]))
+		"harvester":
+			xp_multiplier = 1.0 + float(value[0])
+			player.xp_magnet_multiplier = 1.0 + float(value[1])
 		"slash":
 			player.slash_cooldown = value[0]
 			player.rare_cooldown = value[0]
