@@ -1,12 +1,12 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://y7x036eta6hi"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Attack01.png" id="1_kpb5n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Attack02.png" id="2_siua6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Attack03.png" id="3_8t0wk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Death.png" id="4_nw6ww"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Hurt.png" id="5_7nr1n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Idle.png" id="6_wu2vk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Walk.png" id="7_1cvaq"]
+[ext_resource type="Texture2D" uid="uid://d2jjfdhx67lxp" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Attack01.png" id="1_kpb5n"]
+[ext_resource type="Texture2D" uid="uid://0jweh3vtmmtp" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Attack02.png" id="2_siua6"]
+[ext_resource type="Texture2D" uid="uid://cknim7hv422kk" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Attack03.png" id="3_8t0wk"]
+[ext_resource type="Texture2D" uid="uid://clwd7edpy0gcx" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Death.png" id="4_nw6ww"]
+[ext_resource type="Texture2D" uid="uid://bcrpwuvhcotwq" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Hurt.png" id="5_7nr1n"]
+[ext_resource type="Texture2D" uid="uid://bye0j8d1foriv" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Idle.png" id="6_wu2vk"]
+[ext_resource type="Texture2D" uid="uid://d2anji7crdlcl" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Elite Orc/Elite Orc/Elite Orc_Walk.png" id="7_1cvaq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5kfkw"]
 atlas = ExtResource("1_kpb5n")

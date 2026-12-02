@@ -30,11 +30,14 @@ func check() -> void:
 	leveling.grant("strength")
 	leveling.grant("strength")
 	assert(leveling.upgradeLevels.strength == 2)
-	assert(is_equal_approx(player.damageMultiplier, 1.24))
+	assert(is_equal_approx(player.damageMultiplier, 1.32))
 
-	leveling.grant("slash")
-	assert(leveling.upgradeLevels.slash == 1)
-	assert(player.has_slash)
+	leveling.grant("freeze")
+	assert(leveling.upgradeLevels.freeze == 1)
+	assert(player.active_rare_id == "freeze")
+	leveling.grant("ashNova")
+	assert(leveling.upgradeLevels.ashNova == 1)
+	assert(is_equal_approx(player.ash_nova_knockback, 156.0))
 
 	leveling.grant("splitGaze")
 	assert(leveling.upgradeLevels.splitGaze == 1)
@@ -42,9 +45,12 @@ func check() -> void:
 
 	leveling.grant("divineAscension")
 	assert(leveling.upgradeLevels.strength == 3)
-	assert(is_equal_approx(player.damageMultiplier, 1.36))
-	assert(leveling.upgradeLevels.slash == 2)
-	assert(is_equal_approx(player.slash_cooldown, 0.8))
+	assert(is_equal_approx(player.damageMultiplier, 1.45))
+	assert(leveling.upgradeLevels.freeze == 2)
+	assert(is_equal_approx(player.freeze_duration, 3.5))
+	assert(leveling.upgradeLevels.ashNova == 2)
+	assert(is_equal_approx(player.ash_nova_damage, 4.0))
+	assert(is_equal_approx(player.ash_nova_knockback, 192.0))
 	# Epics are not bumped.
 	assert(leveling.upgradeLevels.splitGaze == 1)
 	assert(player.projectile_count == 2)
@@ -52,12 +58,12 @@ func check() -> void:
 	assert(not leveling.upgradeLevels.has("harvester"))
 
 	# Cap at the ability's own max rank.
-	leveling.remove_rare("slash")
-	leveling.grant("guardianShield")
-	leveling.upgradeLevels.guardianShield = 5
-	leveling.apply("guardianShield", 5)
+	leveling.remove_upgrade("freeze")
+	leveling.grant("emergencyHeal")
+	leveling.upgradeLevels.emergencyHeal = 5
+	leveling.apply("emergencyHeal", 5)
 	leveling._apply_divine_ascension()
-	assert(leveling.upgradeLevels.guardianShield == 5)
+	assert(leveling.upgradeLevels.emergencyHeal == 5)
 	assert(not leveling.isAvailable("divineAscension"))
 
 	# Second Chance revive + return to pool.

@@ -13,12 +13,14 @@ const wellBackground := Color(0.09, 0.09, 0.13)
 const textColor := Color(0.9, 0.9, 0.95)
 const cardTextures := {
 	"common": preload("res://assets/sprites/cards assets/common.png"),
+	"common_max": preload("res://assets/sprites/cards assets/commonmax.png"),
 	"rare": preload("res://assets/sprites/cards assets/rare.png"),
 	"epic": preload("res://assets/sprites/cards assets/epic.png"),
 	"legendary": preload("res://assets/sprites/cards assets/legendary.png"),
 }
 const rarityColors := {
 	"common": Color(0.604, 0.604, 0.69),
+	"common_max": Color(0.85, 0.82, 0.95),
 	"rare": Color(0.373, 0.816, 0.91),
 	"epic": Color(1.0, 0.3, 0.42),
 	"legendary": Color(1.0, 0.82, 0.28),
@@ -212,7 +214,8 @@ func _resolveConfirm(accepted: bool) -> void:
 
 # The card sits in a plain slot so it can be lifted and slid without the row's layout snapping it back.
 func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> Control:
-	var rarityColor:Color = rarityColors.get(choice.rarity, rarityColors.common)
+	var card_rarity: String = str(choice.get("card_rarity", choice.rarity))
+	var rarityColor:Color = rarityColors.get(card_rarity, rarityColors.get(choice.rarity, rarityColors.common))
 	var slot := Control.new()
 	slot.custom_minimum_size = dimensions
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,8 +225,8 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 	card.pivot_offset = dimensions * 0.5
 	card.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var normal := makeAbilityCardStyle(choice.rarity)
-	var hover := makeAbilityCardStyle(choice.rarity)
+	var normal := makeAbilityCardStyle(card_rarity)
+	var hover := makeAbilityCardStyle(card_rarity)
 	hover.modulate_color = Color(1.2, 1.2, 1.2)
 	card.add_theme_stylebox_override("normal", normal)
 	card.add_theme_stylebox_override("hover", hover)
@@ -252,7 +255,8 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 	column.add_child(makeBanner(choice.name, rarityColor))
 	column.add_child(makeIcon(choice.icon))
 
-	var tag := makeLabel(String(choice.rarity).to_upper(), rarityColor, 8)
+	var tag_text := str(choice.get("tag", String(choice.rarity).to_upper()))
+	var tag := makeLabel(tag_text, rarityColor, 8)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tag)
 
@@ -269,7 +273,7 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 		price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(price_label)
 
-	if choice.rarity == "epic" or choice.rarity == "legendary":
+	if choice.rarity == "epic" or choice.rarity == "legendary" or bool(choice.get("is_secret", false)):
 		var pulse := card.create_tween().set_loops()
 		pulse.tween_property(normal, "modulate_color", Color(1.18, 1.12, 1.04), 0.5)
 		pulse.tween_property(normal, "modulate_color", Color.WHITE, 0.5)

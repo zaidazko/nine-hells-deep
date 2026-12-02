@@ -1,12 +1,12 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://3w6ly16k720r"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Attack01.png" id="1_b6lan"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Attack02.png" id="2_2it7y"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Death.png" id="3_jxdsi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Hurt.png" id="4_g3v32"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Idle.png" id="5_4ock0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Summon.png" id="6_uj1bw"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Walk.png" id="7_n54jw"]
+[ext_resource type="Texture2D" uid="uid://b4lggo4rx1qop" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Attack01.png" id="1_b6lan"]
+[ext_resource type="Texture2D" uid="uid://dwann7flfahe3" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Attack02.png" id="2_2it7y"]
+[ext_resource type="Texture2D" uid="uid://oh3sn43tj3y3" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Death.png" id="3_jxdsi"]
+[ext_resource type="Texture2D" uid="uid://bkns0bjwi4sib" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Hurt.png" id="4_g3v32"]
+[ext_resource type="Texture2D" uid="uid://dexo3325plaom" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Idle.png" id="5_4ock0"]
+[ext_resource type="Texture2D" uid="uid://y6abw1knv0nk" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Summon.png" id="6_uj1bw"]
+[ext_resource type="Texture2D" uid="uid://b777hqy27ijyj" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Armored Skeleton/Armored Skeleton/Armored Skeleton_Walk.png" id="7_n54jw"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lryci"]
 atlas = ExtResource("1_b6lan")

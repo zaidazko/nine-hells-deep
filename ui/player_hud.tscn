@@ -228,8 +228,8 @@ theme_override_font_sizes/font_size = 8
 text = "The depths have claimed you."
 horizontal_alignment = 1
 
-[node name="RestartButton" type="Button" parent="DeathScreen/Center/Content"]
-custom_minimum_size = Vector2(112, 28)
+[node name="RetryLevelButton" type="Button" parent="DeathScreen/Center/Content"]
+custom_minimum_size = Vector2(168, 28)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_default_cursor_shape = 2
@@ -239,4 +239,17 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_button")
 theme_override_styles/hover = SubResource("StyleBoxFlat_button")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
 theme_override_styles/focus = SubResource("StyleBoxFlat_button_focus")
-text = "Try Again"
+text = "Retry Level"
+
+[node name="RestartLimboButton" type="Button" parent="DeathScreen/Center/Content"]
+custom_minimum_size = Vector2(168, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_button")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button")
+theme_override_styles/focus = SubResource("StyleBoxFlat_button_focus")
+text = "Restart from Limbo"

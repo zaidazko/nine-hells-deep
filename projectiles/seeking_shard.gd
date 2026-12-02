@@ -15,7 +15,7 @@ const SHARD_MODULATE := Color(0.7, 1.45, 1.55, 1.0)
 @export var turn_rate: float = 7.5
 @export var lifetime: float = 2.2
 @export var damage: float = 1.5
-@export var knockback_strength: float = 55.0
+@export var knockback_strength: float = 0.0
 @export var retarget_range: float = 220.0
 
 var direction := Vector2.RIGHT

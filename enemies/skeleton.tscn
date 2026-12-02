@@ -22,9 +22,9 @@ collision_layer = 32
 collision_mask = 417
 motion_mode = 1
 script = ExtResource("1_script")
-max_health = 3.0
+max_health = 7.0
 xpValue = 1
-movement_speed = 58.0
+movement_speed = 72.0
 knockback_decay = 600.0
 projectile_scene = null
 

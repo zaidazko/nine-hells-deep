@@ -86,18 +86,19 @@ script = ExtResource("5_83ypj")
 map_tier = 4
 win_mode = 1
 level_duration = 90.0
-max_alive_start = 100
-enemy_speed_multiplier = 0.2
-enemy_health_by_type = {
-"Skeleton": 4.0,
-"Bat": 4.0
+max_alive_start = 200
+enemy_speed_multiplier = 0.5
+enemy_health_multiplier = 2.9
+enemy_health_by_type = {}
+enemy_speed_by_type = {
+"Bat": 0.294117647
 }
 max_alive_end = 300
 global_max_enemies = 300
-spawn_batch_start = 18
-spawn_batch_end = 40
-spawn_interval_start = 0.35
-spawn_interval_end = 0.12
+spawn_batch_start = 40
+spawn_batch_end = 15
+spawn_interval_start = 0.30
+spawn_interval_end = 0.08
 spawn_axis = Vector2(1, 0)
 spawn_axis_strength = 0.85
 spawn_prefer_cutoff = true

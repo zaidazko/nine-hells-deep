@@ -10,6 +10,10 @@ func check() -> void:
 	root.add_child(arena)
 	current_scene = arena
 	assert(paused and arena.menu.visible)
+	assert(arena.level_up_ui != null)
+	assert(arena.menu.find_child("LevelUpButton", true, false) != null)
+	assert(arena.player.get_node_or_null("PlayerHUD") != null)
+	assert(arena.player.get_node("PlayerHUD").find_child("RollAbilitySlot", true, false) != null)
 	assert(not arena.player.god_mode)
 	assert(arena.health_label.text == "HP 5 / 5")
 	assert(arena.get_node("WhiteTileMap").get_used_cells().size() == 10000)
@@ -19,18 +23,24 @@ func check() -> void:
 	for id in arena.LEVELING.upgrades:
 		while arena.leveling.isAvailable(id):
 			arena._upgrade(id)
-	# Rares are single-slot; re-equip slash after the full catalog pass.
-	while arena.leveling.isAvailable("slash"):
-		arena._upgrade("slash")
-	assert(arena.player.has_slash)
-	assert(arena.player.active_rare_id == "slash")
-	assert(arena.player.projectile_count == 5)
+	# Rares are single-slot; re-equip Freeze after the full catalog pass.
+	while arena.leveling.isAvailable("freeze"):
+		arena._upgrade("freeze")
+	assert(arena.player.active_rare_id == "freeze")
+	# Shotgun exclusive-pairs over Split Gaze when the catalog is maxed.
+	assert(arena.player.projectile_count == 12)
 	assert(arena.player.bullet_pierce == 4)
+	# Catalog max grants Aegis; clear it so the HP probe is not absorbed.
+	if arena.player.has_method("clear_aegis"):
+		arena.player.clear_aegis()
+	arena.player._shield_time_remaining = 0.0
+	arena.player._hit_invuln_time_remaining = 0.0
 	var health = arena.player.current_health
 	arena.player.god_mode = true
 	arena.player.take_damage(1.0)
 	assert(arena.player.current_health == health)
 	arena.player.god_mode = false
+	arena.player._hit_invuln_time_remaining = 0.0
 	arena.player.take_damage(1.0)
 	assert(arena.player.current_health == health - 1.0)
 	assert(arena.health_bar.value == health - 1.0)

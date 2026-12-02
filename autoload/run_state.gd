@@ -33,8 +33,13 @@ var testing_mode := false
 var god_mode := false
 var has_pending_restore := false
 var _snapshot := {}
+## Build/stats captured when a stage starts; used by death "Retry Level".
+var _stage_entry := {}
+var has_stage_entry := false
 ## True between beating a stage and walking out of the shop's door.
 var in_shop := false
+## Free necromancer heal is available when stage_index >= this value.
+var free_heal_ready_at_stage := 0
 
 
 func _ready() -> void:
@@ -45,7 +50,24 @@ func begin_run(new_stage_index: int = 0) -> void:
 	stage_index = clampi(new_stage_index, 0, STAGE_PATHS.size() - 1)
 	has_pending_restore = false
 	_snapshot.clear()
+	_stage_entry.clear()
+	has_stage_entry = false
 	in_shop = false
+	free_heal_ready_at_stage = 0
+
+
+func can_use_free_heal() -> bool:
+	return stage_index >= free_heal_ready_at_stage
+
+
+func mark_free_heal_used() -> void:
+	free_heal_ready_at_stage = stage_index + 2
+
+
+## Stage name two circles ahead of the current shop (e.g. Lust -> Greed).
+func free_heal_return_stage_name() -> String:
+	var idx := mini(stage_index + 2, STAGE_NAMES.size() - 1)
+	return STAGE_NAMES[idx].capitalize()
 
 
 ## Called by a stage once it is beaten; the shop restores this snapshot.
@@ -157,7 +179,38 @@ func next_stage_path() -> String:
 func capture(leveling: Node, player: Node) -> void:
 	if leveling == null or player == null:
 		return
-	_snapshot = {
+	_snapshot = _build_snapshot(leveling, player)
+	has_pending_restore = true
+
+
+## Call after a stage finishes applying shop restore / starting health.
+func remember_stage_entry(leveling: Node, player: Node) -> void:
+	if leveling == null or player == null:
+		return
+	_stage_entry = _build_snapshot(leveling, player)
+	has_stage_entry = true
+
+
+## Queue the stage-entry build for the next scene load (keeps stage_index).
+func prepare_retry_stage() -> bool:
+	if not has_stage_entry or _stage_entry.is_empty():
+		return false
+	_snapshot = _stage_entry.duplicate(true)
+	if _snapshot.has("upgradeLevels"):
+		_snapshot["upgradeLevels"] = (_snapshot["upgradeLevels"] as Dictionary).duplicate(true)
+	has_pending_restore = true
+	in_shop = false
+	return true
+
+
+func current_stage_path() -> String:
+	if stage_index < 0 or stage_index >= STAGE_PATHS.size():
+		return STAGE_PATHS[0]
+	return STAGE_PATHS[stage_index]
+
+
+func _build_snapshot(leveling: Node, player: Node) -> Dictionary:
+	return {
 		"xp": leveling.xp,
 		"level": leveling.level,
 		"pendingLevelUps": leveling.pendingLevelUps,
@@ -170,8 +223,8 @@ func capture(leveling: Node, player: Node) -> void:
 		"current_health": player.current_health,
 		"coins": player.coins,
 		"has_second_chance": player.has_second_chance,
+		"free_heal_ready_at_stage": free_heal_ready_at_stage,
 	}
-	has_pending_restore = true
 
 
 func advance_and_get_next_path() -> String:
@@ -183,6 +236,7 @@ func advance_and_get_next_path() -> String:
 
 
 ## Fold retired common splits into the merged Lightweight / Harvester cards.
+## Blood Regen left the epic pool and lives as Vitality's secret rank 9.
 func _migrate_upgrade_levels(raw: Dictionary) -> Dictionary:
 	var levels := raw.duplicate(true)
 	var mobility := 0
@@ -197,6 +251,13 @@ func _migrate_upgrade_levels(raw: Dictionary) -> Dictionary:
 		levels.erase(id)
 	if harvest > 0:
 		levels["harvester"] = harvest
+	var had_blood_regen := int(levels.get("bloodRegen", 0)) > 0
+	levels.erase("bloodRegen")
+	if had_blood_regen:
+		levels["vitality"] = maxi(int(levels.get("vitality", 0)), 9)
+	# Retired rares leave the pool.
+	levels.erase("slash")
+	levels.erase("guardianShield")
 	return levels
 
 
@@ -237,6 +298,7 @@ func restore(leveling: Node, player: Node) -> void:
 	player._fireball_clock = clampf(float(_snapshot.get("fireball_clock", 0.0)), 0.0, player.fireball_interval)
 	player.coins = int(_snapshot.get("coins", 0))
 	player.has_second_chance = bool(_snapshot.get("has_second_chance", false))
+	free_heal_ready_at_stage = int(_snapshot.get("free_heal_ready_at_stage", free_heal_ready_at_stage))
 	# God mode overrides restored HP so the setting stays authoritative across shops.
 	if god_mode:
 		player.max_health = GOD_MODE_HEALTH

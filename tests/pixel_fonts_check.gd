@@ -118,7 +118,7 @@ func _all_card_layouts(leveling: Node) -> void:
 					_check(card.get_global_rect().grow(1).encloses(label.get_global_rect()), "%s %s card overflow: %s" % [option.id, "shop" if shop_card else "level-up", label.text])
 			scratch.free()
 			builder.cards.clear()
-		for id in ["strength", "guardianShield", "divineAscension"]:
+		for id in ["strength", "freeze", "divineAscension"]:
 			var data: Dictionary = leveling.upgrades[id]
 			builder.cardRow.add_child(builder.makeCard({"name": data.name, "rarity": data.rarity, "icon": leveling.icon_for_upgrade(data), "level": 1, "maxLevel": data.values.size(), "text": data.text[0]}, 0))
 		builder.menu.show()
@@ -206,7 +206,7 @@ func _run() -> void:
 	var keeper = shop.get_node("ShopkeeperSpot/Shopkeeper")
 	await _all_card_layouts(shop.leveling)
 	# Deterministic stock includes one of the longest descriptions and names.
-	shop.inventory.offers.assign(["divineAscension", "guardianShield", "secondChance", "explosiveShot"])
+	shop.inventory.offers.assign(["divineAscension", "freeze", "secondChance", "explosiveShot"])
 	shop.player.position = Vector2(224, 122)
 	await physics_frame
 	keeper.open_dialog()

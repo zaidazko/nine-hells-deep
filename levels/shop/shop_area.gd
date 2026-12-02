@@ -26,7 +26,11 @@ func _ready() -> void:
 	player.global_position = $PlayerSpawn.global_position + SPAWN_OFFSET
 	$Camera2D.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	music.playTrack("main", 1.0)
+	# Keep the circle theme running; just quiet it until the next stage.
+	if RunState.in_shop:
+		music.duck_for_shop(1.0)
+	else:
+		music.playTrack("main", 1.0)
 
 	leveling = LEVELING.new()
 	leveling.name = "Leveling"

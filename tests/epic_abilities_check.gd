@@ -19,12 +19,10 @@ func check() -> void:
 
 	assert(leveling.upgrades.has("bulletHeaven"))
 	assert(leveling.upgrades.has("explosiveShot"))
-	assert(leveling.upgrades.has("bloodRegen"))
+	assert(not leveling.upgrades.has("bloodRegen"))
 	assert(leveling.upgrades.has("shotgun"))
 	assert(leveling.upgrades.has("haloShards"))
 	assert(leveling.upgrades.has("harvester"))
-	assert(leveling.upgrades.bloodRegen.rarity == "epic")
-	assert(leveling.upgrades.bloodRegen.values == [1.0, 2.0, 3.0, 4.0])
 	assert(leveling.upgrades.bulletHeaven.values == [4, 3, 2])
 	assert(leveling.upgrades.shotgun.values == [6, 8, 10, 12])
 	assert(leveling.upgrades.splitGaze.values == [2, 3, 4, 5])
@@ -33,33 +31,8 @@ func check() -> void:
 	assert(leveling.upgrades.piercingStare.values == [1, 2, 3, 4])
 	assert(is_equal_approx(load("res://projectiles/heaven_beam.gd").new().damage, 4.0))
 
-	leveling.grant("bloodRegen")
-	assert(leveling.upgradeLevels.bloodRegen == 1)
 	assert(player.active_rare_id == "")
-	assert(not leveling.would_replace_rare("slash"))
-	player.current_health = 1.0
-	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
-	leveling._process(0.0)
-	assert(is_equal_approx(player.current_health, 2.0))
-	leveling.grant("bloodRegen")
-	assert(leveling.upgradeLevels.bloodRegen == 2)
-	player.current_health = 1.0
-	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
-	leveling._process(0.0)
-	assert(is_equal_approx(player.current_health, 3.0))
-	leveling.grant("bloodRegen")
-	assert(leveling.upgradeLevels.bloodRegen == 3)
-	player.current_health = 1.0
-	player.max_health = 10.0
-	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
-	leveling._process(0.0)
-	assert(is_equal_approx(player.current_health, 4.0))
-	leveling.grant("bloodRegen")
-	assert(leveling.upgradeLevels.bloodRegen == 4)
-	player.current_health = 1.0
-	leveling.regenTimer = leveling.BLOOD_REGEN_INTERVAL
-	leveling._process(0.0)
-	assert(is_equal_approx(player.current_health, 5.0))
+	assert(not leveling.would_replace_rare("freeze"))
 
 	leveling.grant("bulletHeaven")
 	assert(player.bullet_heaven_interval == 4)

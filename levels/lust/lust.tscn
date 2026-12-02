@@ -90,7 +90,8 @@ spawn_interval_start = 0.35
 spawn_interval_end = 0.12
 spawn_face_aware = true
 spawn_min_separation = 72.0
-enemy_speed_multiplier = 0.2
+enemy_speed_multiplier = 0.28
+enemy_health_multiplier = 1.4
 spawn_rect = Rect2(48, 48, 3104, 3104)
 
 [node name="CrosshairLayer" parent="." unique_id=212073861 instance=ExtResource("6_xkrta")]

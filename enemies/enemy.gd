@@ -137,13 +137,13 @@ func _update_animation(chase_velocity: Vector2) -> void:
 		sprite.flip_h = false
 
 
-func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = false) -> void:
+func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = false, is_crit: bool = false) -> void:
 	if amount <= 0.0 or current_health <= 0.0:
 		return
 
 	var dealt := minf(amount, current_health)
 	_apply_damage(amount)
-	_spawn_damage_number(dealt)
+	_spawn_damage_number(dealt, is_crit)
 	_play_hit_flash()
 	_apply_knockback(hit_direction, knockback_strength)
 	_request_hit_pause()
@@ -187,6 +187,13 @@ func apply_stun(duration: float) -> void:
 	_stun_timer.start(maxf(duration, _stun_timer.time_left))
 
 
+func apply_freeze(duration: float) -> void:
+	## Same lock as stun, but iced; take_damage still works from outside.
+	apply_stun(duration)
+	if is_instance_valid(sprite) and _flash_time_remaining <= 0.0:
+		sprite.modulate = Color(0.55, 0.88, 1.4)
+
+
 func _clear_stun() -> void:
 	if _stun_timer == null:
 		return
@@ -195,6 +202,8 @@ func _clear_stun() -> void:
 	if is_instance_valid(_stunned_spell):
 		_stunned_spell.process_mode = _spell_process_mode
 	_stunned_spell = null
+	if is_instance_valid(sprite) and _flash_time_remaining <= 0.0:
+		sprite.modulate = NORMAL_MODULATE
 
 
 func die_on_level_clear(drop_xp: bool = true) -> void:
@@ -206,11 +215,26 @@ func die_on_level_clear(drop_xp: bool = true) -> void:
 	_die()
 
 
+## Base xpValue plus stage bonus: circle number (Limbo=1) * 0.85. Zero-XP foes stay 0.
+func _xp_on_kill() -> float:
+	if xpValue <= 0:
+		return 0.0
+	var stage_number := RunState.stage_index + 1
+	return float(xpValue) + float(stage_number) * 0.85
+
+
 func _die() -> void:
 	died.emit()
 	sfx.play(death_sound, global_position)
 	if _drop_xp_on_death:
-		get_tree().call_group("leveling", "dropXp",global_position, xpValue)
+		var amount := _xp_on_kill()
+		if not is_instance_valid(_player):
+			_player = get_tree().get_first_node_in_group("player") as Node2D
+		if is_instance_valid(_player):
+			var siphon := float(_player.get("soul_siphon_chance"))
+			if siphon > 0.0 and randf() < siphon:
+				amount *= 2.0
+		get_tree().call_group("leveling", "dropXp", global_position, amount)
 	_drop_coin()
 	_despawn()
 

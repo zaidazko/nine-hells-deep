@@ -205,7 +205,8 @@ func _build_scene() -> Node2D:
 	waves.set("spawn_interval_end", 0.12)
 	waves.set("spawn_face_aware", true)
 	waves.set("spawn_min_separation", 72.0)
-	waves.set("enemy_speed_multiplier", 0.2)
+	waves.set("enemy_speed_multiplier", 0.28)
+	waves.set("enemy_health_multiplier", 1.4)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

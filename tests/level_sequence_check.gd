@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func check() -> void:
 	var rs: Node = root.get_node("RunState")
+	rs.god_mode = false
 	rs.begin_run(0)
 
 	var packed: PackedScene = load("res://levels/limbo/limbo.tscn")
@@ -24,7 +25,7 @@ func check() -> void:
 	assert(leveling != null)
 
 	leveling.grant("strength")
-	leveling.grant("slash")
+	leveling.grant("freeze")
 	var player: Node = limbo.get_node("Player")
 	player.coins = 11
 	player.current_health = 4.0
@@ -52,8 +53,8 @@ func check() -> void:
 	assert(leveling2 != null)
 	var player2: Node = lust.get_node("Player")
 	assert(leveling2.upgradeLevels.get("strength", 0) == 1)
-	assert(leveling2.upgradeLevels.get("slash", 0) == 1)
-	assert(player2.active_rare_id == "slash")
+	assert(leveling2.upgradeLevels.get("freeze", 0) == 1)
+	assert(player2.active_rare_id == "freeze")
 	assert(player2.coins == 11)
 	assert(is_equal_approx(player2.current_health, 4.0))
 	assert(is_equal_approx(rs.enemy_health_multiplier(), 1.5))

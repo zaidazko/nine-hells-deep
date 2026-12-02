@@ -71,13 +71,13 @@ func check() -> void:
 	await physics_frame
 	expect(arena.player.move_and_collide(-trail_side * 80.0, true) != null, "Normal movement is blocked by spikes")
 	arena.player._try_start_roll(-trail_side)
-	arena.player._update_enemy_collision()
+	arena.player._update_phase_collision()
 	expect(not arena.player.get_collision_mask_value(10), "Rolling disables spike collision")
 	expect(arena.player.move_and_collide(-trail_side * 80.0, true) == null, "A roll can pass through spikes")
 	arena.player.global_position = wave.global_position + trail_side * 50.0
 	arena.player._roll_time_remaining = 0.0
 	arena.player._roll_invuln_time_remaining = 0.0
-	arena.player._update_enemy_collision()
+	arena.player._update_phase_collision()
 	expect(arena.player.get_collision_mask_value(10), "Spike collision returns after the roll")
 	arena.player.god_mode = false
 	arena.player.current_health = 5
