@@ -93,6 +93,10 @@ const upgrades := {
 		"values":[[1.5,0.4167],[1.8,0.3333],[2.1,0.2778],[2.4,0.2381],[2.8,0.1852]],
 		"icon_color":"Blue", "icon_index":9,
 		"text":["auto shard seeks nearest foe","+damage, 1.25x fire rate","+damage, 1.5x fire rate","+damage, 1.75x fire rate","+damage, 2.25x fire rate"]},
+	"fireball":{"name":"Fireball", "rarity":"rare", "passive":true,
+		"values":[[25.0,1],[20.0,1],[15.0,2],[10.0,2],[5.0,3]],
+		"icon_color":"Red", "icon_index":6,
+		"text":["1 fireball every 25s","1 fireball every 20s","2 fireballs every 15s","2 fireballs every 10s","3 fireballs every 5s"]},
 	"bloodRegen": {"name":"Blood Regen", "rarity":"epic", "values":[1.0,2.0,3.0,4.0],
 		"icon_color":"Red", "icon_index":12,
 		"text":["heal 1 hp every 10s","heal 2 hp every 10s","heal 3 hp every 10s","heal 4 hp every 10s"]},
@@ -343,6 +347,9 @@ func _clear_upgrade_effects(id: String) -> void:
 		"seekingShard":
 			if player.has_method("clear_seeking_shard"):
 				player.clear_seeking_shard()
+		"fireball":
+			if player.has_method("clear_fireball"):
+				player.clear_fireball()
 		"splitGaze":
 			player.projectile_count = 1
 			player.spread_degrees = player.DEFAULT_SPREAD_DEGREES
@@ -432,6 +439,8 @@ func apply(id:String, upgradeLevel:int)->void:
 			player.set_bone_darts(float(value[0]), float(value[1]), int(value[2]))
 		"seekingShard":
 			player.set_seeking_shard(float(value[0]), float(value[1]))
+		"fireball":
+			player.set_fireball(float(value[0]), int(value[1]))
 		"bloodRegen":
 			regenTimer = 0.0
 		"electricShock":

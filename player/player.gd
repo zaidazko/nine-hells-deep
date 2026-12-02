@@ -14,6 +14,8 @@ const HALO_SHARDS_SCRIPT := preload("res://player/halo_shards.gd")
 const CINDER_AURA_SCRIPT := preload("res://abilities/cinder_aura.gd")
 const BONE_DART_SCRIPT := preload("res://projectiles/bone_dart.gd")
 const SEEKING_SHARD_SCRIPT := preload("res://projectiles/seeking_shard.gd")
+const FIREBALL_SCRIPT := preload("res://projectiles/fireball.gd")
+const FIREBALL_SPREAD_DEGREES := 12.0
 const LEVELING := preload("res://levels/leveling.gd")
 const DEFAULT_SPREAD_DEGREES := 10.0
 ## Tiny stagger so pellets read as a messy blast, not one sprite.
@@ -123,6 +125,9 @@ var seeking_shard_interval := 0.0
 var seeking_shard_damage := 0.0
 var _bone_dart_clock := 0.0
 var _seeking_shard_clock := 0.0
+var fireball_interval := 0.0
+var fireball_count := 0
+var _fireball_clock := 0.0
 var _camera_shake_tween: Tween
 
 
@@ -298,6 +303,12 @@ func set_seeking_shard(shard_damage: float, interval: float) -> void:
 	_seeking_shard_clock = minf(_seeking_shard_clock, seeking_shard_interval)
 
 
+func set_fireball(interval: float, count: int) -> void:
+	fireball_interval = interval
+	fireball_count = count
+	_fireball_clock = minf(_fireball_clock, fireball_interval)
+
+
 func clear_cinder_aura() -> void:
 	if _cinder_aura != null and is_instance_valid(_cinder_aura):
 		_cinder_aura.call("clear")
@@ -318,6 +329,12 @@ func clear_seeking_shard() -> void:
 	_seeking_shard_clock = 0.0
 
 
+func clear_fireball() -> void:
+	fireball_interval = 0.0
+	fireball_count = 0
+	_fireball_clock = 0.0
+
+
 func _tick_passive_rares(delta: float) -> void:
 	if _is_dead:
 		return
@@ -330,6 +347,10 @@ func _tick_passive_rares(delta: float) -> void:
 		_seeking_shard_clock += delta
 		if _seeking_shard_clock >= seeking_shard_interval and _fire_seeking_shard():
 			_seeking_shard_clock = 0.0
+	if fireball_interval > 0.0:
+		_fireball_clock += delta
+		if _fireball_clock >= fireball_interval and _fire_fireballs():
+			_fireball_clock = fmod(_fireball_clock, fireball_interval)
 
 
 func _combat_parent() -> Node:
@@ -379,6 +400,25 @@ func _fire_seeking_shard() -> bool:
 	parent.add_child(shard)
 	shard.global_position = global_position + start_dir * 8.0
 	shard.call("setup", start_dir, seeking_shard_damage * damageMultiplier, target)
+	return true
+
+
+func _fire_fireballs() -> bool:
+	var parent := _combat_parent()
+	if parent == null:
+		return false
+	var aim := facing_direction.normalized()
+	if aim.is_zero_approx():
+		aim = Vector2.RIGHT
+	var spread := deg_to_rad(FIREBALL_SPREAD_DEGREES)
+	var first_angle := -spread * (fireball_count - 1) * 0.5
+	for i in fireball_count:
+		var direction := aim.rotated(first_angle + spread * i)
+		var fireball := FIREBALL_SCRIPT.new()
+		fireball.damage *= damageMultiplier
+		parent.add_child(fireball)
+		fireball.global_position = global_position + direction * 14.0
+		fireball.setup(direction)
 	return true
 
 

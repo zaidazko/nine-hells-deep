@@ -14,6 +14,7 @@ const SHOTGUN_FRAMES := preload("res://projectiles/shotgun_bullet_frames.tres")
 var direction := Vector2.RIGHT
 ## How many more enemies this shot passes through before it's spent.
 var pierce := 0
+var unlimited_pierce := false
 var explosive := false
 var explosion_damage_ratio := 0.0
 var shotgun_pellet := false
@@ -93,6 +94,8 @@ func _on_area_entered(area: Area2D) -> void:
 		target.call("take_damage", damage, direction, knockback_strength)
 	if explosive and explosion_damage_ratio > 0.0:
 		_explode_around(target)
+	if unlimited_pierce:
+		return
 	# Shotgun pellets always disappear on contact; other shots may pierce.
 	if shotgun_pellet or pierce <= 0:
 		queue_free()

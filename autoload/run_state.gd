@@ -165,6 +165,7 @@ func capture(leveling: Node, player: Node) -> void:
 		"xp_multiplier": leveling.xp_multiplier,
 		"_xp_fraction": leveling._xp_fraction,
 		"regenTimer": leveling.regenTimer,
+		"fireball_clock": player._fireball_clock,
 		"max_health": player.max_health,
 		"current_health": player.current_health,
 		"coins": player.coins,
@@ -233,6 +234,7 @@ func restore(leveling: Node, player: Node) -> void:
 	# Applying Blood Regen resets its timer; restore the saved progress afterwards.
 	leveling.regenTimer = float(_snapshot.get("regenTimer", 0.0))
 	player.current_health = float(_snapshot.get("current_health", player.current_health))
+	player._fireball_clock = clampf(float(_snapshot.get("fireball_clock", 0.0)), 0.0, player.fireball_interval)
 	player.coins = int(_snapshot.get("coins", 0))
 	player.has_second_chance = bool(_snapshot.get("has_second_chance", false))
 	# God mode overrides restored HP so the setting stays authoritative across shops.
