@@ -162,7 +162,7 @@ func _hit(center: Vector2, radius: float, damage: float, shove: bool = false) ->
 		_landed = true
 		_player.take_damage(damage, _aim)
 		if shove and "_knockback_velocity" in _player:
-			_player._knockback_velocity += _aim * 180.0
+			_player._knockback_velocity += _aim * 45.0
 
 
 func _on_animation_finished() -> void:

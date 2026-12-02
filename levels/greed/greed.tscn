@@ -89,9 +89,13 @@ level_duration = 90.0
 max_alive_start = 200
 enemy_speed_multiplier = 0.5
 enemy_health_multiplier = 2.9
-enemy_health_by_type = {}
+enemy_health_by_type = {
+"Bat": 0.5,
+"Skeleton": 0.5
+}
 enemy_speed_by_type = {
-"Bat": 0.294117647
+"Bat": 0.294117647,
+"Skeleton": 0.388888889
 }
 max_alive_end = 300
 global_max_enemies = 300

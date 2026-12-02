@@ -14,7 +14,7 @@ const GLOBAL_XP_RATE := 0.5796 # was 0.92736
 const BLOOD_REGEN_INTERVAL := 10.0
 
 # Fallback / docs; live rolls use rarity_weights() by player level.
-const rarityWeights := {"common": 43, "rare": 38, "epic": 14, "legendary": 5}
+const rarityWeights := {"common": 49, "rare": 38, "epic": 8, "legendary": 5}
 ## Taking one removes the other (confirm UI in level-up).
 const EXCLUSIVE_PAIRS := {
 	"splitGaze": "shotgun",
@@ -38,7 +38,7 @@ const upgrades := {
 	"vitality":{"name":"Vitality", "rarity":"common",
 		"values":[3,3,3,3,3,3,3,3],
 		"icon_color":"Green", "icon_index":2,
-		"text":["+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%","+3 max hp, heal 70%"],
+		"text":["+3 max hp, heal 50%","+3 max hp, heal 50%","+3 max hp, heal 50%","+3 max hp, heal 50%","+3 max hp, heal 50%","+3 max hp, heal 50%","+3 max hp, heal 50%","+3 max hp, heal 50%"],
 		"secret":{"name":"Blood Regen", "text":"heal 1 hp every 10s"}},
 	# Mobility kit: former Lightweight + Leaper + Speed Boost.
 	"lightweight":{"name":"Lightweight", "rarity":"common",
@@ -143,9 +143,9 @@ const upgrades := {
 	"bulletHeaven":{"name":"Bullet Heaven", "rarity":"epic", "values":[4,3,2],
 		"icon_color":"Yellow", "icon_index":7,
 		"text":["ricochet beam every 4th shot","ricochet beam every 3rd shot","ricochet beam every 2nd shot"]},
-	"explosiveShot":{"name":"Explosive Shot", "rarity":"epic", "values":[0.35,0.50,0.60,0.70,0.80],
+	"explosiveShot":{"name":"Explosive Shot", "rarity":"epic", "values":[0.15,0.22,0.29,0.36,0.43],
 		"icon_color":"Yellow", "icon_index":8,
-		"text":["shots explode for 35% aoe","shots explode for 50% aoe","shots explode for 60% aoe","shots explode for 70% aoe","shots explode for 80% aoe"]},
+		"text":["shots explode for 15% aoe","shots explode for 22% aoe","shots explode for 29% aoe","shots explode for 36% aoe","shots explode for 43% aoe"]},
 	"divineAscension":{"name":"Divine Ascension", "rarity":"legendary", "values":[1],
 		"icon_color":"Purple", "icon_index":15,
 		"text":["all owned common and rare abilities +1 level (up to max rank)"]},
@@ -229,7 +229,7 @@ func xpNeeded()->int:
 
 func rarity_weights() -> Dictionary:
 	# 1-3 common only; 4-11 common/rare; 12-24 adds epic; 25+ legendary.
-	# Level 8 / 18 force that tier onto every card. Past 40, each level moves
+	# Level 8 / 12 force that tier onto every card. Past 40, each level moves
 	# 1pt common→epic and 1pt rare→legendary (floored at 0).
 	if level <= 3:
 		return {"common": 100}
@@ -237,19 +237,19 @@ func rarity_weights() -> Dictionary:
 		return {"rare": 100}
 	if level <= 11:
 		return {"common": 65, "rare": 35}
-	if level == 18:
+	if level == 12:
 		return {"epic": 100}
 	if level <= 24:
-		return {"common": 52, "rare": 36, "epic": 12}
+		return {"common": 56, "rare": 36, "epic": 8}
 	if level <= 40:
-		return {"common": 43, "rare": 38, "epic": 14, "legendary": 5}
+		return {"common": 49, "rare": 38, "epic": 8, "legendary": 5}
 	var shift := level - 40
-	var common_take := mini(shift, 43)
+	var common_take := mini(shift, 49)
 	var rare_take := mini(shift, 38)
 	return {
-		"common": 43 - common_take,
+		"common": 49 - common_take,
 		"rare": 38 - rare_take,
-		"epic": 14 + common_take,
+		"epic": 8 + common_take,
 		"legendary": 5 + rare_take,
 	}
 
@@ -282,9 +282,19 @@ func addXp(amount: float) -> void:
 		xp -= xpNeeded()
 		level+=1
 		pendingLevelUps += 1
+		# Each level-up: +1 max HP (and +1 current, capped at max).
+		_grant_level_up_hp()
 	xpChanged.emit(xp, xpNeeded(),level)
 	if pendingLevelUps>0 and not choosing:
 		offerChoices()
+
+
+func _grant_level_up_hp() -> void:
+	if player == null:
+		return
+	player.max_health += 1.0
+	player.current_health = minf(player.current_health + 1.0, player.max_health)
+	player.health_changed.emit(player.current_health, player.max_health)
 
 
 func isAvailable(id:String)->bool:
@@ -526,7 +536,7 @@ func _apply_ranked(id: String, upgradeLevel: int) -> void:
 			player.damageMultiplier = 1.0 + value
 		"vitality":
 			player.blood_regen_amount = 0.0
-			player.add_max_health(value, 0.7)
+			player.add_max_health(value, 0.5)
 		"lightweight":
 			player.roll_cooldown = base.rollCooldown * (1.0 - float(value[0]))
 			player.roll_speed = base.rollSpeed * (1.0 + float(value[1]))

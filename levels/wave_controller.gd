@@ -43,11 +43,11 @@ const PROFILES := [
 		},
 	},
 	{
-		# Lust: mostly orcs, some hellhounds; werewolves / elite orcs as rare strongs.
+		# Lust: mostly orcs, some werewolves; hellhounds / elite orcs as rare strongs.
 		"common": {
-			"Orc": 75.0, "Hellhound": 25.0,
+			"Orc": 75.0, "Werewolf": 25.0,
 		},
-		"strong": {"Werewolf": 4.0, "Elite Orc": 3.0},
+		"strong": {"Hellhound": 4.0, "Elite Orc": 3.0},
 	},
 	{
 		"common": {

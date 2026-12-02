@@ -181,9 +181,10 @@ func _build_scene() -> Node2D:
 	waves.set("global_max_enemies", 300)
 	waves.set("enemy_speed_multiplier", 0.5)
 	waves.set("enemy_health_multiplier", 2.9)
-	waves.set("enemy_health_by_type", {})
-	# Bat base 170 → 50 on Greed; skeletons keep map 0.5x (72 → 36).
-	waves.set("enemy_speed_by_type", {"Bat": 50.0 / 170.0})
+	# Bat/Skeleton: half of map 2.9x (2 → 2.9, 7 → 10.15).
+	waves.set("enemy_health_by_type", {"Bat": 0.5, "Skeleton": 0.5})
+	# Bat base 170 → 50; Skeleton base 72 → 28.
+	waves.set("enemy_speed_by_type", {"Bat": 50.0 / 170.0, "Skeleton": 28.0 / 72.0})
 	waves.set("spawn_batch_start", 40)
 	waves.set("spawn_batch_end", 15)
 	waves.set("spawn_interval_start", 0.30)
