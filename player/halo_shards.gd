@@ -12,7 +12,7 @@ const BULLET_BASE_DAMAGE := 2.0
 const DAMAGE_RATIO := 1.5
 ## Soft shove only — chase speed can overcome this if the enemy survives.
 const KNOCKBACK := 52.0
-const ANGULAR_SPEED := 18.0
+const ANGULAR_SPEED := 9.0
 ## Match the drawn diamond size.
 const SHARD_HIT_RADIUS := 3.3
 

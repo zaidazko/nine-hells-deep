@@ -67,15 +67,15 @@ func show_message(text: String, duration: float = 0.0) -> void:
 
 
 ## End-of-round prompt in the player's selected UI font.
-func show_advance_prompt(seconds_left: int, leveling_paused: bool = false) -> void:
+func show_advance_prompt(seconds_left: int, portal_prompt: String, leveling_paused: bool = false) -> void:
 	_apply_select_font(wave_message)
-	if leveling_paused:
-		wave_message.text = "Press E to advance\nXP timer paused"
-	elif seconds_left > 0:
-		wave_message.text = "Press E to advance\nXP Disappearing in %d" % seconds_left
-	else:
-		wave_message.text = "Press E to advance\nXP gone"
-	wave_message.show()
+	var lines := PackedStringArray()
+	if not portal_prompt.is_empty():
+		lines.append(portal_prompt)
+	if seconds_left > 0:
+		lines.append("XP timer paused" if leveling_paused else "XP Disappearing in %d" % seconds_left)
+	wave_message.text = "\n".join(lines)
+	wave_message.visible = not lines.is_empty()
 
 
 func _apply_select_font(label: Label) -> void:

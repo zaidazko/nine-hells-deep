@@ -21,6 +21,7 @@ func configure(aura_radius: float, aura_damage: float, player: Node2D) -> void:
 	if _burst == null:
 		_burst = AnimatedSprite2D.new()
 		_burst.name = "FireExplosion"
+		_burst.self_modulate.a = 0.55
 		_burst.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_burst.scale = Vector2.ONE * BURST_FRAMES.PIXEL_SIZE
 		add_child(_burst)

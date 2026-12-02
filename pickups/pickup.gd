@@ -1,11 +1,12 @@
 extends Node2D
 
-const MAGNET_RADIUS := 48.0
 const COLLECT_RADIUS := 6.0
 const MAX_SPEED := 260.0
 const VACUUM_SPEED := 520.0
 const ACCELERATION := 600.0
 const SHADOW := preload("res://assets/sprites/fx/shadow.png")
+
+@export var base_magnet_radius := 48.0
 
 @onready var sprite: Node2D = get_child(0)
 var value := 1
@@ -59,7 +60,7 @@ func _process(delta: float) -> void:
 		_award()
 		queue_free()
 		return
-	var magnet_radius := MAGNET_RADIUS
+	var magnet_radius := base_magnet_radius
 	if "xp_magnet_multiplier" in target:
 		magnet_radius *= float(target.xp_magnet_multiplier)
 	if _vacuum or speed > 0.0 or distance < magnet_radius:

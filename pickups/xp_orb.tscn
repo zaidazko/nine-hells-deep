@@ -7,6 +7,7 @@
 z_index = -1
 z_as_relative = false
 script = ExtResource("1_script")
+base_magnet_radius = 51.0
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture_filter = 1

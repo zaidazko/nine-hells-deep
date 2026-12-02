@@ -5,10 +5,11 @@ signal level_cleared
 const BOSS_SCENE := preload("res://enemies/black_knight.tscn")
 const BOSS_BAR_SCENE := preload("res://ui/boss_bar.tscn")
 const PAUSE_MENU_SCENE := preload("res://ui/pause_menu.tscn")
+const EXIT_PORTAL := preload("res://levels/exit_portal.gd")
 ## Pause between wave clear and the Wrath gate opening.
 const GATE_OPEN_DELAY := 1.5
-const XP_DESPAWN_SECONDS := 10.0
-const ADVANCE_PROMPT := "Press E to advance"
+const XP_DESPAWN_SECONDS := 30.0
+const PORTAL_SPAWN_DISTANCE := 44.0
 
 ## Size of the map in pixels; the camera stops at these edges.
 @export var map_pixel_width: int = 3200
@@ -32,6 +33,8 @@ var _transitioning := false
 var _boss_started := false
 var _boss: Node2D
 var _camera_lean := Vector2.ZERO
+var _portal: Node2D
+var _portal_entered := false
 
 
 func _ready() -> void:
@@ -141,7 +144,7 @@ func _on_level_completed() -> void:
 
 	_hud.show_message("LEVEL CLEARED")
 	level_cleared.emit()
-	_begin_next_stage_transition()
+	_begin_next_stage_transition.call_deferred()
 
 
 func _on_boss_trigger_entered(area: Area2D) -> void:
@@ -174,13 +177,14 @@ func _on_boss_died() -> void:
 	music.stop(2.0)
 	_hud.show_message("WRATH CONQUERED")
 	level_cleared.emit()
-	_begin_next_stage_transition()
+	_begin_next_stage_transition.call_deferred()
 
 
 func _begin_next_stage_transition() -> void:
 	if _transitioning:
 		return
 	_transitioning = true
+	_spawn_exit_portal()
 	await _run_xp_grab_window()
 	if not is_inside_tree():
 		return
@@ -197,24 +201,61 @@ func _begin_next_stage_transition() -> void:
 	await SceneFader.change_scene(RunState.SHOP_PATH)
 
 
-## Floor XP stays for a short window; leftover orbs despawn. E advances anytime after clear.
+func _spawn_exit_portal() -> void:
+	var player := $Player as CharacterBody2D
+	var feet := _player_feet()
+	var position_on_ground := feet + Vector2.UP * 18.0
+	for direction in [Vector2.UP, Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN]:
+		var offset: Vector2 = direction * PORTAL_SPAWN_DISTANCE
+		if not player.test_move(player.global_transform, offset):
+			position_on_ground = feet + offset
+			break
+	_portal = EXIT_PORTAL.new()
+	_portal.player_foot_offset_y = $Player.FOOT_OFFSET.y
+	_portal.name = "ExitPortal"
+	_portal.position = to_local(position_on_ground.round())
+	_portal.landed.connect(func() -> void: $Player._shake_camera(5.0, 7, 0.03, 0.08))
+	add_child(_portal)
+
+
+func _player_feet() -> Vector2:
+	return $Player.to_global($Player.FOOT_OFFSET)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _portal_entered or not is_instance_valid(_portal) or get_tree().paused or $Player.current_health <= 0.0:
+		return
+	if _leveling.choosing or _leveling.pendingLevelUps > 0 or SceneFader.is_fading():
+		return
+	if event.is_action_pressed("interact") and _portal.can_interact(_player_feet()):
+		_portal_entered = true
+		get_viewport().set_input_as_handled()
+
+
+## Floor XP stays for a short window. The portal remains available after orbs despawn.
 func _run_xp_grab_window() -> void:
 	var remaining := XP_DESPAWN_SECONDS
 	var last_shown := -1
+	var last_prompt := ""
 	var orbs_cleared := false
 	while is_inside_tree():
 		if _leveling != null and (_leveling.choosing or _leveling.pendingLevelUps > 0):
-			_hud.show_advance_prompt(maxi(ceili(remaining), 0), true)
+			if last_prompt != "paused":
+				last_prompt = "paused"
+				_hud.show_advance_prompt(maxi(ceili(remaining), 0), "", true)
 			await get_tree().process_frame
 			continue
 		if get_tree().paused:
 			await get_tree().process_frame
 			continue
 		var secs := maxi(ceili(remaining), 0)
-		if secs != last_shown:
+		var can_use: bool = _portal.can_interact(_player_feet())
+		var prompt := "Press E to enter the portal" if can_use else ""
+		if secs != last_shown or prompt != last_prompt:
 			last_shown = secs
-			_hud.show_advance_prompt(secs, false)
-		if Input.is_action_just_pressed("interact"):
+			last_prompt = prompt
+			_hud.show_advance_prompt(secs, prompt)
+		if _portal_entered:
 			if not orbs_cleared:
 				_despawn_floor_xp()
 				orbs_cleared = true
@@ -223,8 +264,7 @@ func _run_xp_grab_window() -> void:
 			if not orbs_cleared:
 				_despawn_floor_xp()
 				orbs_cleared = true
-				_hud.show_advance_prompt(0, false)
-			# Keep waiting for E after the XP window ends.
+			# Keep waiting for the portal after the XP window ends.
 			await get_tree().process_frame
 			continue
 		var delta := get_process_delta_time()

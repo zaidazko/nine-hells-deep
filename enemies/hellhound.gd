@@ -7,7 +7,7 @@ const RELEASE := [5, 4]
 const WINDUPS := [0.4, 0.55]
 @export var bite_damage := 1.0
 @export var rush_damage := 1.0
-@export var rush_speed := 220.0
+@export var rush_speed := 1500.0
 @export var rush_duration := 0.3
 var _state := State.CHASE
 var _attack := Attack.BITE
@@ -48,8 +48,8 @@ func _physics_process(delta: float) -> void:
 					sprite.flip_h = movement.x < 0
 		State.ATTACK:
 			if _attack == Attack.RUSH:
+				movement = _aim * rush_speed * minf(_timer / delta, 1.0)
 				_timer -= delta
-				movement = _aim * rush_speed
 		State.RECOVER:
 			_timer -= delta
 			if _timer <= 0:
@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 	if _state == State.ATTACK and _attack == Attack.RUSH:
 		var closest := Geometry2D.get_closest_point_to_segment(_player.global_position + Vector2(0, 4), previous, global_position)
 		_hit(closest, 18.0, rush_damage)
-		if _timer <= 0 or get_slide_collision_count() > 0:
+		if _timer <= 0.0 or is_zero_approx(_timer) or get_slide_collision_count() > 0:
 			_recover()
 	queue_redraw()
 

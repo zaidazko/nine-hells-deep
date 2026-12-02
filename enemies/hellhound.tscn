@@ -23,7 +23,7 @@ max_health = 10.0
 xpValue = 2
 movement_speed = 118.0
 projectile_scene = null
-attack_range = 85.0
+attack_range = 120.0
 
 [node name="Shadow" type="Sprite2D" parent="."]
 position = Vector2(0, 1)
