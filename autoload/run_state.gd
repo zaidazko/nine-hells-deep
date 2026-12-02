@@ -18,19 +18,26 @@ const STAGE_NAMES := [
 	"HERESY", "VIOLENCE", "FRAUD", "TREACHERY",
 ]
 const SHOP_PATH := "res://levels/shop/shop_area.tscn"
+const FINAL_VOID_PATH := "res://levels/shop/necromancer_void.tscn"
 const SETTINGS_PATH := "user://settings.cfg"
+const CHECKPOINT_PATH := "user://run_checkpoints.json"
+const CHECKPOINT_SLOTS := 3
 const GAMEPLAY_SECTION := "gameplay"
+const GRAPHICS_SECTION := "graphics"
+const PLAYER_PROJECTILE_GROUP := "player_projectiles"
 ## Testing-mode overrides (Normal leaves authored values alone).
 const TESTING_LEVEL_DURATION := 45.0 # Half of normal 90s survival stages.
 const TESTING_XP_MULT := 1.495 # was 1.3; +15%
 const TESTING_START_HEALTH := 8.0
-const GOD_MODE_HEALTH := 100.0
+const GOD_MODE_HEALTH := 9999.0
 const BASE_HEALTH := 5.0
 
 var stage_index := 0
 var testing_mode := false
 ## Persistent cheat: 100 max/current HP while on; restores to base 5 when off.
 var god_mode := false
+## Visual-only fade for player-owned projectiles (enemy shots stay full).
+var player_projectile_opacity := 1.0
 var has_pending_restore := false
 var _snapshot := {}
 ## Build/stats captured when a stage starts; used by death "Retry Level".
@@ -44,6 +51,7 @@ var free_heal_ready_at_stage := 0
 
 func _ready() -> void:
 	load_god_mode()
+	load_player_projectile_opacity()
 
 
 func begin_run(new_stage_index: int = 0) -> void:
@@ -133,6 +141,41 @@ func set_god_mode(enabled: bool) -> void:
 	apply_god_mode_health(_find_live_player())
 
 
+func load_player_projectile_opacity() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	player_projectile_opacity = clampf(
+		float(config.get_value(GRAPHICS_SECTION, "player_projectile_opacity", 1.0)),
+		0.0,
+		1.0
+	)
+
+
+func save_player_projectile_opacity() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value(GRAPHICS_SECTION, "player_projectile_opacity", player_projectile_opacity)
+	config.save(SETTINGS_PATH)
+
+
+func set_player_projectile_opacity(value: float) -> void:
+	player_projectile_opacity = clampf(value, 0.0, 1.0)
+	var tree := get_tree()
+	if tree == null:
+		return
+	for node in tree.get_nodes_in_group(PLAYER_PROJECTILE_GROUP):
+		if node is CanvasItem:
+			apply_player_projectile_opacity(node as CanvasItem)
+
+
+func apply_player_projectile_opacity(node: CanvasItem) -> void:
+	if node == null:
+		return
+	var color := node.modulate
+	color.a = player_projectile_opacity
+	node.modulate = color
+
+
 ## On: 100/100. Off mid-run: hard reset to base 5/5. No-op if player is missing.
 func apply_god_mode_health(player: Node) -> void:
 	if player == null:
@@ -209,7 +252,7 @@ func current_stage_path() -> String:
 	return STAGE_PATHS[stage_index]
 
 
-func _build_snapshot(leveling: Node, player: Node) -> Dictionary:
+func _build_snapshot(leveling, player) -> Dictionary:
 	return {
 		"xp": leveling.xp,
 		"level": leveling.level,
@@ -276,6 +319,8 @@ func restore(leveling: Node, player: Node) -> void:
 	var levels: Dictionary = _migrate_upgrade_levels(_snapshot.get("upgradeLevels", {}))
 	leveling.upgradeLevels = levels
 
+	var had_suppress := bool(player.get("suppress_ability_ui"))
+	player.suppress_ability_ui = true
 	for id in leveling.upgradeLevels.keys():
 		var owned_level: int = int(leveling.upgradeLevels[id])
 		if owned_level <= 0:
@@ -290,6 +335,7 @@ func restore(leveling: Node, player: Node) -> void:
 				leveling.apply(id, step)
 		else:
 			leveling.apply(id, owned_level)
+	player.suppress_ability_ui = had_suppress
 
 	player.max_health = float(_snapshot.get("max_health", player.max_health))
 	# Applying Blood Regen resets its timer; restore the saved progress afterwards.
@@ -309,3 +355,91 @@ func restore(leveling: Node, player: Node) -> void:
 
 	has_pending_restore = false
 	_snapshot.clear()
+
+
+## Disk checkpoint from the shop. Slot is 0..CHECKPOINT_SLOTS-1.
+func save_checkpoint_slot(slot: int, leveling, player) -> String:
+	if slot < 0 or slot >= CHECKPOINT_SLOTS or leveling == null or player == null:
+		return ""
+	var snap := _build_snapshot(leveling, player)
+	var from_name: String = STAGE_NAMES[stage_index].capitalize() if stage_index < STAGE_NAMES.size() else "?"
+	var next_name: String = next_stage_name()
+	var label := "After %s → %s" % [from_name, next_name if not next_name.is_empty() else "End"]
+	var entry := {
+		"label": label,
+		"saved_at": Time.get_datetime_string_from_system(),
+		"stage_index": stage_index,
+		"testing_mode": testing_mode,
+		"in_shop": true,
+		"free_heal_ready_at_stage": free_heal_ready_at_stage,
+		"snapshot": snap,
+	}
+	var slots := _read_checkpoint_slots()
+	slots[slot] = entry
+	_write_checkpoint_slots(slots)
+	return label
+
+
+func has_checkpoint_slot(slot: int) -> bool:
+	if slot < 0 or slot >= CHECKPOINT_SLOTS:
+		return false
+	var entry = _read_checkpoint_slots()[slot]
+	return entry is Dictionary and not (entry as Dictionary).is_empty()
+
+
+func checkpoint_slot_label(slot: int) -> String:
+	if not has_checkpoint_slot(slot):
+		return "Empty"
+	var entry: Dictionary = _read_checkpoint_slots()[slot]
+	return str(entry.get("label", "Checkpoint %d" % (slot + 1)))
+
+
+## Loads a disk checkpoint into pending restore. Caller should reload the shop scene.
+func load_checkpoint_slot(slot: int) -> bool:
+	if not has_checkpoint_slot(slot):
+		return false
+	var entry: Dictionary = _read_checkpoint_slots()[slot]
+	var snap: Dictionary = entry.get("snapshot", {})
+	if snap.is_empty():
+		return false
+	stage_index = clampi(int(entry.get("stage_index", 0)), 0, STAGE_PATHS.size() - 1)
+	testing_mode = bool(entry.get("testing_mode", false))
+	free_heal_ready_at_stage = int(entry.get("free_heal_ready_at_stage", 0))
+	in_shop = true
+	_snapshot = snap.duplicate(true)
+	if _snapshot.has("upgradeLevels"):
+		_snapshot["upgradeLevels"] = (_snapshot["upgradeLevels"] as Dictionary).duplicate(true)
+	_stage_entry.clear()
+	has_stage_entry = false
+	has_pending_restore = true
+	return true
+
+
+func _read_checkpoint_slots() -> Array:
+	var slots: Array = []
+	for _i in CHECKPOINT_SLOTS:
+		slots.append({})
+	if not FileAccess.file_exists(CHECKPOINT_PATH):
+		return slots
+	var file := FileAccess.open(CHECKPOINT_PATH, FileAccess.READ)
+	if file == null:
+		return slots
+	var parsed = JSON.parse_string(file.get_as_text())
+	if parsed is Dictionary and parsed.has("slots") and parsed["slots"] is Array:
+		var raw: Array = parsed["slots"]
+		for i in mini(CHECKPOINT_SLOTS, raw.size()):
+			if raw[i] is Dictionary:
+				slots[i] = raw[i]
+	elif parsed is Array:
+		for i in mini(CHECKPOINT_SLOTS, parsed.size()):
+			if parsed[i] is Dictionary:
+				slots[i] = parsed[i]
+	return slots
+
+
+func _write_checkpoint_slots(slots: Array) -> void:
+	var file := FileAccess.open(CHECKPOINT_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("RunState: could not write %s" % CHECKPOINT_PATH)
+		return
+	file.store_string(JSON.stringify({"slots": slots}, "\t"))

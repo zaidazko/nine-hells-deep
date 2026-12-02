@@ -26,7 +26,6 @@ script = ExtResource("1_script")
 max_health = 4.0
 movement_speed = 96.0
 knockback_decay = 600.0
-death_sound = "swarmerDeath"
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=1333826498]
 position = Vector2(0, 10)

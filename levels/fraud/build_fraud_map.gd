@@ -18,10 +18,13 @@ const SHOP_TILE_SET_PATH := "res://levels/shop/shop_tileset.tres"
 const SHOP_BLOCKERS_PATH := "res://levels/shop/shop_blockers.tres"
 const TILE := 16
 const DECOR_SEED := 29
-const WATER_MODULATE := Color(0.68, 0.74, 0.82)
-const ARCHITECTURE_MODULATE := Color(0.88, 0.86, 0.82)
-const FURNITURE_MODULATE := Color(0.9, 0.88, 0.84)
-const FRAUD_TINT := Color(0.86, 0.84, 0.8)
+const GROUND_MODULATE := Color(0.62, 0.74, 0.95)
+const WATER_MODULATE := Color(0.45, 0.62, 0.98)
+const WALLS_MODULATE := Color(0.58, 0.7, 0.92)
+const ARCHITECTURE_MODULATE := Color(0.58, 0.7, 0.9)
+const FURNITURE_MODULATE := Color(0.6, 0.72, 0.93)
+## Light blue wash — readable tiles, still clearly Fraud.
+const FRAUD_TINT := Color(0.55, 0.68, 0.92)
 
 const TERRAIN := 0
 const DETAILS := 1
@@ -136,9 +139,11 @@ func _build_scene() -> Node2D:
 	var shop_tile_set := load(SHOP_TILE_SET_PATH) as TileSet
 	var blocker_tile_set := load(SHOP_BLOCKERS_PATH) as TileSet
 	var ground := _add_layer(root, "Ground", tile_set, -4)
+	ground.modulate = GROUND_MODULATE
 	var water := _add_layer(root, "Water", tile_set, -3)
 	water.modulate = WATER_MODULATE
 	var walls := _add_layer(root, "Walls", tile_set, -2)
+	walls.modulate = WALLS_MODULATE
 	var architecture := _add_layer(root, "Architecture", shop_tile_set, -1)
 	architecture.modulate = ARCHITECTURE_MODULATE
 	var furniture := _add_layer(root, "Furniture", shop_tile_set, 0)
@@ -208,7 +213,10 @@ func _build_scene() -> Node2D:
 	waves.set("max_alive_start", 100)
 	waves.set("max_alive_end", 300)
 	waves.set("global_max_enemies", 300)
-	waves.set("enemy_speed_multiplier", 0.2)
+	waves.set("enemy_speed_multiplier", 0.4)
+	waves.set("enemy_health_multiplier", 1.8)
+	waves.set("enemy_damage_bonus", 1.0)
+	waves.set("enemy_max_alive_by_type", {"Black Knight": 4})
 	waves.set("spawn_batch_start", 18)
 	waves.set("spawn_batch_end", 40)
 	waves.set("spawn_interval_start", 0.35)
@@ -434,6 +442,7 @@ func _add_atmosphere(root: Node2D, player: Node2D) -> void:
 	player_light.name = "PlayerLight"
 	player_light.texture = light_texture
 	player_light.texture_scale = 3.4
-	player_light.color = Color(1.0, 0.96, 0.88)
-	player_light.energy = 0.78
+	# Soft cool fill — lighter wash needs less aggressive light.
+	player_light.color = Color(0.55, 0.72, 1.0)
+	player_light.energy = 0.35
 	_add(player, player_light, root)

@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal died
+signal health_changed(current: float, maximum: float)
 
 const COIN_SCENE := preload("res://pickups/coin.tscn")
 
@@ -15,9 +16,12 @@ const COIN_SCENE := preload("res://pickups/coin.tscn")
 @export var flash_duration: float = 0.06
 @export var knockback_decay: float = 450.0
 @export var hit_pause_duration: float = 0.0
-@export var death_sound: String = "enemyDeath"
+## Empty for trash mobs; bosses can still assign a named SFX.
+@export var death_sound: String = ""
 ## Bosses / unique enemies stay put when the wave controller recycles distant trash.
 @export var exclude_from_recycle := false
+## Shock / freeze cannot lock this enemy (Flame Golem, Black Knight, etc.).
+@export var stun_immune := false
 ## VS-style cloud movement: speed noise, soft aim offsets, neighbor separation.
 @export var flocking_enabled := true
 @export_range(0.0, 0.5, 0.01) var speed_variance := 0.18
@@ -164,7 +168,7 @@ func is_stunned() -> bool:
 
 
 func apply_stun(duration: float) -> void:
-	if current_health <= 0.0 or duration <= 0.0 or is_queued_for_deletion():
+	if stun_immune or current_health <= 0.0 or duration <= 0.0 or is_queued_for_deletion():
 		return
 	if _stun_timer == null:
 		_stun_timer = Timer.new()
@@ -225,7 +229,8 @@ func _xp_on_kill() -> float:
 
 func _die() -> void:
 	died.emit()
-	sfx.play(death_sound, global_position)
+	if not death_sound.is_empty():
+		sfx.play(death_sound, global_position)
 	if _drop_xp_on_death:
 		var amount := _xp_on_kill()
 		if not is_instance_valid(_player):
@@ -314,6 +319,7 @@ func _get_chase_velocity() -> Vector2:
 
 func _apply_damage(amount: float) -> void:
 	current_health = maxf(current_health - amount, 0.0)
+	health_changed.emit(current_health, max_health)
 
 
 func _spawn_damage_number(amount: float, is_crit: bool = false) -> void:
@@ -323,16 +329,22 @@ func _spawn_damage_number(amount: float, is_crit: bool = false) -> void:
 	var marker := DAMAGE_NUMBER_SCENE.instantiate() as Node2D
 	parent.add_child(marker)
 	marker.global_position = global_position + Vector2(0.0, -8.0)
-	marker.call("setup", amount, is_crit)
+	var opacity := 0.15 if get_tree().get_first_node_in_group("dim_damage_numbers") != null else 1.0
+	marker.call("setup", amount, is_crit, opacity)
 
 
 func _play_hit_flash() -> void:
+	# Bosses keep their authored look; white flash reads as cheap on large sprites.
+	if is_in_group("bosses"):
+		return
 	sprite.modulate = FLASH_MODULATE    # turn the sprite solid white
 	_flash_time_remaining = flash_duration   # _update_flash() turns it back after this many seconds
 
 
 func _apply_knockback(hit_direction: Vector2, knockback_strength: float) -> void:
 	if knockback_strength <= 0.0 or hit_direction.is_zero_approx():
+		return
+	if bool(get_meta("ignore_knockback", false)):
 		return
 
 	_knockback_velocity += hit_direction.normalized() * knockback_strength

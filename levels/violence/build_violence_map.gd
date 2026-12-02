@@ -14,6 +14,8 @@ const LEVEL_SCRIPT := "res://levels/test_map.gd"
 const WAVE_SCRIPT := "res://levels/wave_controller.gd"
 const PLAYER_SCENE := "res://player/player.tscn"
 const CROSSHAIR_SCENE := "res://ui/crosshair.tscn"
+const CLEAR_BOSS_A := "res://enemies/black_knight_a.tscn"
+const CLEAR_BOSS_B := "res://enemies/black_knight_b.tscn"
 const TILE := 16
 const DECOR_SEED := 41
 const WATER_MODULATE := Color(1.0, 0.45, 0.3)
@@ -148,6 +150,15 @@ func _build_scene() -> Node2D:
 	player.position = _cell_center(player_cell)
 	_add(root, player)
 
+	# Survive the timer, then Lancer + Shield Knight drop into a spike cage.
+	root.set("clear_boss_scenes", [
+		load(CLEAR_BOSS_A),
+		load(CLEAR_BOSS_B),
+	])
+	root.set("clear_boss_display_names", PackedStringArray(["LANCER KNIGHT", "SHIELD KNIGHT"]))
+	root.set("clear_boss_drop_enclosure", true)
+	root.set("boss_cleared_message", "VIOLENCE CONQUERED")
+
 	var waves := Node.new()
 	waves.name = "WaveController"
 	waves.set_script(load(WAVE_SCRIPT))
@@ -156,13 +167,21 @@ func _build_scene() -> Node2D:
 	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
 	waves.set("level_duration", 90.0)
 	waves.set("max_alive_start", 100)
-	waves.set("max_alive_end", 300)
+	waves.set("max_alive_end", 120)
 	waves.set("global_max_enemies", 300)
-	waves.set("enemy_speed_multiplier", 0.2)
+	waves.set("enemy_speed_multiplier", 0.37)
+	waves.set("enemy_health_multiplier", 1.4)
+	waves.set("enemy_health_by_type", {
+		"Swarmer": 1.5,
+		"Demoness_A": 1.6,
+		"Hellbat": 1.4,
+		"Warlock": 1.4,
+		"Flame Golem": 1.4,
+	})
 	waves.set("spawn_batch_start", 18)
-	waves.set("spawn_batch_end", 40)
-	waves.set("spawn_interval_start", 0.35)
-	waves.set("spawn_interval_end", 0.12)
+	waves.set("spawn_batch_end", 30)
+	waves.set("spawn_interval_start", 0.3)
+	waves.set("spawn_interval_end", 0.15)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

@@ -269,10 +269,19 @@ map_tier = 5
 win_mode = 1
 level_duration = 90.0
 max_alive_start = 100
-enemy_speed_multiplier = 0.2
-max_alive_end = 300
+max_alive_end = 120
 global_max_enemies = 300
-spawn_interval_end = 0.12
+spawn_batch_start = 18
+spawn_batch_end = 30
+spawn_interval_start = 0.3
+spawn_interval_end = 0.15
+enemy_speed_multiplier = 0.33
+enemy_health_multiplier = 1.0
+enemy_health_by_type = {
+"Swarmer": 1.1,
+"Demoness": 1.2,
+"Werewolf": 1.5
+}
 spawn_rect = Rect2(48, 48, 1824, 1824)
 
 [node name="CrosshairLayer" type="CanvasLayer" parent="." unique_id=1508273312 instance=ExtResource("8_tt1nx")]

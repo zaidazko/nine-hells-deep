@@ -17,16 +17,22 @@ func check() -> void:
 		"Warlock", "Hellbat", "Werebear",
 	]
 	var wrath_allowed := [
-		"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
-		"Warlock", "Hellbat", "Armored Skeleton",
-		"Flame Golem", "Werebear", "Orc Rider",
-		"Greatsword Skeleton", "Werewolf", "Elite Orc",
+		"Swarmer", "Demoness", "Flame Golem",
 	]
 	var gluttony_allowed := [
 		"Orc", "Werewolf", "Greatsword Skeleton",
 	]
 	var greed_allowed := [
 		"Skeleton", "Bat", "Skeleton Archer",
+	]
+	var heresy_allowed := [
+		"Swarmer", "Demoness", "Werewolf",
+	]
+	var violence_allowed := [
+		"Swarmer", "Demoness_A", "Hellbat", "Warlock", "Flame Golem",
+	]
+	var fraud_allowed := [
+		"Bat", "Demoness_A", "Warlock", "Armored Skeleton", "Black Knight",
 	]
 	var legacy_wrath_allowed := [
 		"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",
@@ -39,9 +45,9 @@ func check() -> void:
 		wrath_allowed,
 		gluttony_allowed, # Gluttony
 		greed_allowed, # Greed
-		legacy_wrath_allowed, # Heresy
-		legacy_wrath_allowed, # Violence
-		legacy_wrath_allowed, # Fraud
+		heresy_allowed, # Heresy
+		violence_allowed, # Violence
+		fraud_allowed, # Fraud
 		legacy_wrath_allowed, # Treachery
 	]
 	for tier in allowed.size():
@@ -197,7 +203,8 @@ func check() -> void:
 
 		var is_survive: bool = progression.win_mode == progression.WinMode.SURVIVE_TIME
 		if is_survive:
-			assert(is_equal_approx(progression.level_duration, 90.0))
+			var expected_duration := 60.0 if path.ends_with("wrath/wrath.tscn") else 90.0
+			assert(is_equal_approx(progression.level_duration, expected_duration))
 			# Force a timed HUD refresh as if the run just started.
 			progression._emit_progress()
 			assert(hud.wave_counter.text.begins_with("TIME "))

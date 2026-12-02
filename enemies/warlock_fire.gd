@@ -5,8 +5,9 @@ var caster: Node2D
 var target: Node2D
 var radius := 24.0
 var damage := 2.0
-var tracking_time := 0.25
-var escape_time := 0.35
+## Places under the player briefly, then hangs longer before detonating.
+var tracking_time := 0.3
+var escape_time := 0.85
 var elapsed := 0.0
 var exploded := false
 var sprite: AnimatedSprite2D

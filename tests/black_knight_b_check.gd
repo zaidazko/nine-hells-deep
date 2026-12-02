@@ -87,7 +87,7 @@ func check() -> void:
 	expect(arena.player.current_health == 5, "The ground wave misses a player outside its visible footprint")
 	arena.player.global_position = wave.global_position + wave.direction * (wave.distance + 10) - wave.TARGET_OFFSET
 	wave._physics_process(0.1)
-	expect(arena.player.current_health == 3, "Moving ground deals two damage")
+	expect(arena.player.current_health == 1, "Moving ground deals four damage")
 	wave.stopped = true
 	wave._physics_process(wave.TRAIL_LIFETIME - wave.SINK_DURATION * 0.75)
 	var sinking_reveal: float = wave._spikes[0].material.get_shader_parameter("reveal")
@@ -111,14 +111,20 @@ func check() -> void:
 			orbs.append(child)
 	expect(orbs.size() == 15, "Fire attack releases three waves of five projectiles")
 	for orb in orbs:
-		expect(orb.position.x > 0 and orb.damage == 1.0, "Fireballs travel toward the target")
+		expect(orb.position.x > 0 and orb.damage == 3.0, "Fireballs travel toward the target")
 		orb.queue_free()
 	knight._begin_attack(&"laser")
+	expect(knight._spells.size() == 8, "Laser attack spawns an 8-spoke ring")
 	var beam = knight._spell
 	expect(is_instance_valid(beam) and not beam.active, "Laser warning appears before the beam fires")
-	var warning_aim: Vector2 = beam.direction
+	var angles: Array[float] = []
+	for spell in knight._spells:
+		angles.append(spell.direction.angle())
+	angles.sort()
+	var step := TAU / 8.0
+	expect(is_equal_approx(angles[1] - angles[0], step) or is_equal_approx(absf(angles[1] - angles[0]), step), "Lasers are spaced evenly")
 	var direct_aim: Vector2 = beam.global_position.direction_to(arena.player.global_position + Vector2(0, 4))
-	expect(absf(warning_aim.angle_to(direct_aim)) > 0.1, "Laser warning begins above or below the player")
+	expect(absf(beam.direction.angle_to(direct_aim)) < 0.05, "One spoke aims at the player")
 	paused = false
 	await create_timer(0.65).timeout
 	paused = true
@@ -130,8 +136,8 @@ func check() -> void:
 	var aim: Vector2 = beam.direction
 	arena.player.position = Vector2(180, 80)
 	beam._physics_process(0.1)
-	expect(beam.direction.y > aim.y, "Laser turns toward a moving target")
-	expect(absf(aim.angle_to(beam.direction)) < 0.06, "Laser follows slowly instead of locking on")
+	expect(beam.direction.angle() > aim.angle() - 0.01, "Radial lasers slowly sweep in one direction")
+	expect(absf(aim.angle_to(beam.direction)) < 0.2, "Radial laser sweep stays gradual")
 	# A wall must stop the ray before it reaches the player.
 	var wall := StaticBody2D.new()
 	wall.position = Vector2(90, 0)
@@ -142,6 +148,7 @@ func check() -> void:
 	wall.add_child(collision)
 	arena.add_child(wall)
 	await physics_frame
+	beam.direction = Vector2.RIGHT
 	beam._physics_process(0.01)
 	expect(beam.length < 110, "World geometry blocks the laser")
 	wall.queue_free()
@@ -154,9 +161,9 @@ func check() -> void:
 	beam.direction = beam.global_position.direction_to(arena.player.position + Vector2(0, 4))
 	beam._damage_cooldown = 0.0
 	beam._physics_process(0.01)
-	expect(arena.player.current_health == 4.5, "Weakened laser deals half damage")
+	expect(arena.player.current_health == 3.0, "Laser deals 2 damage")
 	beam._physics_process(0.01)
-	expect(arena.player.current_health == 4.5, "Laser damage is rate limited")
+	expect(arena.player.current_health == 3.0, "Laser damage is rate limited")
 	arena.player.god_mode = true
 	knight._physics_process(1.99)
 	expect(not knight.sprite.is_playing(), "Pose remains frozen until two seconds elapse")

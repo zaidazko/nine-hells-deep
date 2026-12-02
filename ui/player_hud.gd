@@ -42,6 +42,9 @@ var _aegis_status: Label
 var _ash_nova_slot: Control
 var _ash_nova_overlay: ColorRect
 var _ash_nova_status: Label
+var _fireball_slot: Control
+var _fireball_overlay: ColorRect
+var _fireball_status: Label
 var _rare_slot: Control
 var _rare_icon: TextureRect
 var _rare_overlay: ColorRect
@@ -136,8 +139,9 @@ func _ready() -> void:
 	restart_limbo_button.pressed.connect(_restart_from_limbo)
 	_build_activation_banner()
 	_build_ability_stack()
-	# Bottom-up visual order: rare / ash / aegis / phantom sit above roll.
+	# Bottom-up visual order: rare / fireball / ash / aegis / phantom sit above roll.
 	_build_rare_slot()
+	_build_fireball_slot()
 	_build_ash_nova_slot()
 	_build_aegis_slot()
 	_build_phantom_slot()
@@ -146,6 +150,7 @@ func _ready() -> void:
 	_refresh_phantom_slot()
 	_refresh_aegis_slot()
 	_refresh_ash_nova_slot()
+	_refresh_fireball_slot()
 	_refresh_rare_slot(true)
 
 
@@ -212,6 +217,7 @@ func _process(_delta: float) -> void:
 	_refresh_phantom_slot()
 	_refresh_aegis_slot()
 	_refresh_ash_nova_slot()
+	_refresh_fireball_slot()
 	_refresh_rare_slot(false)
 
 
@@ -223,7 +229,7 @@ func _build_ability_stack() -> void:
 	_ability_stack.offset_left = SLOT_STACK_LEFT
 	_ability_stack.offset_right = SLOT_STACK_LEFT + 180.0
 	# Tall enough for roll + rare + optional passives without collapsing to zero height.
-	_ability_stack.offset_top = -(SLOT_STACK_BOTTOM + 5.0 * (SLOT_SIZE + SLOT_ROW_GAP))
+	_ability_stack.offset_top = -(SLOT_STACK_BOTTOM + 6.0 * (SLOT_SIZE + SLOT_ROW_GAP))
 	_ability_stack.offset_bottom = -SLOT_STACK_BOTTOM
 	_ability_stack.alignment = BoxContainer.ALIGNMENT_END
 	_ability_stack.add_theme_constant_override("separation", SLOT_ROW_GAP)
@@ -272,6 +278,17 @@ func _build_ash_nova_slot() -> void:
 	_ash_nova_status = _ash_nova_slot.get_node("Well/Status")
 	_ash_nova_slot.get_node("AbilityName").text = "ASH NOVA"
 	_ash_nova_slot.get_node("Key").text = "ON HIT"
+
+
+func _build_fireball_slot() -> void:
+	_fireball_slot = _build_ability_slot("FireballAbilitySlot")
+	_fireball_slot.visible = false
+	var icon: TextureRect = _fireball_slot.get_node("Well/Icon")
+	icon.texture = preload("res://assets/sprites/abilities/icons/Red6.png")
+	_fireball_overlay = _fireball_slot.get_node("Well/CooldownOverlay")
+	_fireball_status = _fireball_slot.get_node("Well/Status")
+	_fireball_slot.get_node("AbilityName").text = "FIREBALL"
+	_fireball_slot.get_node("Key").text = "AUTO"
 
 
 func _build_rare_slot() -> void:
@@ -338,6 +355,22 @@ func _refresh_ash_nova_slot() -> void:
 		_ash_nova_status.add_theme_color_override("font_color", Color(1.0, 0.75, 0.45))
 		return
 	_update_cooldown_display(_ash_nova_overlay, _ash_nova_status, cd_left, cd_total)
+
+
+func _refresh_fireball_slot() -> void:
+	if _fireball_slot == null:
+		return
+	var interval := float(_player.get("fireball_interval"))
+	_fireball_slot.visible = interval > 0.0
+	if interval <= 0.0:
+		return
+	var cd_left := float(_player.call("get_fireball_cooldown_remaining"))
+	if cd_left <= 0.0:
+		_fireball_overlay.size.y = 0.0
+		_fireball_status.text = "RDY"
+		_fireball_status.add_theme_color_override("font_color", Color(1.0, 0.7, 0.45))
+		return
+	_update_cooldown_display(_fireball_overlay, _fireball_status, cd_left, interval)
 
 
 func _build_ability_slot(slot_name: String) -> Control:

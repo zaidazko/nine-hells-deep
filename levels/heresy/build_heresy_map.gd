@@ -167,13 +167,19 @@ func _build_scene() -> Node2D:
 	waves.set("win_mode", 1) # WaveController.WinMode.SURVIVE_TIME
 	waves.set("level_duration", 90.0)
 	waves.set("max_alive_start", 100)
-	waves.set("max_alive_end", 300)
+	waves.set("max_alive_end", 120)
 	waves.set("global_max_enemies", 300)
-	waves.set("enemy_speed_multiplier", 0.2)
+	waves.set("enemy_speed_multiplier", 0.33)
+	waves.set("enemy_health_multiplier", 1.0)
+	waves.set("enemy_health_by_type", {
+		"Swarmer": 1.1,
+		"Demoness": 1.2,
+		"Werewolf": 1.5,
+	})
 	waves.set("spawn_batch_start", 18)
-	waves.set("spawn_batch_end", 40)
-	waves.set("spawn_interval_start", 0.35)
-	waves.set("spawn_interval_end", 0.12)
+	waves.set("spawn_batch_end", 30)
+	waves.set("spawn_interval_start", 0.3)
+	waves.set("spawn_interval_end", 0.15)
 	_add(root, waves)
 
 	_add(root, (load(CROSSHAIR_SCENE) as PackedScene).instantiate())

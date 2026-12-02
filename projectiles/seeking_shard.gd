@@ -38,6 +38,8 @@ func _ready() -> void:
 	if direction.is_zero_approx():
 		direction = Vector2.RIGHT
 	rotation = direction.angle()
+	add_to_group(RunState.PLAYER_PROJECTILE_GROUP)
+	RunState.apply_player_projectile_opacity(self)
 
 
 func setup(start_direction: Vector2, shard_damage: float, target: Node2D = null) -> void:

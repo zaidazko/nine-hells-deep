@@ -14,6 +14,7 @@ const MUSIC_DUCK_LINEAR := 0.18
 @onready var main_menu_button: Button = $Center/Content/MainPanel/MainMenuButton
 @onready var music_slider: HSlider = $Center/Content/OptionsPanel/MusicSlider
 @onready var sfx_slider: HSlider = $Center/Content/OptionsPanel/SfxSlider
+@onready var projectile_opacity_slider: HSlider = $Center/Content/OptionsPanel/ProjectileOpacitySlider
 @onready var font_selector: OptionButton = $Center/Content/OptionsPanel/FontSelector
 @onready var god_mode_button: Button = $Center/Content/OptionsPanel/GodModeButton
 @onready var back_button: Button = $Center/Content/OptionsPanel/BackButton
@@ -33,6 +34,7 @@ func _ready() -> void:
 	_refresh_god_mode_button()
 	music_slider.value_changed.connect(_set_bus_volume.bind("music"))
 	sfx_slider.value_changed.connect(_set_bus_volume.bind("sfx"))
+	projectile_opacity_slider.value_changed.connect(_set_projectile_opacity)
 	font_selector.item_selected.connect(_on_font_selected)
 
 	resume_button.pressed.connect(_resume_game)
@@ -44,7 +46,7 @@ func _ready() -> void:
 
 	for control: Control in [
 		resume_button, restart_button, options_button, main_menu_button,
-		music_slider, sfx_slider, font_selector, god_mode_button, back_button,
+		music_slider, sfx_slider, projectile_opacity_slider, font_selector, god_mode_button, back_button,
 	]:
 		control.mouse_entered.connect(control.grab_focus)
 
@@ -167,13 +169,21 @@ func _set_bus_volume(value: float, bus_name: String) -> void:
 	AudioServer.set_bus_mute(bus, output <= 0.0)
 
 
+func _set_projectile_opacity(value: float) -> void:
+	RunState.set_player_projectile_opacity(value)
+
+
 func _load_volumes() -> void:
 	var config := ConfigFile.new()
 	config.load(SETTINGS_PATH)
 	music_slider.value = config.get_value(AUDIO_SECTION, "music", 1.0)
 	sfx_slider.value = config.get_value(AUDIO_SECTION, "sfx", 1.0)
+	projectile_opacity_slider.value = float(config.get_value(
+		RunState.GRAPHICS_SECTION, "player_projectile_opacity", 1.0
+	))
 	_set_bus_volume(music_slider.value, "music")
 	_set_bus_volume(sfx_slider.value, "sfx")
+	_set_projectile_opacity(projectile_opacity_slider.value)
 
 
 func _save_volumes() -> void:
@@ -181,4 +191,10 @@ func _save_volumes() -> void:
 	config.load(SETTINGS_PATH)
 	config.set_value(AUDIO_SECTION, "music", music_slider.value)
 	config.set_value(AUDIO_SECTION, "sfx", sfx_slider.value)
+	config.set_value(
+		RunState.GRAPHICS_SECTION,
+		"player_projectile_opacity",
+		projectile_opacity_slider.value
+	)
 	config.save(SETTINGS_PATH)
+	RunState.player_projectile_opacity = clampf(projectile_opacity_slider.value, 0.0, 1.0)

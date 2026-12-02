@@ -26,7 +26,6 @@ const DEFAULT_SPREAD_DEGREES := 10.0
 ## Tiny stagger so pellets read as a messy blast, not one sprite.
 const SHOTGUN_BURST_DELAY := 0.012
 const SHOTGUN_CONE_DEGREES := 18.0
-const SHOTGUN_RECOIL := 110.0
 ## Barely nudge enemies so pellets don't shove packs around.
 const SHOTGUN_PELLET_KNOCKBACK := 18.0
 const SHOTGUN_SHAKE := 3.4
@@ -172,6 +171,8 @@ var _seeking_shard_clock := 0.0
 var fireball_interval := 0.0
 var fireball_count := 0
 var _fireball_clock := 0.0
+## Quiet restore / reapply so stage loads don't replay unlock banners.
+var suppress_ability_ui := false
 const SEEKING_SHARD_FIRE_RATE_REF := 4.0
 ## Matches projectiles/bullet.gd default damage.
 const MAIN_BULLET_BASE_DAMAGE := 2.0
@@ -316,7 +317,7 @@ func _leave_footprints(moved: Vector2, walking: bool) -> void:
 func unlock_rare(id: String) -> void:
 	var previous := active_rare_id
 	active_rare_id = id
-	if previous != id:
+	if previous != id and not suppress_ability_ui:
 		rare_unlocked.emit()
 
 
@@ -389,6 +390,12 @@ func clear_fireball() -> void:
 	fireball_interval = 0.0
 	fireball_count = 0
 	_fireball_clock = 0.0
+
+
+func get_fireball_cooldown_remaining() -> float:
+	if fireball_interval <= 0.0:
+		return 0.0
+	return maxf(fireball_interval - _fireball_clock, 0.0)
 
 
 func set_ash_nova(nova_damage: float, knockback: float, radius: float) -> void:
@@ -620,6 +627,17 @@ func clear_move_speed_floor() -> void:
 	_move_speed_floor = 0.0
 
 
+## Freeze input/physics for boss intros; snap to idle so run frames don't keep looping.
+func set_cinematic_frozen(frozen: bool) -> void:
+	set_physics_process(not frozen)
+	set_process(not frozen)
+	set_process_unhandled_input(not frozen)
+	if frozen:
+		velocity = Vector2.ZERO
+		_knockback_velocity = Vector2.ZERO
+		_play_directional_animation("idle")
+
+
 func refill_at_shop() -> void:
 	fire_cooldown = 0.0
 	_roll_cooldown_remaining = 0.0
@@ -784,6 +802,8 @@ func _spawn_ash_nova_fx() -> void:
 
 
 func announce_ability(text: String, color: Color) -> void:
+	if suppress_ability_ui:
+		return
 	ability_announced.emit(text, color)
 
 
@@ -808,6 +828,7 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 		announce_ability("Aegis activated", Color(1.0, 0.45, 0.35))
 		_play_hit_flash()
 		_shake_camera_on_hit()
+		sfx.play("playerHurt")
 		_apply_hit_knockback(hit_direction)
 		return
 
@@ -824,12 +845,12 @@ func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO) -> void:
 		sfx.play("playerDeath")
 		_die()
 	else:
-		sfx.play( "playerHurt")
+		sfx.play("playerHurt")
 
 
-## Brief screen kick on damage; much lighter than boss slam shake.
+## Hard kick on damage so hits read clearly through the camera.
 func _shake_camera_on_hit() -> void:
-	_shake_camera(2.0, 4, 0.03, 0.05)
+	_shake_camera(5.5, 7, 0.03, 0.08)
 
 
 func _shake_camera_ability_burst() -> void:
@@ -1295,7 +1316,6 @@ func _shoot_shotgun(projectile_parent: Node, muzzle_position: Vector2, shot_dire
 	# Queue the full burst, then spit a messy cluster: beside + ahead + slight aim jitter.
 	_shotgun_bursting = true
 	var pellet_count := projectile_count
-	_knockback_velocity += -shot_direction * SHOTGUN_RECOIL
 	_shake_camera(SHOTGUN_SHAKE, 4, 0.025, 0.07)
 	_spawn_shotgun_muzzle_fx(projectile_parent, muzzle_position, shot_direction)
 

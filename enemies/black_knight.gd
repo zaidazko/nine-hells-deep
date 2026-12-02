@@ -6,8 +6,6 @@ extends "res://enemies/enemy.gd"
 #   Arc:   a wide crescent of fire that has to be rolled through.
 #   Slam:  fire pillar that sprays fans of orbs at the player.
 
-signal health_changed(current: float, maximum: float)
-
 enum State { INTRO, APPROACH, WINDUP, ACTIVE, RECOVER, DEAD }
 enum Attack { LUNGE, ARC, SLAM }
 
@@ -15,7 +13,8 @@ const ARC_WAVE := preload("res://projectiles/arc_wave.gd")
 const ANIMATIONS := { Attack.LUNGE: &"attack1", Attack.ARC: &"attack2", Attack.SLAM: &"attack3" }
 ## First frame of each attack's swing; every frame before it is the windup.
 const RELEASE_FRAMES := { Attack.LUNGE: 4, Attack.ARC: 5, Attack.SLAM: 6 }
-const WINDUP_TIMES := { Attack.LUNGE: 0.5, Attack.ARC: 0.6, Attack.SLAM: 0.7 }
+## ~35% faster cadence than the original 0.5 / 0.6 / 0.7 telegraph windows.
+const WINDUP_TIMES := { Attack.LUNGE: 0.37, Attack.ARC: 0.44, Attack.SLAM: 0.52 }
 const WINDUP_TINT := Color(1.0, 0.4, 0.35)
 ## Where the slam's fire pillar lands, for a knight facing right.
 const SLAM_OFFSET := Vector2(46, -2)
@@ -23,8 +22,8 @@ const SLAM_OFFSET := Vector2(46, -2)
 const BODY_CENTER := Vector2(0, -14)
 
 @export var intro_time: float = 1.2
-@export var approach_time_min: float = 1.0
-@export var approach_time_max: float = 2.0
+@export var approach_time_min: float = 0.75
+@export var approach_time_max: float = 1.5
 ## Stops walking once this close; it's a boss, not a swarmer.
 @export var stop_distance: float = 90.0
 @export var lunge_range: float = 110.0
@@ -32,7 +31,7 @@ const BODY_CENTER := Vector2(0, -14)
 ## How far past the player's position the lunge carries on.
 @export var lunge_overshoot: float = 70.0
 @export var lunge_max_distance: float = 320.0
-@export var lunge_damage: float = 2.0
+@export var lunge_damage: float = 4.0
 @export var skid_time: float = 0.25
 @export var arc_echo_delay: float = 0.4
 @export var slam_volleys: int = 3
@@ -40,13 +39,18 @@ const BODY_CENTER := Vector2(0, -14)
 @export var slam_orbs: int = 7
 @export var slam_spread_degrees: float = 50.0
 @export var slam_orb_speed: float = 110.0
+@export var slam_orb_damage: float = 3.0
+## Boss fight only: orbs bounce once, then despawn on the second wall hit. Fraud elite keeps 0.
+@export var orb_wall_bounces: int = 0
 @export var ring_count: int = 12
-@export var recover_time_min: float = 0.7
-@export var recover_time_max: float = 1.0
+@export var recover_time_min: float = 0.5
+@export var recover_time_max: float = 0.75
 ## Below half health it recovers and winds up faster and adds extra projectiles.
 @export var enraged_recover_scale: float = 0.7
 @export var enraged_windup_scale: float = 0.85
 @export var flip_deadzone: float = 10.0
+## Wave elites keep authored HP (boss fight HP is not stage-scaled either).
+@export var ignore_wave_health_scale := false
 
 @onready var melee_hitbox: Area2D = $MeleeHitbox
 
@@ -271,6 +275,7 @@ func _spawn_arc() -> void:
 	if parent == null or _player == null or not is_instance_valid(_player):
 		return
 	var arc := ARC_WAVE.new()
+	arc.damage = slam_orb_damage
 	parent.add_child(arc)
 	arc.global_position = global_position + BODY_CENTER
 	arc.setup(arc.global_position.direction_to(_player.global_position))
@@ -300,6 +305,9 @@ func _spawn_orb(origin: Vector2, direction: Vector2) -> void:
 		return
 	var orb := projectile_scene.instantiate() as Area2D
 	orb.set("speed", slam_orb_speed)
+	orb.set("damage", slam_orb_damage)
+	if "wall_bounces" in orb:
+		orb.set("wall_bounces", orb_wall_bounces)
 	parent.add_child(orb)
 	orb.global_position = origin
 	orb.call("setup", direction)
@@ -334,7 +342,6 @@ func _update_animation(move: Vector2) -> void:
 
 func _apply_damage(amount: float) -> void:
 	super(amount)
-	health_changed.emit(current_health, max_health)
 	if not _enraged and current_health <= max_health * 0.5:
 		_enraged = true
 
@@ -346,7 +353,8 @@ func _apply_knockback(_hit_direction: Vector2, _knockback_strength: float) -> vo
 
 func _die() -> void:
 	died.emit()
-	sfx.play(death_sound, global_position)
+	if not death_sound.is_empty():
+		sfx.play(death_sound, global_position)
 	_drop_coin()
 	_despawn()
 

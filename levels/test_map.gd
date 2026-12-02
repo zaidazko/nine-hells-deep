@@ -4,10 +4,14 @@ signal level_cleared
 
 const BOSS_SCENE := preload("res://enemies/black_knight.tscn")
 const BOSS_BAR_SCENE := preload("res://ui/boss_bar.tscn")
+const BOSS_WARNING := preload("res://ui/boss_warning.gd")
 const PAUSE_MENU_SCENE := preload("res://ui/pause_menu.tscn")
 const EXIT_PORTAL := preload("res://levels/exit_portal.gd")
+const SPIKE_ENCLOSURE := preload("res://levels/spike_enclosure.gd")
 ## Pause between wave clear and the Wrath gate opening.
 const GATE_OPEN_DELAY := 1.5
+const BOSS_DROP_HEIGHT := 128.0
+const BOSS_DROP_TIME := 0.28
 const XP_DESPAWN_SECONDS := 30.0
 const PORTAL_SPAWN_DISTANCE := 44.0
 ## Flat 3x base speed while scooping leftover XP (does not stack with speed upgrades).
@@ -26,6 +30,15 @@ const XP_GRAB_SPEED_MULT := 3.0
 @export var boss_camera_max_lean := Vector2(110, 50)
 ## Higher catches up to the target lean faster.
 @export var boss_camera_follow_speed: float = 4.0
+## If set (and no BossGate), waves clear into this fight instead of the exit portal.
+@export var clear_boss_scene: PackedScene
+@export var clear_boss_display_name := "ORC RIDER"
+## Multi-boss clear fights (Violence duo). When non-empty, overrides clear_boss_scene.
+@export var clear_boss_scenes: Array[PackedScene] = []
+@export var clear_boss_display_names: PackedStringArray = PackedStringArray()
+## Drop a Wrath-sized spike cage around the player before clear bosses spawn.
+@export var clear_boss_drop_enclosure := false
+@export var boss_cleared_message := "BOSS DEFEATED"
 
 @onready var _hud := $Player/PlayerHUD
 @onready var _camera := get_node_or_null("Player/Camera2D") as Camera2D
@@ -34,7 +47,11 @@ var _leveling: Node
 var _transitioning := false
 var _boss_started := false
 var _boss: Node2D
+var _bosses: Array[Node2D] = []
+var _bosses_remaining := 0
+var _enclosure: Node2D
 var _camera_lean := Vector2.ZERO
+var _saved_camera_limits: Dictionary = {}
 var _portal: Node2D
 var _portal_entered := false
 
@@ -121,11 +138,12 @@ func _add_bound_rect(parent: StaticBody2D, rect: Rect2) -> void:
 # Leaning instead of zooming out keeps every sprite pixel-perfect; at fractional zoom
 # the 448x252 viewport drops rows of pixels and sprites wobble as they move.
 func _physics_process(delta: float) -> void:
-	if _camera == null or (_boss == null and _camera_lean.is_zero_approx()):
+	if _camera == null or (_boss == null and _bosses.is_empty() and _camera_lean.is_zero_approx()):
 		return
 	var target := Vector2.ZERO
-	if is_instance_valid(_boss) and _boss.is_in_group("enemies"):
-		target = (_boss.global_position - $Player.global_position) * boss_camera_lean
+	var focus := _boss_focus_position()
+	if focus.is_finite():
+		target = (focus - $Player.global_position) * boss_camera_lean
 		target = target.clamp(-boss_camera_max_lean, boss_camera_max_lean)
 	_camera_lean = _camera_lean.lerp(target, 1.0 - exp(-boss_camera_follow_speed * delta))
 	if _camera_lean.length() < 0.5 and target.is_zero_approx():
@@ -133,6 +151,25 @@ func _physics_process(delta: float) -> void:
 		_boss = null
 	# Whole pixels only, so the player doesn't shimmer against the camera.
 	_camera.position = _camera_lean.round()
+
+
+func _boss_focus_position() -> Vector2:
+	var points: Array[Vector2] = []
+	if is_instance_valid(_boss) and _boss.is_in_group("enemies"):
+		points.append(_boss.global_position)
+	for boss in _bosses:
+		if is_instance_valid(boss) and boss.is_in_group("enemies"):
+			points.append(boss.global_position)
+	if points.is_empty():
+		return Vector2.INF
+	var sum := Vector2.ZERO
+	for point in points:
+		sum += point
+	return sum / float(points.size())
+
+
+func _has_clear_bosses() -> bool:
+	return not clear_boss_scenes.is_empty() or clear_boss_scene != null
 
 
 func _on_level_completed() -> void:
@@ -144,6 +181,10 @@ func _on_level_completed() -> void:
 			return
 		gate.open()
 		_hud.show_message("THE GATE IS OPEN", 3.0)
+		return
+
+	if _has_clear_bosses() and not _boss_started:
+		_start_clear_boss_fight.call_deferred()
 		return
 
 	_hud.show_message("LEVEL CLEARED")
@@ -161,10 +202,16 @@ func _on_boss_trigger_entered(area: Area2D) -> void:
 
 
 func _start_boss_fight(gate: Node) -> void:
-	music.playTrack("boss", 1.5)
 	gate.close()
 	_hud.hide_wave_counters()
 	_hud.hide_wave_message()
+	var player := $Player as CharacterBody2D
+	await _play_boss_warning(player)
+	if not is_inside_tree() or player.current_health <= 0.0:
+		_freeze_for_boss_drop(player, false)
+		return
+	music.playTrack("boss", 1.5)
+	_freeze_for_boss_drop(player, false)
 
 	var boss := BOSS_SCENE.instantiate()
 	var spawn := get_node_or_null("BossSpawn") as Node2D
@@ -173,13 +220,182 @@ func _start_boss_fight(gate: Node) -> void:
 	_boss = boss
 	var bar := BOSS_BAR_SCENE.instantiate()
 	add_child(bar)
-	bar.show_for(boss)
-	boss.died.connect(_on_boss_died)
+	bar.show_for(boss, "BLACK KNIGHT")
+	boss.died.connect(_on_boss_died.bind("WRATH CONQUERED"))
 
 
-func _on_boss_died() -> void:
+## Timed/kill clear with no gate: warning alarm, then spawn in front of the player.
+func _start_clear_boss_fight() -> void:
+	if _boss_started or not _has_clear_bosses():
+		return
+	_boss_started = true
+	_hud.hide_wave_counters()
+	_hud.hide_wave_message()
+	var player := $Player as CharacterBody2D
+	await _play_boss_warning(player)
+	if not is_inside_tree() or player.current_health <= 0.0:
+		_freeze_for_boss_drop(player, false)
+		return
+	music.playTrack("boss", 1.5)
+
+	if clear_boss_drop_enclosure:
+		_enclosure = SPIKE_ENCLOSURE.new()
+		_enclosure.name = "SpikeEnclosure"
+		_enclosure.global_position = player.global_position
+		add_child(_enclosure)
+		_clear_obstacles_in_rect(_enclosure.interior_rect().grow(24.0))
+		await _enclosure.landed
+		if not is_inside_tree() or player.current_health <= 0.0:
+			_freeze_for_boss_drop(player, false)
+			return
+		player._shake_camera(5.0, 7, 0.03, 0.08)
+		_clamp_camera_to_enclosure()
+
+	var scenes: Array = clear_boss_scenes.duplicate()
+	var names: PackedStringArray = clear_boss_display_names.duplicate()
+	if scenes.is_empty() and clear_boss_scene != null:
+		scenes.append(clear_boss_scene)
+		names.append(clear_boss_display_name)
+	_bosses_remaining = scenes.size()
+	for i in scenes.size():
+		var spawn_at := _clear_boss_spawn_position(i, scenes.size())
+		var boss = await _drop_clear_boss(scenes[i], spawn_at)
+		if boss == null:
+			continue
+		if boss.has_method("setup_as_boss"):
+			boss.call("setup_as_boss")
+		_bosses.append(boss)
+		_boss = boss
+		var bar := BOSS_BAR_SCENE.instantiate()
+		add_child(bar)
+		var label := String(names[i]) if i < names.size() else clear_boss_display_name
+		bar.show_for(boss, label, i, scenes.size())
+		boss.died.connect(_on_clear_boss_member_died.bind(boss_cleared_message))
+
+	_freeze_for_boss_drop(player, false)
+
+
+func _play_boss_warning(player: CharacterBody2D) -> void:
+	var warning: Node = BOSS_WARNING.new()
+	warning.name = "BossWarning"
+	add_child(warning)
+	await warning.play(player)
+	if is_instance_valid(warning):
+		warning.queue_free()
+
+
+func _freeze_for_boss_drop(player: CharacterBody2D, frozen: bool) -> void:
+	if not is_instance_valid(player):
+		return
+	if player.has_method("set_cinematic_frozen"):
+		player.call("set_cinematic_frozen", frozen)
+		return
+	player.set_physics_process(not frozen)
+	player.set_process(not frozen)
+	player.set_process_unhandled_input(not frozen)
+	if frozen:
+		player.velocity = Vector2.ZERO
+
+
+func _drop_clear_boss(scene: PackedScene, at: Vector2):
+	if scene == null or not is_inside_tree():
+		return null
+	var boss := scene.instantiate() as Node2D
+	boss.global_position = at + Vector2.UP * BOSS_DROP_HEIGHT
+	boss.set_physics_process(false)
+	add_child(boss)
+	var fall := create_tween()
+	fall.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fall.tween_property(boss, "global_position", at, BOSS_DROP_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await fall.finished
+	if not is_instance_valid(boss):
+		return null
+	boss.set_physics_process(true)
+	if $Player.has_method("_shake_camera"):
+		$Player._shake_camera(3.0, 5, 0.03, 0.05)
+	return boss
+
+
+func _clamp_camera_to_enclosure() -> void:
+	if _camera == null or not is_instance_valid(_enclosure):
+		return
+	_saved_camera_limits = {
+		"left": _camera.limit_left,
+		"top": _camera.limit_top,
+		"right": _camera.limit_right,
+		"bottom": _camera.limit_bottom,
+	}
+	var rect: Rect2 = _enclosure.interior_rect()
+	_camera.limit_left = int(floor(rect.position.x))
+	_camera.limit_top = int(floor(rect.position.y))
+	_camera.limit_right = int(ceil(rect.end.x))
+	_camera.limit_bottom = int(ceil(rect.end.y))
+
+
+## Strip rocks/trees/props inside the boss cage so the duel has a clear floor.
+func _clear_obstacles_in_rect(area: Rect2) -> void:
+	const LAYER_NAMES := [
+		"Walls", "Decor", "TallDecor", "Furniture", "Architecture", "Foreground",
+	]
+	for layer_name in LAYER_NAMES:
+		var layer := get_node_or_null(layer_name) as TileMapLayer
+		if layer == null:
+			continue
+		for cell in layer.get_used_cells():
+			var world := layer.to_global(layer.map_to_local(cell))
+			if area.has_point(world):
+				layer.erase_cell(cell)
+
+
+func _clear_boss_spawn_position(index: int = 0, total: int = 1) -> Vector2:
+	var player := $Player as CharacterBody2D
+	var facing: Vector2 = Vector2.RIGHT
+	if "facing_direction" in player:
+		facing = player.facing_direction as Vector2
+	if facing.is_zero_approx():
+		facing = Vector2.RIGHT
+	facing = facing.normalized()
+	var side := facing.orthogonal()
+	if total >= 2:
+		var lane := -1.0 if index == 0 else 1.0
+		var at := player.global_position + facing * 88.0 + side * lane * 72.0
+		if not player.test_move(player.global_transform, at - player.global_position):
+			return at
+		return player.global_position + side * lane * 80.0
+	var candidates: Array[Vector2] = [
+		player.global_position + facing * 96.0,
+		player.global_position + side * 96.0,
+		player.global_position - side * 96.0,
+		player.global_position - facing * 96.0,
+		wave_rect.get_center() if wave_rect.size != Vector2.ZERO else player.global_position + Vector2(80, 0),
+	]
+	for at in candidates:
+		var offset := at - player.global_position
+		if not player.test_move(player.global_transform, offset):
+			return at
+	return player.global_position + Vector2(72, 0)
+
+
+func _on_clear_boss_member_died(cleared_message: String = "BOSS DEFEATED") -> void:
+	_bosses_remaining = maxi(0, _bosses_remaining - 1)
+	if _bosses_remaining > 0:
+		return
+	_on_boss_died(cleared_message)
+
+
+func _on_boss_died(cleared_message: String = "WRATH CONQUERED") -> void:
 	music.stop(2.0)
-	_hud.show_message("WRATH CONQUERED")
+	_hud.show_message(cleared_message)
+	if is_instance_valid(_enclosure):
+		_enclosure.queue_free()
+		_enclosure = null
+	if _camera != null and not _saved_camera_limits.is_empty():
+		_camera.limit_left = int(_saved_camera_limits.left)
+		_camera.limit_top = int(_saved_camera_limits.top)
+		_camera.limit_right = int(_saved_camera_limits.right)
+		_camera.limit_bottom = int(_saved_camera_limits.bottom)
+		_saved_camera_limits.clear()
+	_bosses.clear()
 	level_cleared.emit()
 	_begin_next_stage_transition.call_deferred()
 

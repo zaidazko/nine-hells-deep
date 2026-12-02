@@ -27,8 +27,10 @@ max_health = 4800.0
 xpValue = 0
 movement_speed = 40.0
 projectile_scene = ExtResource("5_orb")
+orb_wall_bounces = 1
 hit_pause_duration = 0.00
 exclude_from_recycle = true
+stun_immune = true
 
 [node name="Shadow" type="Sprite2D" parent="."]
 position = Vector2(0, 1)

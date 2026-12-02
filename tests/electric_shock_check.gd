@@ -173,12 +173,8 @@ func check() -> void:
 	assert(nearby_boss_target.is_stunned())
 	assert(is_equal_approx(boss.current_health, 999.0) and not boss.is_stunned())
 	nearby_boss_target.queue_free()
-	boss._release_slam()
-	var before_stun := stage.get_children().filter(func(node: Node) -> bool: return node.get_script() == preload("res://projectiles/enemy_bullet.gd")).size()
 	boss.apply_stun(0.5)
-	await create_timer(0.2).timeout
-	var after_stun := stage.get_children().filter(func(node: Node) -> bool: return node.get_script() == preload("res://projectiles/enemy_bullet.gd")).size()
-	assert(after_stun == before_stun, "A stunned boss cannot release its pending volley")
+	assert(not boss.is_stunned(), "Black Knight is stun-immune")
 	boss.queue_free()
 
 	# Rank persists through the existing run snapshot/rebuild path.

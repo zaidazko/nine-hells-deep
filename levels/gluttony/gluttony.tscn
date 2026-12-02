@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://bcsj2xxcbkyh6"]
 
 [ext_resource type="Script" uid="uid://s5gtalob70ko" path="res://levels/test_map.gd" id="1_s3uka"]
+[ext_resource type="PackedScene" path="res://enemies/orc_rider_boss.tscn" id="boss_orc"]
 [ext_resource type="TileSet" uid="uid://romao0473uoy" path="res://levels/gluttony/gluttony_tileset.tres" id="2_7bjhk"]
 [ext_resource type="PackedScene" uid="uid://n5ae1xgih4ox" path="res://player/player.tscn" id="3_a1llm"]
 [ext_resource type="Script" uid="uid://bwuf3obdisjfr" path="res://levels/wave_controller.gd" id="5_a63ek"]
@@ -24,6 +25,9 @@ colors = PackedColorArray(0.75, 0.88, 0.7, 0, 0.82, 0.92, 0.78, 0.35, 0.72, 0.85
 [node name="Gluttony" type="Node2D" unique_id=1304148528]
 y_sort_enabled = true
 script = ExtResource("1_s3uka")
+clear_boss_scene = ExtResource("boss_orc")
+clear_boss_display_name = "ORC RIDER"
+boss_cleared_message = "GLUTTONY CONQUERED"
 wave_rect = Rect2(0, 0, 3200, 3200)
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=645167177]

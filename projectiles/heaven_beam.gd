@@ -29,6 +29,8 @@ func _ready() -> void:
 	_bounces_left = max_bounces
 	_build_visual()
 	area_entered.connect(_on_area_entered)
+	add_to_group(RunState.PLAYER_PROJECTILE_GROUP)
+	RunState.apply_player_projectile_opacity(self)
 
 
 func setup(travel_direction: Vector2) -> void:

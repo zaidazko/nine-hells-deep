@@ -14,6 +14,7 @@ const LEVEL_SCRIPT := "res://levels/test_map.gd"
 const WAVE_SCRIPT := "res://levels/wave_controller.gd"
 const PLAYER_SCENE := "res://player/player.tscn"
 const CROSSHAIR_SCENE := "res://ui/crosshair.tscn"
+const CLEAR_BOSS_SCENE := "res://enemies/orc_rider_boss.tscn"
 const TILE := 16
 const DECOR_SEED := 21
 const WATER_MODULATE := Color(0.55, 0.75, 0.55)
@@ -163,6 +164,11 @@ func _build_scene() -> Node2D:
 	var player := (load(PLAYER_SCENE) as PackedScene).instantiate() as Node2D
 	player.position = _cell_center(player_cell)
 	_add(root, player)
+
+	# Survive the timer, then Orc Rider drops in instead of the exit portal.
+	root.set("clear_boss_scene", load(CLEAR_BOSS_SCENE))
+	root.set("clear_boss_display_name", "ORC RIDER")
+	root.set("boss_cleared_message", "GLUTTONY CONQUERED")
 
 	var waves := Node.new()
 	waves.name = "WaveController"

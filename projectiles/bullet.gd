@@ -31,6 +31,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	if shotgun_pellet:
 		_apply_shotgun_visual()
+	add_to_group(RunState.PLAYER_PROJECTILE_GROUP)
+	RunState.apply_player_projectile_opacity(self)
 
 
 func setup(travel_direction: Vector2) -> void:

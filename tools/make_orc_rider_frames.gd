@@ -9,7 +9,10 @@ const CELL := 100
 const ANIMATIONS := {
 	"idle": ["Idle", 8.0, true],
 	"walk": ["Walk", 12.0, true],
+	"attack1": ["Attack01", 12.0, false],
+	"attack2": ["Attack02", 14.0, false],
 	"attack3": ["Attack03", 12.0, false],
+	"block": ["Block", 14.0, false],
 	"hurt": ["Hurt", 12.0, false],
 	"death": ["Death", 10.0, false],
 }

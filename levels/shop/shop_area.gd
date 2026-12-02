@@ -2,9 +2,11 @@ extends Node2D
 
 ## The shop between stages. Restores the run saved by the beaten stage, lets the
 ## player buy abilities from the shopkeeper, and continues the run through ExitSpot.
+## After Treachery the door starts the final necromancer confrontation instead.
 
 const LEVELING := preload("res://levels/leveling.gd")
 const SHOP_INVENTORY := preload("res://levels/shop/shop_inventory.gd")
+const FINAL_VOID_PATH := "res://levels/shop/necromancer_void.tscn"
 ## Spending money when the room is opened from developer tools, outside a run.
 const DEVELOPER_COINS := 40
 ## The player scene draws its sprite at the body origin; the old shop mannequin
@@ -71,13 +73,31 @@ func _exit_text() -> String:
 
 
 ## Saves everything bought here and walks out to the next stage.
+## After the final circle the door refuses, and the necromancer collects.
 func leave() -> void:
 	if _leaving or SceneFader.is_fading():
 		return
+	if RunState.in_shop and RunState.next_stage_name().is_empty():
+		_begin_final_confrontation()
+		return
 	_leaving = true
 	player.set_interaction_locked(true)
-	sfx.play("menuClick")
 	var path := RunState.leave_shop(leveling, player)
 	if path.is_empty():
 		path = DeveloperMode.ARENA
 	await SceneFader.change_scene(path)
+
+
+func _begin_final_confrontation() -> void:
+	_leaving = true
+	player.set_interaction_locked(true)
+	$ExitSpot.process_mode = Node.PROCESS_MODE_DISABLED
+	$ExitSpot.hide()
+	var keeper = $ShopkeeperSpot/Shopkeeper
+	await keeper.play_final_transaction()
+	if not is_inside_tree():
+		return
+	# Carry the shop build into the void duel, then leave the shop behind.
+	RunState.capture(leveling, player)
+	RunState.in_shop = false
+	await SceneFader.change_scene(FINAL_VOID_PATH, 1.0)

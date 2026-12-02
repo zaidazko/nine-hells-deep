@@ -178,7 +178,6 @@ func _reroll_stock() -> void:
 			var short: int = cost - int(inventory.player.coins)
 			reason = "NEED %d MORE COIN%s" % [short, "" if short == 1 else "S"]
 		_set_status(reason, DENY_COLOR, STATUS_TIME)
-		sfx.play("menuClick")
 		return
 	sfx.play("levelUp")
 	_rebuild_cards()
@@ -291,7 +290,6 @@ func _focus_from(index: int) -> void:
 
 
 func _deny(index: int, reason: String) -> void:
-	sfx.play("menuClick")
 	if reason == "NOT ENOUGH COINS":
 		var short: int = inventory.price(index) - int(inventory.player.coins)
 		reason = "NEED %d MORE COIN%s" % [short, "" if short == 1 else "S"]

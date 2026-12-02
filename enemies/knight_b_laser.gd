@@ -2,9 +2,11 @@ extends Node2D
 
 const DURATION := 2.0
 const TURN_SPEED := 0.27
+## Slow clockwise sweep for the radial ring (radians / sec).
+const SPIN_SPEED := 0.55
 const WIDTH := 24.0
 const MAX_LENGTH := 580.0
-const DAMAGE := 0.5
+const DAMAGE := 2.0
 const DAMAGE_INTERVAL := 0.75
 var caster: Node2D
 var target: Node2D
@@ -13,6 +15,9 @@ var length := MAX_LENGTH
 var elapsed := 0.0
 var warning_elapsed := 0.0
 var active := false
+## Radial ring beams sweep instead of tracking; set true for a homing single beam.
+var track_target := false
+var spin := true
 var _damage_cooldown := 0.0
 
 
@@ -22,26 +27,38 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(caster) or not caster.is_in_group("enemies") or not is_instance_valid(target):
+	if not is_instance_valid(caster) or not caster.is_in_group("enemies"):
 		queue_free()
 		return
 	global_position = caster.get_firing_origin()
-	var point := target.global_position + Vector2(0, 4)
+	var point := (
+		target.global_position + Vector2(0, 4)
+		if is_instance_valid(target)
+		else global_position + direction * 64.0
+	)
 	if active:
 		elapsed += delta
 		if elapsed >= DURATION:
 			queue_free()
 			return
-		var desired := global_position.direction_to(point)
-		direction = Vector2.RIGHT.rotated(rotate_toward(direction.angle(), desired.angle(), TURN_SPEED * delta))
-		caster.sprite.flip_h = direction.x < 0.0
+		if track_target and is_instance_valid(target):
+			var desired := global_position.direction_to(point)
+			direction = Vector2.RIGHT.rotated(rotate_toward(direction.angle(), desired.angle(), TURN_SPEED * delta))
+			caster.sprite.flip_h = direction.x < 0.0
+		elif spin:
+			direction = direction.rotated(SPIN_SPEED * delta)
 	else:
 		warning_elapsed += delta
+		if spin and not track_target:
+			direction = direction.rotated(SPIN_SPEED * delta)
 	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + direction * MAX_LENGTH, 1)
-	query.exclude = [caster.get_rid(), target.get_rid()]
+	var excluded: Array[RID] = [caster.get_rid()]
+	if is_instance_valid(target):
+		excluded.append(target.get_rid())
+	query.exclude = excluded
 	var wall := get_world_2d().direct_space_state.intersect_ray(query)
 	length = global_position.distance_to(wall.position) if not wall.is_empty() else MAX_LENGTH
-	if active:
+	if active and is_instance_valid(target):
 		_damage_cooldown = maxf(0.0, _damage_cooldown - delta)
 		var closest := Geometry2D.get_closest_point_to_segment(point, global_position, global_position + direction * length)
 		if _damage_cooldown <= 0.0 and point.distance_to(closest) <= WIDTH * 0.5 + 6.0 and not target.is_invulnerable():

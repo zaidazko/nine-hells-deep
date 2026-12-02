@@ -103,7 +103,8 @@ func _strike(enemy: Node2D) -> void:
 
 func _can_stun(enemy: Node) -> bool:
 	return is_instance_valid(enemy) and not enemy.is_queued_for_deletion() \
-		and float(enemy.get("current_health")) > 0.0
+		and float(enemy.get("current_health")) > 0.0 \
+		and not bool(enemy.get("stun_immune"))
 
 
 func _bolt_points(from: Vector2, to: Vector2) -> PackedVector2Array:

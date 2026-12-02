@@ -15,7 +15,7 @@ func check() -> void:
 	paused = false
 	await create_timer(0.7).timeout
 	paused = true
-	assert(arena.player.current_health == 4, "Melee deals one damage")
+	assert(arena.player.current_health == 3, "Melee deals two damage")
 	warlock.set_physics_process(false)
 	warlock.sprite.stop()
 	arena.player.position = Vector2(350, 0)
@@ -34,7 +34,7 @@ func check() -> void:
 		var fire = warlock._spell
 		assert(is_instance_valid(fire))
 		arena.player.position = Vector2(120, 0)
-		fire._physics_process(0.26)
+		fire._physics_process(0.31)
 		assert(fire.global_position == Vector2(120, 4), "Warning tracks player initially")
 		var locked: Vector2 = fire.global_position
 		if scenario == 1:
@@ -45,10 +45,10 @@ func check() -> void:
 			warlock.take_damage(100)
 			assert(fire.is_queued_for_deletion(), "Death cancels pending spell")
 			break
-		fire._physics_process(0.2)
+		fire._physics_process(0.4)
 		assert(fire.global_position == locked, "Warning must stop tracking before impact")
 		assert(arena.player.current_health == 5, "No damage before detonation")
-		fire._physics_process(0.15)
+		fire._physics_process(0.5)
 		assert(fire.exploded)
 		assert(arena.player.current_health == (3 if scenario == 0 else 5), "Moving away or rolling dodges fire")
 		fire._physics_process(0.1)

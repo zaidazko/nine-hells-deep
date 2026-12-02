@@ -2,10 +2,13 @@
 
 const FIRE_RING := preload("res://enemies/knight_a_fire_ring.gd")
 const SLAM_RADIUS := 46.0
-const ATTACKS := [&"melee", &"fire", &"leap"]
-const DASH_SPEED := 544.0
-const DASH_COOLDOWN := 1.6
-const DASH_STOP_DISTANCE := 16.0
+## Dash is sparse in the rotation so melee / fire / leap actually show up.
+const ATTACKS := [&"melee", &"fire", &"leap", &"melee", &"fire", &"dash", &"leap"]
+const DASH_SPEED := 218.0
+const DASH_COOLDOWN := 2.8
+const DASH_STANCE_TIME := 1.0
+## Carry through the player so a standing still target gets hit unless they dodge.
+const DASH_OVERSHOOT := 96.0
 const LEAP_TAKEOFF_TIME := 0.16
 const LEAP_AIR_TIME := 1.6
 const LEAP_DODGE_TIME := 0.65
@@ -15,7 +18,9 @@ var _attack: StringName = &""
 var _next_attack := 0
 var _recovery := 0.25
 var _dash_cooldown := 0.0
+var _dash_stance := 0.0
 var _dash_destination := Vector2.ZERO
+var _dash_committed := false
 var _aim := Vector2.RIGHT
 var _landing := Vector2.ZERO
 var _leap_clock := 0.0
@@ -40,28 +45,40 @@ func _physics_process(delta: float) -> void:
 		_recovery -= delta
 		var distance := global_position.distance_to(_player.global_position)
 		var next: StringName = ATTACKS[_next_attack]
-		var attack_range := 24.0 if next == &"melee" else 145.0
 		var toward := global_position.direction_to(_player.global_position)
 		if absf(toward.x) > 0.05:
 			sprite.flip_h = toward.x < 0.0
-		if _recovery <= 0.0 and _dash_cooldown <= 0.0 and distance >= 48.0 and distance <= 185.0:
-			_begin_attack(&"dash")
-		elif _recovery <= 0.0 and distance <= attack_range:
-			_next_attack = (_next_attack + 1) % ATTACKS.size()
-			_begin_attack(next)
+		if _recovery <= 0.0:
+			if next == &"dash":
+				if _dash_cooldown <= 0.0 and distance >= 48.0 and distance <= 240.0:
+					_next_attack = (_next_attack + 1) % ATTACKS.size()
+					_begin_attack(&"dash")
+				elif distance < 48.0:
+					# Too close to lance — skip dash and use the next tool.
+					_next_attack = (_next_attack + 1) % ATTACKS.size()
+				else:
+					velocity = toward * movement_speed
+					sprite.play(&"walk")
+			else:
+				var attack_range := 24.0 if next == &"melee" else 145.0
+				if distance <= attack_range:
+					_next_attack = (_next_attack + 1) % ATTACKS.size()
+					_begin_attack(next)
+				else:
+					velocity = toward * movement_speed
+					sprite.play(&"walk" if velocity != Vector2.ZERO else &"idle")
 		else:
 			if distance > 20.0:
 				velocity = toward * movement_speed
 			sprite.play(&"walk" if velocity != Vector2.ZERO else &"idle")
-	elif _attack == &"dash" and sprite.frame >= 1 and sprite.frame <= 4:
-		var remaining := (_dash_destination - global_position).dot(_aim)
-		velocity = _aim * minf(DASH_SPEED, maxf(remaining, 0.0) / delta)
+	elif _attack == &"dash":
+		_update_dash(delta)
 	elif _attack == &"leap":
 		_update_leap(delta)
 		return
 	move_and_slide()
-	if _attack == &"dash" and velocity != Vector2.ZERO and not _hit:
-		_hit_player(20.0, 2.0)
+	if _attack == &"dash" and _dash_committed and velocity != Vector2.ZERO and not _hit:
+		_hit_player(22.0, 4.0)
 
 
 func _begin_attack(attack: StringName) -> void:
@@ -71,7 +88,13 @@ func _begin_attack(attack: StringName) -> void:
 	_landing = _player.global_position
 	if attack == &"dash":
 		_dash_cooldown = DASH_COOLDOWN
-		_dash_destination = _landing - _aim * DASH_STOP_DISTANCE
+		_dash_stance = DASH_STANCE_TIME
+		_dash_committed = false
+		_dash_destination = Vector2.ZERO
+		sprite.play(&"dash")
+		sprite.pause()
+		sprite.set_frame_and_progress(0, 0.0)
+		return
 	if attack == &"leap":
 		_leap_clock = 0.0
 		sprite.play(&"leap")
@@ -87,12 +110,34 @@ func _begin_attack(attack: StringName) -> void:
 	sprite.set_frame_and_progress(0, 0.0)
 
 
+func _update_dash(delta: float) -> void:
+	if not _dash_committed:
+		_dash_stance = maxf(0.0, _dash_stance - delta)
+		if is_instance_valid(_player):
+			_aim = global_position.direction_to(_player.global_position)
+			_landing = _player.global_position
+			if absf(_aim.x) > 0.05:
+				sprite.flip_h = _aim.x < 0.0
+		sprite.frame = 0
+		if _dash_stance > 0.0:
+			return
+		# Commit: fling through the player's current line so they must dodge.
+		_dash_committed = true
+		_dash_destination = _landing + _aim * DASH_OVERSHOOT
+		sprite.play()
+		sprite.set_frame_and_progress(1, 0.0)
+		return
+	if sprite.frame >= 1 and sprite.frame <= 4:
+		var remaining := (_dash_destination - global_position).dot(_aim)
+		velocity = _aim * minf(DASH_SPEED, maxf(remaining, 0.0) / maxf(delta, 0.0001))
+
+
 func _on_attack_frame() -> void:
 	match _attack:
 		&"melee":
 			var impact_frame := 2 if sprite.animation == &"melee_2" else 6
 			if sprite.frame == impact_frame:
-				_hit_player(27.0, 1.0, true)
+				_hit_player(27.0, 3.0, true)
 		&"fire":
 			if sprite.frame == sprite.sprite_frames.get_frame_count(&"fire") - 1:
 				if is_instance_valid(_fire_ring):
@@ -131,7 +176,7 @@ func _update_leap(delta: float) -> void:
 		_restore_leap_body()
 		sprite.set_frame_and_progress(10, 0.0)
 		sprite.play()
-		_hit_player(SLAM_RADIUS, 2.0)
+		_hit_player(SLAM_RADIUS, 4.0)
 		_player._shake_camera(3.0, 6, 0.04, 0.04)
 	queue_redraw()
 
@@ -158,8 +203,12 @@ func _hit_player(radius: float, amount: float, frontal_only := false) -> void:
 func _on_animation_finished() -> void:
 	if sprite.animation == &"death":
 		queue_free()
+	elif _attack == &"dash" and not _dash_committed:
+		# Stance holds the first frame; don't end the attack early.
+		return
 	elif _attack != &"":
 		_attack = &""
+		_dash_committed = false
 		_recovery = 0.35
 		sprite.play(&"idle")
 		queue_redraw()

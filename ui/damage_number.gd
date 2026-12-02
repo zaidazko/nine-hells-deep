@@ -24,7 +24,7 @@ func _ready() -> void:
 	z_index = 80
 
 
-func setup(amount: float, is_crit: bool = false) -> void:
+func setup(amount: float, is_crit: bool = false, opacity: float = 1.0) -> void:
 	if not is_node_ready():
 		await ready
 	var displayed := amount * DISPLAY_SCALE
@@ -32,6 +32,8 @@ func setup(amount: float, is_crit: bool = false) -> void:
 	label.add_theme_color_override("font_color", _color_for_amount(displayed, is_crit))
 	label.reset_size()
 	label.position = (-label.size * 0.5).round() + Vector2(randi_range(-3, 3), randi_range(-6, -2))
+	var start_alpha := clampf(opacity, 0.0, 1.0)
+	label.modulate.a = start_alpha
 
 	global_position = global_position.round()
 	var start_y := global_position.y

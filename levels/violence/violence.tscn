@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://n5ae1xgih4ox" path="res://player/player.tscn" id="3_30oc5"]
 [ext_resource type="Script" uid="uid://bwuf3obdisjfr" path="res://levels/wave_controller.gd" id="5_tkfxl"]
 [ext_resource type="PackedScene" path="res://ui/crosshair.tscn" id="6_rk3y4"]
+[ext_resource type="PackedScene" path="res://enemies/black_knight_a.tscn" id="boss_a"]
+[ext_resource type="PackedScene" path="res://enemies/black_knight_b.tscn" id="boss_b"]
+
 
 [sub_resource type="Gradient" id="Gradient_1ntnc"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -21,10 +24,15 @@ fill_to = Vector2(0.5, 0)
 offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
 colors = PackedColorArray(0.9, 0.45, 0.4, 0, 1, 0.5, 0.45, 0.4, 0.85, 0.4, 0.35, 0.22, 0.75, 0.35, 0.3, 0)
 
+
 [node name="Violence" type="Node2D" unique_id=3098029]
 y_sort_enabled = true
 script = ExtResource("1_8kmkn")
 wave_rect = Rect2(0, 0, 3200, 3200)
+clear_boss_scenes = Array[PackedScene]([ExtResource("boss_a"), ExtResource("boss_b")])
+clear_boss_display_names = PackedStringArray("LANCER KNIGHT", "SHIELD KNIGHT")
+clear_boss_drop_enclosure = true
+boss_cleared_message = "VIOLENCE CONQUERED"
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1551489265]
 z_index = -4
@@ -79,10 +87,21 @@ map_tier = 6
 win_mode = 1
 level_duration = 90.0
 max_alive_start = 100
-enemy_speed_multiplier = 0.2
-max_alive_end = 300
+max_alive_end = 120
 global_max_enemies = 300
-spawn_interval_end = 0.12
+spawn_batch_start = 18
+spawn_batch_end = 30
+spawn_interval_start = 0.3
+spawn_interval_end = 0.15
+enemy_speed_multiplier = 0.37
+enemy_health_multiplier = 1.4
+enemy_health_by_type = {
+"Swarmer": 1.5,
+"Demoness_A": 1.6,
+"Hellbat": 1.4,
+"Warlock": 1.4,
+"Flame Golem": 1.4
+}
 spawn_rect = Rect2(48, 48, 3104, 3104)
 
 [node name="CrosshairLayer" parent="." unique_id=449688698 instance=ExtResource("6_rk3y4")]

@@ -30,6 +30,12 @@ func _ready() -> void:
 		sprite.play("walk")
 
 
+## Boss summons: drop the Greed wall-lane so they path straight to the player.
+func chase_freely() -> void:
+	_lane_locked = false
+	lane_keep = 1.0
+
+
 func _physics_process(delta: float) -> void:
 	if _is_dying:
 		return

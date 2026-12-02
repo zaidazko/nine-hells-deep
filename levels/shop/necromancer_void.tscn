@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/shop/necromancer_void.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/shop/void_particles.tscn" id="4_void"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="5_player"]
+[ext_resource type="PackedScene" path="res://ui/crosshair.tscn" id="6_crosshair"]
+
+[node name="NecromancerVoid" type="Node2D"]
+texture_filter = 1
+y_sort_enabled = true
+script = ExtResource("1_script")
+
+[node name="BlackBackground" type="CanvasLayer" parent="."]
+layer = -100
+
+[node name="Fill" type="ColorRect" parent="BlackBackground"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(224, 180)
+
+[node name="BossSpawn" type="Marker2D" parent="."]
+position = Vector2(224, 80)
+
+[node name="Player" parent="." instance=ExtResource("5_player")]
+position = Vector2(224, 180)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(224, 126)
+
+[node name="CrosshairLayer" parent="." instance=ExtResource("6_crosshair")]
+
+[node name="VoidParticles" parent="." instance=ExtResource("4_void")]

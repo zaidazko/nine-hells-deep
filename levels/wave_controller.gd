@@ -13,6 +13,7 @@ const ENEMIES := {
 	"Skeleton Archer": preload("res://enemies/skeleton_archer.tscn"),
 	"Hellhound": preload("res://enemies/hellhound.tscn"),
 	"Demoness": preload("res://enemies/demoness.tscn"),
+	"Demoness_A": preload("res://enemies/demoness_a.tscn"),
 	"Hellbat": preload("res://enemies/hellbat.tscn"),
 	"Warlock": preload("res://enemies/warlock.tscn"),
 	"Werebear": preload("res://enemies/werebear.tscn"),
@@ -24,6 +25,7 @@ const ENEMIES := {
 	"Bat": preload("res://enemies/bat.tscn"),
 	"Orc Rider": preload("res://enemies/orc_rider.tscn"),
 	"Flame Golem": preload("res://enemies/flame_golem.tscn"),
+	"Black Knight": preload("res://enemies/black_knight_elite.tscn"),
 }
 enum MapTier {
 	LIMBO, LUST, WRATH,
@@ -50,15 +52,11 @@ const PROFILES := [
 		"strong": {"Hellhound": 4.0, "Elite Orc": 3.0},
 	},
 	{
+		# Wrath: survive a dense swarm — swarmer core, some flame golems, light demoness pressure.
 		"common": {
-			"Slime": 14.0, "Orc": 12.0, "Skeleton Archer": 12.0,
-			"Demoness": 10.0, "Hellhound": 9.0, "Warlock": 7.0, "Hellbat": 7.0,
-			"Armored Skeleton": 8.0,
+			"Swarmer": 75.0, "Demoness": 10.0, "Flame Golem": 15.0,
 		},
-		"strong": {
-			"Flame Golem": 4.0, "Werebear": 4.0, "Orc Rider": 4.0,
-			"Greatsword Skeleton": 4.0, "Werewolf": 3.0, "Elite Orc": 3.0,
-		},
+		"strong": {},
 	},
 	# Gluttony: melee only — orcs + werewolves, greatsword summoner as the strong.
 	{
@@ -75,29 +73,27 @@ const PROFILES := [
 		},
 		"strong": {},
 	},
-	# Heresy (Wrath pool)
+	# Heresy: swarmer fodder, demoness backline, werewolf pounce pressure.
 	{
 		"common": {
-			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
-			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+			"Swarmer": 70.0, "Demoness": 15.0, "Werewolf": 15.0,
 		},
-		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+		"strong": {},
 	},
-	# Violence (Wrath pool)
+	# Violence: swarmer tide with melee demonesses, rare golems, sparse casters.
 	{
 		"common": {
-			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
-			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+			"Swarmer": 70.0, "Demoness_A": 20.0, "Flame Golem": 6.0, "Warlock": 2.0, "Hellbat": 2.0,
 		},
-		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+		"strong": {},
 	},
-	# Fraud (Wrath pool)
+	# Fraud: bat swarm, melee demonesses, sparse casters/tanks, rare black knights.
 	{
 		"common": {
-			"Slime": 18.0, "Orc": 14.0, "Skeleton Archer": 14.0,
-			"Demoness": 12.0, "Hellhound": 10.0, "Warlock": 8.0, "Hellbat": 8.0,
+			"Bat": 50.0, "Demoness_A": 41.0, "Warlock": 4.0,
+			"Armored Skeleton": 4.0, "Black Knight": 1.0,
 		},
-		"strong": {"Flame Golem": 5.0, "Werebear": 6.0, "Orc Rider": 5.0},
+		"strong": {},
 	},
 	# Treachery (Wrath pool)
 	{
@@ -151,6 +147,10 @@ const PROFILES := [
 @export var enemy_health_by_type: Dictionary = {}
 ## Optional per-type speed scale; when set, replaces enemy_speed_multiplier for that id.
 @export var enemy_speed_by_type: Dictionary = {}
+## Flat add to every exported *damage property on spawned enemies (Fraud +1, etc.).
+@export_range(0.0, 10.0, 0.5) var enemy_damage_bonus := 0.0
+## Hard cap on concurrent living enemies by ENEMIES id (e.g. {"Black Knight": 4}).
+@export var enemy_max_alive_by_type: Dictionary = {}
 ## Difficulty increases at 30%, 60%, and 90% of kill target (or level duration).
 @export_range(0.05, 1.0, 0.05) var difficulty_step := 0.3
 @export_range(1.0, 3.0, 0.1) var strong_chance_multiplier := 1.5
@@ -175,6 +175,8 @@ var _recycle_clock := 0.0
 var _run_time := 0.0
 var _player: Node2D
 var _living: Dictionary = {}
+## Parallel to _living: instance_id -> ENEMIES id string (for type caps).
+var _living_ids: Dictionary = {}
 ## Reserved slots for in-flight spawn attempts so concurrent batches can't overshoot.
 var _pending_spawns := 0
 var _shape: RectangleShape2D
@@ -291,14 +293,39 @@ func _unlocked_weights(weights: Dictionary) -> Dictionary:
 	return result
 
 
+func _living_count_of(id: String) -> int:
+	var count := 0
+	for typed in _living_ids.values():
+		if typed == id:
+			count += 1
+	return count
+
+
+func _at_type_cap(id: String) -> bool:
+	if not enemy_max_alive_by_type.has(id):
+		return false
+	return _living_count_of(id) >= int(enemy_max_alive_by_type[id])
+
+
+func _without_capped(weights: Dictionary) -> Dictionary:
+	var result := {}
+	for id in weights:
+		if _at_type_cap(id):
+			continue
+		result[id] = weights[id]
+	return result
+
+
 func spawn_chances() -> Dictionary:
 	var result := {}
 	# Actual percentages, keeping at least 20% commons with extreme settings.
-	var common: Dictionary = _unlocked_weights(PROFILES[map_tier].common)
-	var strong: Dictionary = _unlocked_weights(PROFILES[map_tier].strong)
+	var common: Dictionary = _without_capped(_unlocked_weights(PROFILES[map_tier].common))
+	var strong: Dictionary = _without_capped(_unlocked_weights(PROFILES[map_tier].strong))
 	var multiplier := difficulty_multiplier()
 	var strong_share := _total(strong) * multiplier
 	var common_total := _total(common)
+	if common_total <= 0.0 and strong_share <= 0.0:
+		return result
 	for id in common:
 		result[id] = common[id] / common_total * (100.0 - strong_share)
 	for id in strong:
@@ -307,8 +334,10 @@ func spawn_chances() -> Dictionary:
 
 
 func pick_enemy() -> String:
-	var roll := _rng.randf_range(0.0, 100.0)
 	var chances := spawn_chances()
+	if chances.is_empty():
+		return ""
+	var roll := _rng.randf_range(0.0, 100.0)
 	for id in chances:
 		roll -= chances[id]
 		if roll <= 0:
@@ -380,11 +409,15 @@ func _spawn_batch() -> void:
 		if remaining <= 0:
 			break
 		var id := pick_enemy()
+		if id.is_empty() or _at_type_cap(id):
+			continue
 		var points := _formation_points(id, remaining, batch_points, base_yaw, rolls, count)
 		if points.is_empty():
 			break
 		for point in points:
 			batch_points.append(point)
+			if _at_type_cap(id):
+				break
 			if _spawn_enemy(id, point):
 				spawned += 1
 				# Convert reservation into a living slot so active_enemy_count stays accurate.
@@ -514,19 +547,32 @@ func _bat_pack_points(n: int, batch_points: Array) -> Array[Vector2]:
 	return out
 
 
+func _apply_damage_bonus(enemy: Object, bonus: float) -> void:
+	for prop in enemy.get_property_list():
+		if int(prop.type) != TYPE_FLOAT and int(prop.type) != TYPE_INT:
+			continue
+		var prop_name := String(prop.name)
+		if not prop_name.ends_with("_damage"):
+			continue
+		enemy.set(prop_name, float(enemy.get(prop_name)) + bonus)
+
+
 func _spawn_enemy(id: String, at: Vector2) -> bool:
 	if not ENEMIES.has(id):
 		return false
 	# Pending reservation already counts toward the hard cap; refuse if somehow over.
 	if _living.size() + _untracked_alive_count() >= global_max_enemies:
 		return false
+	if _at_type_cap(id):
+		return false
 	var enemy := ENEMIES[id].instantiate() as CharacterBody2D
 	enemy.position = get_parent().to_local(at)
 	enemy.detection_range = INF
+	var skip_health_scale := "ignore_wave_health_scale" in enemy and bool(enemy.get("ignore_wave_health_scale"))
 	var health_mult := RunState.enemy_health_multiplier() * enemy_health_multiplier
 	if enemy_health_by_type.has(id):
 		health_mult *= float(enemy_health_by_type[id])
-	if health_mult != 1.0 and "max_health" in enemy:
+	if not skip_health_scale and health_mult != 1.0 and "max_health" in enemy:
 		enemy.max_health = enemy.max_health * health_mult
 		enemy.current_health = enemy.max_health
 	var speed_mult := enemy_speed_multiplier
@@ -536,11 +582,14 @@ func _spawn_enemy(id: String, at: Vector2) -> bool:
 		if "movement_speed" in enemy:
 			enemy.movement_speed = enemy.movement_speed * speed_mult
 		# Keep charged moves in sync with the playtest speed scale.
-		for prop in ["pounce_speed", "rush_speed"]:
+		for prop in ["pounce_speed", "rush_speed", "lunge_speed"]:
 			if prop in enemy:
 				enemy.set(prop, float(enemy.get(prop)) * speed_mult)
+	if enemy_damage_bonus != 0.0:
+		_apply_damage_bonus(enemy, enemy_damage_bonus)
 	var instance := enemy.get_instance_id()
 	_living[instance] = enemy
+	_living_ids[instance] = id
 	enemy.died.connect(_on_enemy_died.bind(instance), CONNECT_ONE_SHOT)
 	enemy.tree_exiting.connect(_on_enemy_removed.bind(instance), CONNECT_ONE_SHOT)
 	get_parent().add_child(enemy)
@@ -788,6 +837,7 @@ func _on_enemy_died(instance: int) -> void:
 	if not _living.has(instance):
 		return
 	_living.erase(instance)
+	_living_ids.erase(instance)
 	if completed:
 		_emit_progress()
 		return
@@ -800,6 +850,7 @@ func _on_enemy_died(instance: int) -> void:
 
 func _on_enemy_removed(instance: int) -> void:
 	# Despawning does not award kills; the budget will replace removed enemies.
+	_living_ids.erase(instance)
 	if _living.erase(instance) and is_inside_tree():
 		_emit_progress()
 

@@ -8,9 +8,9 @@ const RELEASE_FRAMES := [6, 6, 5]
 const WINDUPS := [0.65, 0.9, 0.8]
 const STOMP_IMPACT := preload("res://enemies/golem_stomp_impact.gd")
 
-@export var strike_damage := 2.0
-@export var slam_damage := 2.0
-@export var lunge_damage := 2.0
+@export var strike_damage := 4.0
+@export var slam_damage := 4.0
+@export var lunge_damage := 4.0
 @export var strike_radius := 23.0
 @export var slam_radius := 48.0
 @export var lunge_speed := 260.0

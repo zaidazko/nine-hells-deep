@@ -16,7 +16,7 @@ func check() -> void:
 	paused = false
 	await create_timer(0.6).timeout
 	paused = true
-	assert(arena.player.current_health == 4)
+	assert(arena.player.current_health == 3, "Melee deals two damage")
 	bat.set_physics_process(false)
 	bat.sprite.stop()
 	for scenario in 5:

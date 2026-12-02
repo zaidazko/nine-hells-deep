@@ -19,13 +19,14 @@ collision_layer = 32
 collision_mask = 417
 motion_mode = 1
 script = ExtResource("1_script")
-max_health = 3360.0
+max_health = 16800.0
 xpValue = 0
 movement_speed = 60.0
 attack_range = 300.0
 flocking_enabled = false
 hit_pause_duration = 0.00
 exclude_from_recycle = true
+stun_immune = true
 
 [node name="Shadow" type="Sprite2D" parent="."]
 position = Vector2(0, 1)

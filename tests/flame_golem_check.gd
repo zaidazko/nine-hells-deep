@@ -11,9 +11,9 @@ func check() -> void:
 	current_scene = arena
 	arena.spawn_enemy(arena.ENEMIES.keys().find("Flame Golem"), 1, Vector2.ZERO)
 	var golem = get_nodes_in_group("enemies")[0]
-	assert(golem.max_health == 120.0)
+	assert(golem.max_health == 72.0)
 	golem.take_damage(5.0, Vector2.RIGHT, 300.0)
-	assert(golem.current_health == 115.0)
+	assert(golem.current_health == 67.0)
 	assert(golem._knockback_velocity == Vector2.ZERO)
 	arena.player.god_mode = false
 	arena.player.max_health = 100

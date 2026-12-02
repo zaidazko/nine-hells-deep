@@ -1,10 +1,11 @@
 ﻿extends Node2D
 
-const RADIUS := 28.0
-const BAND_WIDTH := 8.0
+const RADIUS := 48.0
+const BAND_WIDTH := 12.0
 const SPEED := 76.0
 const LIFETIME := 3.0
 const ARM_TIME := 0.35
+const DAMAGE := 3.0
 
 var target: Node2D
 var _age := 0.0
@@ -28,7 +29,7 @@ func _physics_process(delta: float) -> void:
 		var distance := global_position.distance_to(target.global_position)
 		if _hit_cooldown <= 0.0 and absf(distance - RADIUS) <= BAND_WIDTH:
 			_hit_cooldown = 0.65
-			target.take_damage(1.0, global_position.direction_to(target.global_position))
+			target.take_damage(DAMAGE, global_position.direction_to(target.global_position))
 	queue_redraw()
 
 

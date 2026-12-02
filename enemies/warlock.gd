@@ -5,7 +5,7 @@ enum Attack { MELEE, FIRE }
 const FIRE := preload("res://enemies/warlock_fire.gd")
 const ANIMATIONS := [&"attack1", &"attack2"]
 const RELEASE := [4, 4]
-@export var melee_damage := 1.0
+@export var melee_damage := 2.0
 @export var fire_damage := 2.0
 @export var melee_range := 34.0
 @export var preferred_distance := 260.0

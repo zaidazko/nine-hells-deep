@@ -99,7 +99,7 @@ func _advance_wave(delta: float) -> void:
 		var forward := offset.dot(direction)
 		if forward >= 0.0 and forward <= previous.distance_to(next) and absf(offset.cross(direction)) <= GROUND_WIDTH * 0.5:
 			_hit = true
-			target.take_damage(2.0, direction)
+			target.take_damage(4.0, direction)
 	if distance >= MAX_DISTANCE:
 		stopped = true
 

@@ -5,9 +5,11 @@ const LASER := preload("res://enemies/knight_b_laser.gd")
 const FIREBALL := preload("res://projectiles/demon_orb.tscn")
 const ATTACKS := [&"earth", &"fire", &"laser"]
 const LASER_DURATION := 2.0
+const LASER_COUNT := 8
 const FIREBALL_WAVES := 3
 const FIREBALLS_PER_WAVE := 5
 const FIREBALL_WAVE_DELAY := 0.14
+const FIREBALL_WALL_BOUNCES := 3
 const MIN_DISTANCE := 140.0
 const MAX_DISTANCE := 200.0
 
@@ -17,6 +19,7 @@ var _recovery := 1.0
 var _released := false
 var _laser_time := 0.0
 var _spell: Node2D
+var _spells: Array[Node2D] = []
 var _wall_normal := Vector2.ZERO
 var _fire_volley_id := 0
 
@@ -78,13 +81,24 @@ func _begin_attack(attack: StringName) -> void:
 	sprite.play(attack)
 	sprite.set_frame_and_progress(0, 0.0)
 	if attack == &"laser" and is_instance_valid(_player):
-		_spell = LASER.new()
-		_spell.caster = self
-		_spell.target = _player
-		get_parent().add_child(_spell)
-		_spell.global_position = get_firing_origin()
-		var warning_offset := Vector2(0.0, 72.0 if randf() < 0.5 else -72.0)
-		_spell.direction = _spell.global_position.direction_to(_player.global_position + warning_offset)
+		_spawn_laser_ring()
+
+
+func _spawn_laser_ring() -> void:
+	_clear_spell()
+	var origin := get_firing_origin()
+	# Anchor one spoke toward the player, then fill equal angles around him.
+	var base := origin.direction_to(_player.global_position + Vector2(0, 4)).angle()
+	for i in LASER_COUNT:
+		var beam := LASER.new()
+		beam.caster = self
+		beam.target = _player
+		beam.track_target = false
+		beam.direction = Vector2.RIGHT.rotated(base + TAU * float(i) / float(LASER_COUNT))
+		get_parent().add_child(beam)
+		beam.global_position = origin
+		_spells.append(beam)
+	_spell = _spells[0] if not _spells.is_empty() else null
 
 
 func _on_attack_frame() -> void:
@@ -97,8 +111,9 @@ func _on_attack_frame() -> void:
 		_released = true
 		_laser_time = LASER_DURATION
 		sprite.pause()
-		if is_instance_valid(_spell):
-			_spell.fire()
+		for spell in _spells:
+			if is_instance_valid(spell):
+				spell.fire()
 
 
 func _fireball_volley(volley_id: int) -> void:
@@ -111,7 +126,10 @@ func _fireball_volley(volley_id: int) -> void:
 			var spread := (float(shot) - (FIREBALLS_PER_WAVE - 1) * 0.5) * 0.14
 			var orb := FIREBALL.instantiate()
 			orb.speed = 145.0
-			orb.lifetime = 4.0
+			orb.lifetime = 5.5
+			orb.damage = 3.0
+			orb.wall_bounces = FIREBALL_WALL_BOUNCES
+			orb.seek_player_on_bounce = true
 			get_parent().add_child(orb)
 			orb.global_position = origin
 			orb.setup(aim.rotated(spread))
@@ -144,8 +162,10 @@ func _on_animation_finished() -> void:
 
 
 func _clear_spell() -> void:
-	if is_instance_valid(_spell):
-		_spell.queue_free()
+	for spell in _spells:
+		if is_instance_valid(spell):
+			spell.queue_free()
+	_spells.clear()
 	_spell = null
 
 

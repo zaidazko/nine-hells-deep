@@ -26,7 +26,6 @@ xpValue = 3
 movement_speed = 72.0
 attack_range = 200.0
 projectile_scene = ExtResource("5_orb")
-death_sound = "demonessDeath"
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=448564689]
 position = Vector2(0, 11)
