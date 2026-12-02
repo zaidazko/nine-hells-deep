@@ -76,7 +76,9 @@ func _damage_nearby() -> void:
 		return
 	var center := global_position
 	var dealt := damage
-	if _player != null and "damageMultiplier" in _player:
+	if _player != null and _player.has_method("combat_damage_multiplier"):
+		dealt *= float(_player.call("combat_damage_multiplier"))
+	elif _player != null and "damageMultiplier" in _player:
 		dealt *= float(_player.damageMultiplier)
 	for enemy in tree.get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or not enemy.has_method("take_damage"):

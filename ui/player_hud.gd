@@ -3,7 +3,11 @@ extends CanvasLayer
 const UNLOCK_MESSAGE_TIME := 3.0
 const ACTIVATION_BANNER_TIME := 1.2
 const LEVELING := preload("res://levels/leveling.gd")
-const SLOT_SIZE := 20
+const SLOT_SIZE := 12
+const SLOT_ROW_GAP := 2
+const SLOT_LABEL_GAP := 3
+const SLOT_STACK_LEFT := 4.0
+const SLOT_STACK_BOTTOM := 6.0
 const TINY_FONT := preload("res://assets/fonts/tiny/tiny_3x5.fnt")
 const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
 ## Red bars occupy the six cells after the outline in the sheet's first row.
@@ -17,15 +21,27 @@ const XP_STAGE_RATIOS := [1.0, 0.8, 0.6, 0.4, 0.0]
 @onready var xp_bar: TextureRect = $XpBar
 @onready var level_label: Label = $LevelLabel
 @onready var death_screen: ColorRect = $DeathScreen
-@onready var restart_button: Button = $DeathScreen/Center/Content/RestartButton
+@onready var retry_level_button: Button = $DeathScreen/Center/Content/RetryLevelButton
+@onready var restart_limbo_button: Button = $DeathScreen/Center/Content/RestartLimboButton
 @onready var wave_counter: Label = $WaveCounters/WaveCounter
 @onready var enemy_counter: Label = $WaveCounters/EnemyCounter
 @onready var wave_message: Label = $WaveMessage
 
 var _player: Node
+var _lab_mode := false
+var _ability_stack: VBoxContainer
 var _roll_slot: Control
 var _roll_overlay: ColorRect
 var _roll_status: Label
+var _phantom_slot: Control
+var _phantom_overlay: ColorRect
+var _phantom_status: Label
+var _aegis_slot: Control
+var _aegis_overlay: ColorRect
+var _aegis_status: Label
+var _ash_nova_slot: Control
+var _ash_nova_overlay: ColorRect
+var _ash_nova_status: Label
 var _rare_slot: Control
 var _rare_icon: TextureRect
 var _rare_overlay: ColorRect
@@ -116,12 +132,34 @@ func _ready() -> void:
 	_player.connect("ability_announced", show_activation_banner)
 	_player.coins_changed.connect(_on_coins_changed)
 	_on_coins_changed(_player.coins)
-	restart_button.pressed.connect(_restart)
+	retry_level_button.pressed.connect(_retry_level)
+	restart_limbo_button.pressed.connect(_restart_from_limbo)
 	_build_activation_banner()
-	_build_roll_slot()
+	_build_ability_stack()
+	# Bottom-up visual order: rare / ash / aegis / phantom sit above roll.
 	_build_rare_slot()
+	_build_ash_nova_slot()
+	_build_aegis_slot()
+	_build_phantom_slot()
+	_build_roll_slot()
 	_refresh_roll_slot()
+	_refresh_phantom_slot()
+	_refresh_aegis_slot()
+	_refresh_ash_nova_slot()
 	_refresh_rare_slot(true)
+
+
+## Dev lab keeps ability cooldown slots but uses its own HP / death chrome.
+func set_lab_mode(enabled: bool) -> void:
+	_lab_mode = enabled
+	for path in [
+		"HealthBar", "HealthLabel", "XpBar", "LevelLabel",
+		"CoinIcon", "CoinLabel", "DeathScreen", "WaveCounters",
+		"WaveMessage", "UnlockMessage", "Minimap",
+	]:
+		var node := get_node_or_null(path) as CanvasItem
+		if node != null:
+			node.visible = not enabled
 
 
 func _build_activation_banner() -> void:
@@ -171,11 +209,29 @@ func _process(_delta: float) -> void:
 	if _player == null:
 		return
 	_refresh_roll_slot()
+	_refresh_phantom_slot()
+	_refresh_aegis_slot()
+	_refresh_ash_nova_slot()
 	_refresh_rare_slot(false)
 
 
+func _build_ability_stack() -> void:
+	_ability_stack = VBoxContainer.new()
+	_ability_stack.name = "AbilityStack"
+	_ability_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ability_stack.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_ability_stack.offset_left = SLOT_STACK_LEFT
+	_ability_stack.offset_right = SLOT_STACK_LEFT + 180.0
+	# Tall enough for roll + rare + optional passives without collapsing to zero height.
+	_ability_stack.offset_top = -(SLOT_STACK_BOTTOM + 5.0 * (SLOT_SIZE + SLOT_ROW_GAP))
+	_ability_stack.offset_bottom = -SLOT_STACK_BOTTOM
+	_ability_stack.alignment = BoxContainer.ALIGNMENT_END
+	_ability_stack.add_theme_constant_override("separation", SLOT_ROW_GAP)
+	add_child(_ability_stack)
+
+
 func _build_roll_slot() -> void:
-	_roll_slot = _build_ability_slot("RollAbilitySlot", 8.0, 24.0)
+	_roll_slot = _build_ability_slot("RollAbilitySlot")
 	var icon: TextureRect = _roll_slot.get_node("Well/Icon")
 	icon.texture = preload("res://assets/sprites/abilities/icons/Blue2.png")
 	_roll_overlay = _roll_slot.get_node("Well/CooldownOverlay")
@@ -184,8 +240,42 @@ func _build_roll_slot() -> void:
 	_roll_slot.get_node("Key").text = "SPACE"
 
 
+func _build_phantom_slot() -> void:
+	_phantom_slot = _build_ability_slot("PhantomAbilitySlot")
+	_phantom_slot.visible = false
+	var icon: TextureRect = _phantom_slot.get_node("Well/Icon")
+	icon.texture = preload("res://assets/sprites/abilities/icons/Blue2.png")
+	icon.modulate = Color(0.7, 0.9, 1.35)
+	_phantom_overlay = _phantom_slot.get_node("Well/CooldownOverlay")
+	_phantom_status = _phantom_slot.get_node("Well/Status")
+	_phantom_slot.get_node("AbilityName").text = "PHANTOM"
+	_phantom_slot.get_node("Key").text = "2xSPACE"
+
+
+func _build_aegis_slot() -> void:
+	_aegis_slot = _build_ability_slot("AegisAbilitySlot")
+	_aegis_slot.visible = false
+	var icon: TextureRect = _aegis_slot.get_node("Well/Icon")
+	icon.texture = preload("res://assets/sprites/abilities/icons/Green4.png")
+	_aegis_overlay = _aegis_slot.get_node("Well/CooldownOverlay")
+	_aegis_status = _aegis_slot.get_node("Well/Status")
+	_aegis_slot.get_node("AbilityName").text = "AEGIS"
+	_aegis_slot.get_node("Key").text = "PASSIVE"
+
+
+func _build_ash_nova_slot() -> void:
+	_ash_nova_slot = _build_ability_slot("AshNovaAbilitySlot")
+	_ash_nova_slot.visible = false
+	var icon: TextureRect = _ash_nova_slot.get_node("Well/Icon")
+	icon.texture = preload("res://assets/sprites/abilities/icons/Red8.png")
+	_ash_nova_overlay = _ash_nova_slot.get_node("Well/CooldownOverlay")
+	_ash_nova_status = _ash_nova_slot.get_node("Well/Status")
+	_ash_nova_slot.get_node("AbilityName").text = "ASH NOVA"
+	_ash_nova_slot.get_node("Key").text = "ON HIT"
+
+
 func _build_rare_slot() -> void:
-	_rare_slot = _build_ability_slot("RareAbilitySlot", 64.0)
+	_rare_slot = _build_ability_slot("RareAbilitySlot")
 	_rare_slot.visible = false
 	_rare_icon = _rare_slot.get_node("Well/Icon")
 	_rare_overlay = _rare_slot.get_node("Well/CooldownOverlay")
@@ -199,22 +289,73 @@ func _refresh_roll_slot() -> void:
 		float(_player.call("get_roll_cooldown_remaining")), float(_player.get("roll_cooldown")))
 
 
-func _build_ability_slot(slot_name: String, left: float, label_width := 64.0) -> Control:
-	var slot := Control.new()
+func _refresh_phantom_slot() -> void:
+	if _phantom_slot == null:
+		return
+	var unlocked := bool(_player.get("phantom_barrage_unlocked"))
+	_phantom_slot.visible = unlocked
+	if not unlocked:
+		return
+	var cd_left := float(_player.call("get_phantom_barrage_cooldown_remaining"))
+	var cd_total := float(_player.get("PHANTOM_BARRAGE_COOLDOWN"))
+	if bool(_player.call("_is_phantom_barraging")):
+		_phantom_overlay.size.y = 0.0
+		_phantom_status.text = "ON"
+		_phantom_status.add_theme_color_override("font_color", Color(0.75, 1.0, 1.0))
+		return
+	_update_cooldown_display(_phantom_overlay, _phantom_status, cd_left, cd_total)
+
+
+func _refresh_aegis_slot() -> void:
+	if _aegis_slot == null:
+		return
+	var unlocked := float(_player.get("aegis_regen_time")) > 0.0
+	_aegis_slot.visible = unlocked
+	if not unlocked:
+		return
+	if bool(_player.get("aegis_ready")):
+		_aegis_overlay.size.y = 0.0
+		_aegis_status.text = "ON"
+		_aegis_status.add_theme_color_override("font_color", Color(0.65, 1.0, 0.7))
+		return
+	var cd_left := float(_player.call("get_aegis_regen_remaining"))
+	var cd_total := float(_player.get("aegis_regen_time"))
+	_update_cooldown_display(_aegis_overlay, _aegis_status, cd_left, cd_total)
+
+
+func _refresh_ash_nova_slot() -> void:
+	if _ash_nova_slot == null:
+		return
+	var unlocked := float(_player.get("ash_nova_radius")) > 0.0
+	_ash_nova_slot.visible = unlocked
+	if not unlocked:
+		return
+	var cd_left := float(_player.call("get_ash_nova_cooldown_remaining"))
+	var cd_total := float(_player.get("ASH_NOVA_RECHARGE"))
+	if cd_left <= 0.0:
+		_ash_nova_overlay.size.y = 0.0
+		_ash_nova_status.text = "RDY"
+		_ash_nova_status.add_theme_color_override("font_color", Color(1.0, 0.75, 0.45))
+		return
+	_update_cooldown_display(_ash_nova_overlay, _ash_nova_status, cd_left, cd_total)
+
+
+func _build_ability_slot(slot_name: String) -> Control:
+	var slot := HBoxContainer.new()
 	slot.name = slot_name
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	slot.offset_left = left
-	slot.offset_top = -8.0 - SLOT_SIZE
-	slot.offset_right = left + SLOT_SIZE + 4.0 + label_width
-	slot.offset_bottom = -8.0
-	add_child(slot)
+	# Left-align icon + labels so short rows don't drift into a staircase.
+	slot.alignment = BoxContainer.ALIGNMENT_BEGIN
+	slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	slot.add_theme_constant_override("separation", SLOT_LABEL_GAP)
+	slot.custom_minimum_size = Vector2(0, SLOT_SIZE)
+	_ability_stack.add_child(slot)
 
 	var well := Panel.new()
 	well.name = "Well"
 	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	well.position = Vector2.ZERO
-	well.size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	well.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
+	well.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var well_style := StyleBoxFlat.new()
 	well_style.bg_color = Color(0.08, 0.07, 0.11, 0.92)
 	well_style.border_color = Color(0.373, 0.816, 0.91, 1)
@@ -229,8 +370,8 @@ func _build_ability_slot(slot_name: String, left: float, label_width := 64.0) ->
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.position = Vector2(2, 2)
-	icon.size = Vector2(SLOT_SIZE - 4, SLOT_SIZE - 4)
+	icon.position = Vector2(1, 1)
+	icon.size = Vector2(SLOT_SIZE - 2, SLOT_SIZE - 2)
 	well.add_child(icon)
 
 	var overlay := ColorRect.new()
@@ -246,10 +387,10 @@ func _build_ability_slot(slot_name: String, left: float, label_width := 64.0) ->
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status.position = Vector2(0, 0)
+	status.position = Vector2.ZERO
 	status.size = Vector2(SLOT_SIZE, SLOT_SIZE)
 	status.add_theme_font_override("font", TINY_FONT)
-	status.add_theme_font_size_override("font_size", 6)
+	status.add_theme_font_size_override("font_size", 5)
 	status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
 	status.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
 	well.add_child(status)
@@ -257,8 +398,8 @@ func _build_ability_slot(slot_name: String, left: float, label_width := 64.0) ->
 	var ability_name := Label.new()
 	ability_name.name = "AbilityName"
 	ability_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ability_name.position = Vector2(SLOT_SIZE + 4, 0)
-	ability_name.size = Vector2(label_width, 8)
+	ability_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ability_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ability_name.add_theme_font_override("font", TINY_FONT)
 	ability_name.add_theme_font_size_override("font_size", 6)
 	ability_name.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
@@ -268,8 +409,8 @@ func _build_ability_slot(slot_name: String, left: float, label_width := 64.0) ->
 	var key := Label.new()
 	key.name = "Key"
 	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	key.position = Vector2(SLOT_SIZE + 4, 11)
-	key.size = Vector2(label_width, 8)
+	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	key.add_theme_font_override("font", TINY_FONT)
 	key.add_theme_font_size_override("font_size", 6)
 	key.add_theme_color_override("font_color", Color(0.373, 0.816, 0.91))
@@ -294,7 +435,7 @@ func _refresh_rare_slot(force_icon: bool) -> void:
 		_shown_rare_id = rare_id
 		_apply_rare_icon(rare_id)
 		_rare_name.text = str(data.get("name", rare_id)).to_upper()
-		_rare_key.text = "AUTO" if is_passive else "RMB"
+		_rare_key.text = "PASSIVE" if is_passive else "RMB"
 
 	var shield_left: float = float(_player.call("get_shield_time_remaining"))
 	var cd_left: float = float(_player.call("get_rare_cooldown_remaining"))
@@ -337,17 +478,28 @@ func _apply_rare_icon(rare_id: String) -> void:
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
-	var ratio := clampf(current / maxf(maximum, 1.0), 0.0, 1.0)
+	var max_i := maxi(roundi(maximum), 1)
+	var at_full := current >= maximum - 0.001
+	var cur_i := 0
+	if at_full:
+		cur_i = max_i
+	elif current > 0.0:
+		# Don't ceil into a fake "full" while HP is still fractional below max.
+		cur_i = clampi(ceili(current), 1, max_i - 1)
+	var ratio := float(cur_i) / float(max_i)
 	var stage := HEALTH_STAGE_RATIOS.size() - 1
 	for i in HEALTH_STAGE_RATIOS.size():
 		if ratio >= HEALTH_STAGE_RATIOS[i]:
 			stage = i
 			break
 	var atlas := health_bar.texture as AtlasTexture
-	atlas.region.position.x = 51.0 + stage * HEALTH_FRAME_STRIDE
+	# Rect2 is a value type — assign the whole region or the atlas never updates.
+	var region := atlas.region
+	region.position.x = 51.0 + stage * HEALTH_FRAME_STRIDE
+	atlas.region = region
 	# The sheet has no empty red-bar frame; don't show health after death.
 	health_bar.visible = current > 0.0
-	health_label.text = "%d/%d" % [ceili(current), roundi(maximum)]
+	health_label.text = "%d/%d" % [cur_i, max_i]
 
 
 func _on_coins_changed(total: int) -> void:
@@ -363,27 +515,47 @@ func update_xp(current: int, needed: int, level: int) -> void:
 				stage = i
 				break
 	var atlas := xp_bar.texture as AtlasTexture
-	atlas.region.position.x = 55.0 + stage * 48.0
+	var region := atlas.region
+	region.position.x = 55.0 + stage * 48.0
+	atlas.region = region
 	level_label.text = "LV %d" % level
 
 
 func _on_player_died() -> void:
+	if _lab_mode:
+		return
 	death_screen.show()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	restart_button.grab_focus()
+	retry_level_button.disabled = not RunState.has_stage_entry
+	retry_level_button.grab_focus()
 
 
-func _restart() -> void:
-	# Scene replacement must happen after the button's input callback finishes.
-	_restart_scene.call_deferred()
+func _retry_level() -> void:
+	_retry_level_scene.call_deferred()
 
 
-func _restart_scene() -> void:
-	RunState.begin_run(RunState.stage_index)
+func _restart_from_limbo() -> void:
+	_restart_limbo_scene.call_deferred()
+
+
+func _retry_level_scene() -> void:
 	var tree := get_tree()
+	if not RunState.prepare_retry_stage():
+		# No checkpoint — fall back to a clean attempt of this circle.
+		RunState.begin_run(RunState.stage_index)
 	var error := tree.reload_current_scene()
 	if error == OK:
 		tree.paused = false
 	else:
-		push_error("Could not restart the current scene: %s" % error_string(error))
+		push_error("Could not retry the current stage: %s" % error_string(error))
+
+
+func _restart_limbo_scene() -> void:
+	var tree := get_tree()
+	RunState.begin_run(0)
+	var error := tree.change_scene_to_file(RunState.current_stage_path())
+	if error == OK:
+		tree.paused = false
+	else:
+		push_error("Could not restart from Limbo: %s" % error_string(error))

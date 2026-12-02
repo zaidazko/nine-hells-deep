@@ -15,6 +15,9 @@ const GREETINGS := [
 	"You look familiar. Have I collected you before?",
 ]
 const SECONDS_PER_CHARACTER := 0.035
+const FREE_HEAL_RATIO := 0.5
+const PAID_HEAL_RATIO := 0.4
+const PAID_HEAL_COST := 3
 ## A retired reaper, now in retail. One line per chat, never the same twice in a row.
 const QUIPS := [
 	"I used to be a grim reaper. Now I'm a grim retailer.",
@@ -46,6 +49,8 @@ var prompt: Label
 var dialog: Control
 var speech: Label
 var open_shop_button: Button
+var free_heal_button: Button
+var paid_heal_button: Button
 var talk_button: Button
 var shop_menu: CanvasLayer
 var _last_quip := -1
@@ -108,6 +113,7 @@ func open_dialog() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.set_interaction_locked(true)
 	dialog.show()
+	_refresh_heal_labels()
 	var pick := randi() % GREETINGS.size()
 	if pick == _last_greeting:
 		pick = (pick + 1) % GREETINGS.size()
@@ -149,6 +155,54 @@ func talk() -> void:
 		pick = (pick + 1) % QUIPS.size()
 	_last_quip = pick
 	_say(QUIPS[pick])
+
+
+func restore_health_free() -> void:
+	if not dialog.visible or not is_instance_valid(player):
+		return
+	if not RunState.can_use_free_heal():
+		_say("Come back when you've conquered %s." % RunState.free_heal_return_stage_name())
+		return
+	if player.current_health >= player.max_health:
+		_say("You're already whole. Don't waste my time.")
+		return
+	player.restore_health_ratio(FREE_HEAL_RATIO)
+	RunState.mark_free_heal_used()
+	_refresh_heal_labels()
+	_say("A gift from the grave. Don't squander it.")
+
+
+func restore_health_paid() -> void:
+	if not dialog.visible or not is_instance_valid(player):
+		return
+	if player.current_health >= player.max_health:
+		_say("You're already whole. Don't squander coin.")
+		return
+	if player.coins < PAID_HEAL_COST:
+		_say("Come back with %d coins." % PAID_HEAL_COST)
+		return
+	player.coins -= PAID_HEAL_COST
+	player.coins_changed.emit(player.coins)
+	player.restore_health_ratio(PAID_HEAL_RATIO)
+	_refresh_heal_labels()
+	_say("Paid in full. Flesh mended.")
+
+
+func _heal_preview(ratio: float) -> int:
+	if not is_instance_valid(player) or player.current_health >= player.max_health:
+		return 0
+	var raw := minf(player.max_health * ratio, player.max_health - player.current_health)
+	# Match restore_health_ratio: .5 and up rounds up, below .5 rounds down.
+	return int(floor(raw + 0.5))
+
+
+func _refresh_heal_labels() -> void:
+	if free_heal_button == null or paid_heal_button == null:
+		return
+	var free_amt := _heal_preview(FREE_HEAL_RATIO)
+	var paid_amt := _heal_preview(PAID_HEAL_RATIO)
+	free_heal_button.text = "Restore health (+%d)" % free_amt
+	paid_heal_button.text = "Restore more health (+%d, %d coins)" % [paid_amt, PAID_HEAL_COST]
 
 
 func _say(line: String) -> void:
@@ -208,7 +262,7 @@ func _build_ui() -> void:
 	layout.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	layout.offset_left = -180
 	layout.offset_right = 180
-	layout.offset_top = -116
+	layout.offset_top = -156
 	layout.offset_bottom = -8
 	layout.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	layout.add_theme_constant_override("separation", 4)
@@ -241,7 +295,7 @@ func _build_ui() -> void:
 	portrait.scale = Vector2(2, 2)
 	portrait_space.add_child(portrait)
 	portrait.play("idle")
-	var choices_panel := _framed_panel("DialoguePanel", Vector2(0, 108), 12)
+	var choices_panel := _framed_panel("DialoguePanel", Vector2(0, 148), 12)
 	choices_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_child(choices_panel)
 	var rows := VBoxContainer.new()
@@ -265,6 +319,10 @@ func _build_ui() -> void:
 	speech_space.add_child(speech)
 	open_shop_button = _choice(rows, "Open shop")
 	open_shop_button.pressed.connect(open_shop)
+	free_heal_button = _choice(rows, "Restore health (+0)")
+	free_heal_button.pressed.connect(restore_health_free)
+	paid_heal_button = _choice(rows, "Restore more health (+0, %d coins)" % PAID_HEAL_COST)
+	paid_heal_button.pressed.connect(restore_health_paid)
 	talk_button = _choice(rows, "Talk to shop keeper")
 	talk_button.pressed.connect(talk)
 	var close_hint := Label.new()

@@ -250,6 +250,7 @@ func _make_ability_row(id: String, level: int) -> Control:
 	var data: Dictionary = LEVELING.upgrades.get(id, {})
 	var rarity: String = str(data.get("rarity", "common"))
 	var accent: Color = RARITY_COLORS.get(rarity, MUTED)
+	var shown_name := LEVELING.display_name_for(id, level) if LEVELING.upgrades.has(id) else str(data.get("name", id))
 
 	var row := PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -270,7 +271,7 @@ func _make_ability_row(id: String, level: int) -> Control:
 	var icon_info: Dictionary = LEVELING.icon_for_upgrade(data)
 	inner.add_child(_icon_well(str(icon_info.texture), accent.lerp(Color.WHITE, 0.15)))
 
-	var name_label := _label(str(data.get("name", id)).to_upper(), TEXT, "body")
+	var name_label := _label(str(shown_name).to_upper(), TEXT, "body")
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	inner.add_child(name_label)

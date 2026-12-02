@@ -1,11 +1,11 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b4o26o0hjowqi"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Attack01.png" id="1_ywmyd"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Attack02.png" id="2_hlnm6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Death.png" id="3_wejkq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Hurt.png" id="4_wrham"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Idle.png" id="5_d37t7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Walk.png" id="6_nlcn7"]
+[ext_resource type="Texture2D" uid="uid://q6glvemtilnh" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Attack01.png" id="1_ywmyd"]
+[ext_resource type="Texture2D" uid="uid://belqun8yrvkwk" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Attack02.png" id="2_hlnm6"]
+[ext_resource type="Texture2D" uid="uid://bl6yrb2y1dx6f" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Death.png" id="3_wejkq"]
+[ext_resource type="Texture2D" uid="uid://dmilg6w1ymqwo" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Hurt.png" id="4_wrham"]
+[ext_resource type="Texture2D" uid="uid://d4hxn7c775kyg" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Idle.png" id="5_d37t7"]
+[ext_resource type="Texture2D" uid="uid://di1gt41pt2qgk" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Werewolf/Werewolf/Werewolf_Walk.png" id="6_nlcn7"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ax5um"]
 atlas = ExtResource("1_ywmyd")

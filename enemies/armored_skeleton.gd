@@ -82,14 +82,14 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = false) -> void:
+func take_damage(amount: float, hit_direction: Vector2 = Vector2.ZERO, knockback_strength: float = 0.0, counts_for_shock: bool = false, is_crit: bool = false) -> void:
 	var dealt := amount
 	if _guard_down <= 0.0 and not hit_direction.is_zero_approx():
 		var face := _face_dir()
 		# Bullets travel toward us; frontal shots oppose our facing.
 		if hit_direction.dot(face) < -0.35:
 			dealt *= FRONTAL_DAMAGE_MULT
-	super(dealt, hit_direction, knockback_strength * 0.4, counts_for_shock)
+	super(dealt, hit_direction, knockback_strength * 0.4, counts_for_shock, is_crit)
 
 
 func _face_dir() -> Vector2:

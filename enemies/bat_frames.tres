@@ -1,10 +1,10 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dveilri3l5j3b"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Attack01.png" id="1_11doq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Attack02.png" id="2_jsj04"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Death.png" id="3_i71yx"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Flying.png" id="4_4xsom"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Hurt.png" id="5_s341i"]
+[ext_resource type="Texture2D" uid="uid://1jru3md5vw5f" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Attack01.png" id="1_11doq"]
+[ext_resource type="Texture2D" uid="uid://ciqshmlu0wmr6" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Attack02.png" id="2_jsj04"]
+[ext_resource type="Texture2D" uid="uid://b4wc10xahb56r" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Death.png" id="3_i71yx"]
+[ext_resource type="Texture2D" uid="uid://dpumnlf2ohrf3" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Flying.png" id="4_4xsom"]
+[ext_resource type="Texture2D" uid="uid://ds5rrj2iyarf7" path="res://assets/sprites/enemies/Tiny RPG Character Asset Pack 01 v2.0 -Full 22 Characters/Characters(100x100 split)/Bat/Bat/Bat_Hurt.png" id="5_s341i"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5ve4u"]
 atlas = ExtResource("1_11doq")

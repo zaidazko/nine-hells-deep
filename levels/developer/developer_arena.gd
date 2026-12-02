@@ -26,12 +26,16 @@ const ENEMIES := {
 const PLAYER := preload("res://player/player.tscn")
 const TEST_PLAYER := preload("res://levels/developer/testing_player.gd")
 const LEVELING := preload("res://levels/leveling.gd")
+const LEVEL_UP_UI := preload("res://ui/level_up_ui.gd")
 const KNIVES := preload("res://abilities/orbiting_knives.gd")
 const HALF_SIZE := 1600
 const UI_THEME := preload("res://assets/fonts/press_start_2p/menu_theme.tres")
+## Match wave_controller / stage builds so lab foes aren't 5x main-game speed.
+const ENEMY_SPEED_MULTIPLIER := 0.2
 
 var player: CharacterBody2D
 var leveling: Node
+var level_up_ui: Node
 var menu: PanelContainer
 var status: Label
 var enemy_choice: OptionButton
@@ -48,10 +52,10 @@ func _ready() -> void:
 	_build_floor()
 	player = PLAYER.instantiate()
 	player.set_script(TEST_PLAYER)
-	# The lab supplies its own health readout and death/reset controls.
+	# Keep ability cooldown slots; lab supplies its own HP / death chrome.
 	var hud := player.get_node("PlayerHUD")
-	player.remove_child(hud)
-	hud.free()
+	if hud.has_method("set_lab_mode"):
+		hud.call("set_lab_mode", true)
 	add_child(player)
 	var camera := player.get_node("Camera2D") as Camera2D
 	camera.limit_left = -HALF_SIZE
@@ -61,8 +65,12 @@ func _ready() -> void:
 	leveling = LEVELING.new()
 	add_child(leveling)
 	leveling.setup(player)
-	# No XP drops or random upgrade popups in the lab.
+	# No XP drops or random upgrade popups in the lab — use the Level up tool instead.
 	leveling.remove_from_group("leveling")
+	level_up_ui = LEVEL_UP_UI.new()
+	add_child(level_up_ui)
+	level_up_ui.bind(leveling)
+	leveling.levelUpDone.connect(_on_level_up_done)
 	knives = KNIVES.new()
 	player.add_child(knives)
 	_build_menu()
@@ -114,7 +122,7 @@ func _build_menu() -> void:
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(ui)
 	var hint := Label.new()
-	hint.text = "DEV LAB | Tab: tools | 1-9: spawn | C: clear | 0: exit"
+	hint.text = "DEV LAB | Tab: tools | L: level up | 1-9: spawn | C: clear CDs | 0: exit"
 	hint.theme = UI_THEME
 	hint.add_theme_color_override("font_color", Color(0.85, 0.85, 0.9))
 	hint.position = Vector2(4, 2)
@@ -186,12 +194,15 @@ func _build_menu() -> void:
 	var actions := HBoxContainer.new()
 	rows.add_child(actions)
 	_button(actions, "Clear", clear_arena)
+	_button(actions, "Clear CDs", clear_cooldowns)
 	_button(actions, "Heal", func():
 		if player.current_health > 0:
 			player.current_health = player.max_health
 			player.health_changed.emit(player.current_health, player.max_health)
 			status.text = "Health restored: %d" % player.max_health
 	)
+	var level_up_button := _button(actions, "Level up", force_level_up)
+	level_up_button.name = "LevelUpButton"
 	_button(actions, "Reset arena", func():
 		get_tree().paused = false
 		get_tree().reload_current_scene.call_deferred()
@@ -249,20 +260,62 @@ func _upgrade(id: String) -> void:
 		_update_upgrade_button(replaced)
 
 
+func force_level_up() -> void:
+	if player.current_health <= 0.0:
+		return
+	if leveling.choosing:
+		status.text = "Finish the open level-up first."
+		return
+	var any_open := false
+	for id in LEVELING.upgrades:
+		if leveling.isAvailable(id):
+			any_open = true
+			break
+	if not any_open:
+		status.text = "Every upgrade is already maxed."
+		return
+	# Hide tools so the real level-up picker owns the screen.
+	menu.hide()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	leveling.level += 1
+	leveling.pendingLevelUps += 1
+	leveling.offerChoices()
+	if not leveling.choosing:
+		status.text = "No upgrades left to offer."
+		menu.show()
+		return
+	status.text = "Level up offered. Pick a card."
+
+
+func _on_level_up_done() -> void:
+	_refresh_upgrade_buttons()
+	status.text = "Level %d | pick another with Level up, or Tab for tools." % leveling.level
+
+
+func _refresh_upgrade_buttons() -> void:
+	for id in upgrade_buttons:
+		_update_upgrade_button(id)
+
+
 func _update_upgrade_button(id: String) -> void:
 	var data: Dictionary = LEVELING.upgrades[id]
 	var current: int = leveling.upgradeLevels.get(id, 0)
+	var cap: int = LEVELING.max_rank(id)
+	var shown := LEVELING.display_name_for(id, maxi(current, 1)) if current > 0 else str(data.name)
 	var button: Button = upgrade_buttons[id]
-	button.text = "%s  %d/%d  [+]" % [data.name, current, data.values.size()]
-	button.disabled = current == data.values.size()
+	button.text = "%s  %d/%d  [+]" % [shown, current, cap]
+	button.disabled = current == cap
 
 
 func toggle_menu() -> void:
 	if player.current_health <= 0:
 		return
+	# Don't bury an open level-up picker under the tools panel.
+	if leveling != null and leveling.choosing and not menu.visible:
+		return
 	menu.visible = not menu.visible
-	get_tree().paused = menu.visible
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_HIDDEN
+	get_tree().paused = menu.visible or (leveling != null and leveling.choosing)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if menu.visible or (leveling != null and leveling.choosing) else Input.MOUSE_MODE_HIDDEN
 	if menu.visible:
 		status.text = "Paused | HP %d/%d | Enemies %d" % [player.current_health, player.max_health, get_tree().get_nodes_in_group("enemies").size()]
 	else:
@@ -276,7 +329,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.keycode >= KEY_1 and event.keycode <= KEY_9:
 		spawn_enemy(event.keycode - KEY_1, 1, get_global_mouse_position())
 	elif event.keycode == KEY_C:
-		clear_arena()
+		clear_cooldowns()
+	elif event.keycode == KEY_L:
+		force_level_up()
 
 
 func spawn_enemy(index: int, count: int, at: Vector2) -> void:
@@ -295,12 +350,39 @@ func spawn_enemy(index: int, count: int, at: Vector2) -> void:
 		var offset := Vector2.RIGHT.rotated(TAU * i / maxi(count, 1)) * (24.0 if count > 1 else 0.0)
 		enemy.position = (at + offset).clamp(Vector2.ONE * (-HALF_SIZE + 48), Vector2.ONE * (HALF_SIZE - 48))
 		enemy.detection_range = INF
+		_apply_main_game_enemy_speed(enemy)
 		add_child(enemy)
 		spawned += 1
 	if spawned < count:
 		status.text = "Spawned %d/%d %s (cap %d). Tab to resume." % [spawned, count, ENEMIES.keys()[index], GLOBAL_MAX]
 	else:
 		status.text = "Spawned %d %s. Tab to resume." % [spawned, ENEMIES.keys()[index]]
+
+
+func _apply_main_game_enemy_speed(enemy: CharacterBody2D) -> void:
+	if ENEMY_SPEED_MULTIPLIER == 1.0:
+		return
+	if "movement_speed" in enemy:
+		enemy.movement_speed = float(enemy.movement_speed) * ENEMY_SPEED_MULTIPLIER
+	for prop in ["pounce_speed", "rush_speed"]:
+		if prop in enemy:
+			enemy.set(prop, float(enemy.get(prop)) * ENEMY_SPEED_MULTIPLIER)
+
+
+func clear_cooldowns() -> void:
+	if player == null:
+		return
+	player.fire_cooldown = 0.0
+	player._roll_cooldown_remaining = 0.0
+	player._phantom_barrage_cooldown_remaining = 0.0
+	player._rare_cooldown_remaining = 0.0
+	player._ash_nova_cd_remaining = 0.0
+	if player.aegis_regen_time > 0.0:
+		player.aegis_ready = true
+		player._aegis_regen_remaining = 0.0
+		if player.has_method("_apply_aegis_visual"):
+			player._apply_aegis_visual(true)
+	status.text = "Cooldowns cleared."
 
 
 func clear_arena() -> void:

@@ -26,7 +26,7 @@ func check() -> void:
 		"Orc", "Werewolf", "Greatsword Skeleton",
 	]
 	var greed_allowed := [
-		"Skeleton", "Bat", "Werebear",
+		"Skeleton", "Bat", "Skeleton Archer",
 	]
 	var legacy_wrath_allowed := [
 		"Slime", "Orc", "Skeleton Archer", "Demoness", "Hellhound",

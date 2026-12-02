@@ -35,6 +35,11 @@ func _ready() -> void:
     sprite.animation_finished.connect(_on_animation_finished)
 
 
+func _apply_knockback(hit_direction: Vector2, knockback_strength: float) -> void:
+    # Heavy frame; don't let bullet storms skate him across the map.
+    super(hit_direction, knockback_strength * 0.25)
+
+
 func _physics_process(delta: float) -> void:
     if _state == State.DEAD:
         return
@@ -56,10 +61,13 @@ func _physics_process(delta: float) -> void:
                         _start_attack(Attack.SUMMON)
                     elif distance <= attack_range:
                         _start_attack(Attack.HEAVY if distance <= 42.0 and randf() < 0.35 else Attack.CLEAVE)
-                elif distance > preferred_range + 20.0:
+                    else:
+                        # Close into cleave range instead of idling at preferred_range.
+                        movement = _flock_chase_movement()
+                elif distance > attack_range * 0.9:
                     movement = _flock_chase_movement()
-                elif distance < preferred_range - 25.0:
-                    movement = _flock_chase_movement(-0.7)
+                elif distance < 34.0:
+                    movement = _flock_chase_movement(-0.55)
                 movement = _slide_along_wall(movement, _wall_normal)
             if _state == State.CHASE:
                 sprite.play("walk" if movement.length() > 1.0 else "idle")

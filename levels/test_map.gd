@@ -9,6 +9,8 @@ const PAUSE_MENU_SCENE := preload("res://ui/pause_menu.tscn")
 const GATE_OPEN_DELAY := 1.5
 const XP_DESPAWN_SECONDS := 10.0
 const ADVANCE_PROMPT := "Press E to advance"
+## Flat 3x base speed while scooping leftover XP (does not stack with speed upgrades).
+const XP_GRAB_SPEED_MULT := 3.0
 
 ## Size of the map in pixels; the camera stops at these edges.
 @export var map_pixel_width: int = 3200
@@ -35,7 +37,7 @@ var _camera_lean := Vector2.ZERO
 
 
 func _ready() -> void:
-	music.playTrack("waves", 1.0)
+	music.play_for_stage(RunState.stage_index, 1.0)
 	add_child(PAUSE_MENU_SCENE.instantiate())
 	# Lets colors brighter than white (lava highlights, bullets, embers) feed the glow.
 	get_viewport().use_hdr_2d = true
@@ -53,6 +55,8 @@ func _ready() -> void:
 		RunState.restore(_leveling, $Player)
 	else:
 		RunState.apply_starting_health($Player)
+	# Checkpoint for death "Retry Level" (build/stats as of stage entry).
+	RunState.remember_stage_entry(_leveling, $Player)
 
 	var progression := $WaveController
 	progression.progress_changed.connect(_hud.update_progress)
@@ -199,6 +203,9 @@ func _begin_next_stage_transition() -> void:
 
 ## Floor XP stays for a short window; leftover orbs despawn. E advances anytime after clear.
 func _run_xp_grab_window() -> void:
+	var player: CharacterBody2D = $Player
+	var base_speed := float(_leveling.base.speed) if _leveling != null else float(player.movement_speed)
+	player.set_move_speed_floor(base_speed * XP_GRAB_SPEED_MULT)
 	var remaining := XP_DESPAWN_SECONDS
 	var last_shown := -1
 	var orbs_cleared := false
@@ -218,7 +225,7 @@ func _run_xp_grab_window() -> void:
 			if not orbs_cleared:
 				_despawn_floor_xp()
 				orbs_cleared = true
-			return
+			break
 		if remaining <= 0.0:
 			if not orbs_cleared:
 				_despawn_floor_xp()
@@ -230,6 +237,8 @@ func _run_xp_grab_window() -> void:
 		var delta := get_process_delta_time()
 		remaining = maxf(remaining - delta, 0.0)
 		await get_tree().process_frame
+	if is_instance_valid(player):
+		player.clear_move_speed_floor()
 
 
 func _despawn_floor_xp() -> void:

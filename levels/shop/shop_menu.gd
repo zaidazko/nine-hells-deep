@@ -17,6 +17,7 @@ const COIN_ICON := preload("res://pickups/coin_icon.tres")
 var inventory
 var coinLabel: Label
 var leaveButton: Button
+var rerollButton: Button
 var _statusToken := 0
 
 
@@ -89,6 +90,16 @@ func buildMenu() -> void:
 	hintLabel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hintLabel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer.add_child(hintLabel)
+	rerollButton = Button.new()
+	rerollButton.name = "RerollButton"
+	rerollButton.text = "REROLL (%d)" % (
+		inventory.next_reroll_cost if inventory != null else 2
+	)
+	rerollButton.focus_mode = Control.FOCUS_ALL
+	_styleConfirmButton(rerollButton, rarityColors.rare)
+	rerollButton.custom_minimum_size = Vector2(88, 20)
+	rerollButton.pressed.connect(_reroll_stock)
+	footer.add_child(rerollButton)
 	leaveButton = Button.new()
 	leaveButton.name = "LeaveButton"
 	leaveButton.text = "LEAVE"
@@ -117,6 +128,9 @@ func open() -> void:
 
 	_set_cards_interactive(false)
 	leaveButton.disabled = true
+	if rerollButton != null:
+		rerollButton.disabled = true
+		_refresh_reroll_button()
 	for i in cards.size():
 		var card := cards[i]
 		card.position.y = 24.0
@@ -130,6 +144,8 @@ func open() -> void:
 		return
 	_set_cards_interactive(true)
 	leaveButton.disabled = false
+	if rerollButton != null:
+		rerollButton.disabled = false
 	_focus_from(0)
 
 
@@ -142,6 +158,34 @@ func close_shop() -> void:
 	setHudVisible(true)
 	get_viewport().gui_release_focus()
 	closed.emit()
+
+
+func _refresh_reroll_button() -> void:
+	if rerollButton == null or inventory == null:
+		return
+	rerollButton.text = "REROLL (%d)" % inventory.next_reroll_cost
+
+
+func _reroll_stock() -> void:
+	if picking or inventory == null or not menu.visible:
+		return
+	if confirmPanel.visible:
+		_resolveConfirm(false)
+	var cost: int = inventory.next_reroll_cost
+	var reason: String = inventory.reroll()
+	if not reason.is_empty():
+		if reason == "NOT ENOUGH COINS":
+			var short: int = cost - int(inventory.player.coins)
+			reason = "NEED %d MORE COIN%s" % [short, "" if short == 1 else "S"]
+		_set_status(reason, DENY_COLOR, STATUS_TIME)
+		sfx.play("menuClick")
+		return
+	sfx.play("levelUp")
+	_rebuild_cards()
+	_set_cards_interactive(true)
+	_refresh_reroll_button()
+	_set_status("REROLLED!", GOLD, STATUS_TIME)
+	_focus_from(0)
 
 
 func pick(index: int) -> void:
@@ -240,6 +284,9 @@ func _focus_from(index: int) -> void:
 		if is_instance_valid(card) and not card.disabled:
 			card.grab_focus()
 			return
+	if rerollButton != null and not rerollButton.disabled:
+		rerollButton.grab_focus()
+		return
 	leaveButton.grab_focus()
 
 

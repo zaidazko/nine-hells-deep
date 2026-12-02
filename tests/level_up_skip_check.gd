@@ -13,12 +13,12 @@ func check() -> void:
 	root.add_child(player)
 	leveling.setup(player)
 
-	leveling.grant("slash")
+	leveling.grant("freeze")
 	leveling.pendingLevelUps = 2
 	leveling.choosing = true
 	leveling.skip()
 	assert(leveling.pendingLevelUps == 1)
-	assert(leveling.upgradeLevels.get("slash", 0) == 1)
+	assert(leveling.upgradeLevels.get("freeze", 0) == 1)
 
 	# Second skip with no remaining pool still clears the bank cleanly when offer is empty.
 	# Max every upgrade so offerChoices bails.

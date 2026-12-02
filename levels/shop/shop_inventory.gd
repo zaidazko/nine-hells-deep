@@ -2,18 +2,22 @@ extends RefCounted
 
 signal purchased(id: String, cost: int)
 
-const PRICES := {"rare": 4, "epic": 8, "legendary": 12}
+const PRICES := {"common": 5, "rare": 10, "epic": 20, "legendary": 30}
 const STOCK_SIZE := 4
+## First reroll each shop visit; each later reroll in that visit costs +1.
+const BASE_REROLL_COST := 2
 
 var leveling: Node
 var player: Node
 var offers: Array[String] = []
 var sold: Array[String] = []
+var next_reroll_cost := BASE_REROLL_COST
 
 
 func setup(new_leveling: Node, new_player: Node) -> void:
 	leveling = new_leveling
 	player = new_player
+	next_reroll_cost = BASE_REROLL_COST
 
 
 func roll_stock() -> void:
@@ -26,6 +30,19 @@ func roll_stock() -> void:
 	sold.clear()
 	for i in mini(STOCK_SIZE, pool.size()):
 		offers.append(pool[i])
+
+
+## Spend coins to refresh the four offers. Returns an error string, or "".
+func reroll() -> String:
+	if player == null:
+		return "NO PLAYER"
+	if player.coins < next_reroll_cost:
+		return "NOT ENOUGH COINS"
+	player.coins -= next_reroll_cost
+	player.coins_changed.emit(player.coins)
+	next_reroll_cost += 1
+	roll_stock()
+	return ""
 
 
 func price(index: int) -> int:

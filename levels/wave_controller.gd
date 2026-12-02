@@ -67,12 +67,13 @@ const PROFILES := [
 		},
 		"strong": {"Greatsword Skeleton": 5.0},
 	},
-	# Greed: horizontal pressure — skeleton walls + bat packs; werebears as strongs.
+	# Greed: skeleton walls + bat packs; archers replace werebears (slightly rarer), leftover → bats.
 	{
 		"common": {
-			"Skeleton": 55.0, "Bat": 40.0,
+			"Skeleton": 55.0, "Bat": 41.0,
+			"Skeleton Archer": 4.0,
 		},
-		"strong": {"Werebear": 5.0},
+		"strong": {},
 	},
 	# Heresy (Wrath pool)
 	{
@@ -123,8 +124,8 @@ const PROFILES := [
 @export_range(1, 1000, 1) var global_max_enemies := 300
 @export_range(1, 80, 1) var spawn_batch_start := 18
 @export_range(1, 80, 1) var spawn_batch_end := 40
-@export_range(0.1, 10.0, 0.1) var spawn_interval_start := 0.35
-@export_range(0.1, 10.0, 0.1) var spawn_interval_end := 0.12
+@export_range(0.05, 10.0, 0.01) var spawn_interval_start := 0.35
+@export_range(0.05, 10.0, 0.01) var spawn_interval_end := 0.12
 @export_range(16.0, 256.0, 1.0) var spawn_ring_margin := 50.0
 @export_range(16.0, 256.0, 1.0) var spawn_ring_depth := 100.0
 @export_range(16, 128, 1) var spawn_ring_attempts := 96
@@ -148,6 +149,8 @@ const PROFILES := [
 @export_range(0.05, 10.0, 0.05) var enemy_health_multiplier := 1.0
 ## Optional per-type health scale on top of enemy_health_multiplier. Keys match ENEMIES ids.
 @export var enemy_health_by_type: Dictionary = {}
+## Optional per-type speed scale; when set, replaces enemy_speed_multiplier for that id.
+@export var enemy_speed_by_type: Dictionary = {}
 ## Difficulty increases at 30%, 60%, and 90% of kill target (or level duration).
 @export_range(0.05, 1.0, 0.05) var difficulty_step := 0.3
 @export_range(1.0, 3.0, 0.1) var strong_chance_multiplier := 1.5
@@ -526,13 +529,16 @@ func _spawn_enemy(id: String, at: Vector2) -> bool:
 	if health_mult != 1.0 and "max_health" in enemy:
 		enemy.max_health = enemy.max_health * health_mult
 		enemy.current_health = enemy.max_health
-	if enemy_speed_multiplier != 1.0:
+	var speed_mult := enemy_speed_multiplier
+	if enemy_speed_by_type.has(id):
+		speed_mult = float(enemy_speed_by_type[id])
+	if speed_mult != 1.0:
 		if "movement_speed" in enemy:
-			enemy.movement_speed = enemy.movement_speed * enemy_speed_multiplier
+			enemy.movement_speed = enemy.movement_speed * speed_mult
 		# Keep charged moves in sync with the playtest speed scale.
 		for prop in ["pounce_speed", "rush_speed"]:
 			if prop in enemy:
-				enemy.set(prop, float(enemy.get(prop)) * enemy_speed_multiplier)
+				enemy.set(prop, float(enemy.get(prop)) * speed_mult)
 	var instance := enemy.get_instance_id()
 	_living[instance] = enemy
 	enemy.died.connect(_on_enemy_died.bind(instance), CONNECT_ONE_SHOT)

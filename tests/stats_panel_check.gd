@@ -29,7 +29,7 @@ func check() -> void:
 	assert(leveling != null)
 	leveling.grant("strength")
 	leveling.grant("quickHands")
-	leveling.grant("slash")
+	leveling.grant("freeze")
 
 	panel._open_panel()
 	assert(panel.is_open())
