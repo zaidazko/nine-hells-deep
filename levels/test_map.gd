@@ -87,7 +87,7 @@ func _ready() -> void:
 	if showcase:
 		_start_showcase_fight.call_deferred()
 	else:
-		progression.start.call_deferred($Player)
+		_start_level.call_deferred(progression)
 
 	var trigger := get_node_or_null("BossTrigger") as Area2D
 	if trigger != null:
