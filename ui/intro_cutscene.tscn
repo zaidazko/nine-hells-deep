@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/intro_cutscene.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://dy3kteg7x6748" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/hud_candidates/tiny5/Tiny5.ttf" id="2_font"]
 [ext_resource type="SpriteFrames" path="res://player/player_frames.tres" id="3_frames"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fx/shadow.png" id="4_shadow"]
 

@@ -251,7 +251,7 @@ func _rebuild_cards() -> void:
 func _stamp(card: Button, text: String) -> void:
 	card.set_meta("unavailable", true)
 	card.modulate = Color(0.35, 0.35, 0.4)
-	var stamp := makeLabel(text, DENY_COLOR, 8 if text.length() > 4 else 16)
+	var stamp := makeCardLabel(text, DENY_COLOR, 8 if text.length() > 4 else 16)
 	stamp.name = "Stamp"
 	stamp.remove_theme_constant_override("outline_size")
 	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

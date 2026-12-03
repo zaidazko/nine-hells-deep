@@ -20,8 +20,7 @@ from the bundled files, not a similarly named font or a newer upstream release.
 | Pixelify Sans bitmap | 10 px bake | 10, 20, 30, 40 | The bundled regular TTF has irregular outline coordinates, not an exact practical pixel grid. The 574-glyph bitmap freezes a 10px rasterization. |
 
 Pixelify's source TTF remains unchanged and licensed alongside the generated
-`hud_candidates/pixelifysans/pixelify_10.fnt` and `.png`. It is no longer used
-directly in the runtime font selector. Bake it again with:
+`hud_candidates/pixelifysans/pixelify_10.fnt` and `.png`. The offline preview uses the bitmap. Bake it again with:
 
 ```powershell
 & 'C:/Users/Basem/Downloads/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script res://tools/bake_pixelify_font.gd
@@ -34,27 +33,21 @@ is consequently `skip`. Do not enable mipmaps or filtering on those atlases.
 ## Applying fonts
 
 `ui/pixel_fonts.gd` is the shared grid policy. Sizes snap to the nearest positive
-native multiple; halfway cases round up. `autoload/ui_fonts.gd` applies the
-selected font and the corresponding size together. The original design size is
-stored on each control, so repeated font switching cannot accumulate size drift.
+native multiple. The game uses Tiny5 at its native 8px grid.
 
 For code-built text, call `UiFonts.apply_text_font(control, design_size)`. For
-an entire selectable-font menu, call `UiFonts.register_themed_root(root)` after
+an entire menu, call `UiFonts.register_themed_root(root)` after
 building its children. Newly added dynamic text should use the helper as well.
 It covers Label, Button (including OptionButton popups), LineEdit/SpinBox,
 TextEdit and RichTextLabel base styles. If adding RichTextLabel BBCode with
 explicit font sizes, use native multiples there too. Do not simulate italic or
 bold by transforming a pixel font; provide a separately checked pixel face.
 
-The project default and shared menu theme supply the selected menu font. Shop
-conversation/exit prompts use their own Tiny5 theme at 8px; shop ability cards
-still follow the menu font selection. Fixed HUD/boss counters use the 6px bitmap.
+The project default, HUD, boss bars and shop use Tiny5.
 
 TrueType imports disable antialiasing, auto-hinting, hinting, subpixel positioning,
 MSDF and mipmaps, with oversampling 1.0. Fractional glyph advance remainders and
-system-font fallback are disabled. The runtime repeats these settings only for
-dynamic fonts: changing rasterizer properties on a bitmap FontFile can clear its
-irreplaceable glyph cache.
+system-font fallback are disabled.
 
 Control snapping and 2D transform snapping align layout and motion to viewport
 pixels; custom button-shadow drawing rounds its origin explicitly. Text-bearing
@@ -64,15 +57,13 @@ Damage-number positions are rounded, and sold stamps are no longer rotated.
 
 ## Verification and trade-offs
 
-`tests/pixel_fonts_check.gd` checks all four menu fonts, switches fonts on live
-menus, verifies every ability description/rank in shop and level-up cards, checks
+`tests/pixel_fonts_check.gd` checks Tiny5 on live menus, verifies every ability description/rank in shop and level-up cards, checks
 all shop dialogue, HUD, boss/damage text, controls/intro, stats, pause and menu
 layouts, and rejects invalid font sizes or inherited text transforms. With a
 rendering display it also compares native/2x sample rasters byte-for-byte against
 nearest scaling, checks glyph alpha is binary, captures screens, and exercises
 448x252, 896x504, 1000x700 and 1344x756 windows. Append `-- --fullscreen` to test
 fullscreen and restoration to windowed mode. Captures go to `.godot/font_checks/`.
-Tests change font choices in memory without saving user preferences.
 
 Verified with the installed Godot 4.7.2 on Direct3D 12 / Forward+ and OpenGL
 Compatibility. The main-menu, shopkeeper, stats-panel and roll-HUD regression

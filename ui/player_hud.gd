@@ -8,7 +8,6 @@ const SLOT_ROW_GAP := 2
 const SLOT_LABEL_GAP := 3
 const SLOT_STACK_LEFT := 4.0
 const SLOT_STACK_BOTTOM := 6.0
-const TINY_FONT := preload("res://assets/fonts/tiny/tiny_3x5.fnt")
 const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
 ## Red bars occupy the six cells after the outline in the sheet's first row.
 const HEALTH_STAGE_RATIOS := [1.0, 0.8, 0.6, 0.5, 0.3, 0.0]
@@ -76,7 +75,7 @@ func hide_wave_message() -> void:
 
 ## Shows a center-screen banner; it stays up when duration is 0.
 func show_message(text: String, duration: float = 0.0) -> void:
-	_apply_select_font(wave_message)
+	UiFonts.apply_text_font(wave_message, 8)
 	wave_message.text = text
 	wave_message.show()
 	if duration > 0.0:
@@ -85,9 +84,9 @@ func show_message(text: String, duration: float = 0.0) -> void:
 				wave_message.hide())
 
 
-## End-of-round prompt in the player's selected UI font.
+## End-of-round prompt in the game font.
 func show_advance_prompt(seconds_left: int, portal_prompt: String, leveling_paused: bool = false) -> void:
-	_apply_select_font(wave_message)
+	UiFonts.apply_text_font(wave_message, 8)
 	var lines := PackedStringArray()
 	if not portal_prompt.is_empty():
 		lines.append(portal_prompt)
@@ -95,16 +94,6 @@ func show_advance_prompt(seconds_left: int, portal_prompt: String, leveling_paus
 		lines.append("XP timer paused" if leveling_paused else "XP Disappearing in %d" % seconds_left)
 	wave_message.text = "\n".join(lines)
 	wave_message.visible = not lines.is_empty()
-
-
-func _apply_select_font(label: Label) -> void:
-	var fonts := get_node_or_null("/root/UiFonts")
-	if fonts == null or label == null:
-		return
-	if fonts.has_method("current_font"):
-		label.add_theme_font_override("font", fonts.current_font())
-	if fonts.has_method("size_for"):
-		label.add_theme_font_size_override("font_size", int(fonts.size_for("section")))
 
 
 func hide_wave_counters() -> void:
@@ -124,10 +113,7 @@ func _ready() -> void:
 		UI_SHADOWS.add_texture(image)
 	for label: Label in [health_label, level_label, $CoinLabel]:
 		UI_SHADOWS.apply_text(label)
-	_apply_select_font(wave_message)
-	var fonts := get_node_or_null("/root/UiFonts")
-	if fonts != null and fonts.has_signal("font_changed"):
-		fonts.font_changed.connect(func(_font): _apply_select_font(wave_message))
+	UiFonts.apply_text_font(wave_message, 8)
 	_player = get_parent()
 	_player.connect("health_changed", _on_health_changed)
 	_player.connect("died", _on_player_died)
@@ -184,8 +170,7 @@ func _build_activation_banner() -> void:
 	_activation_label.offset_bottom = -24.0
 	_activation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_activation_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_activation_label.add_theme_font_override("font", TINY_FONT)
-	_activation_label.add_theme_font_size_override("font_size", 6)
+	UiFonts.apply_text_font(_activation_label, 8)
 	_activation_label.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
 	_activation_label.add_theme_constant_override("shadow_offset_x", 1)
 	_activation_label.add_theme_constant_override("shadow_offset_y", 1)
@@ -424,8 +409,7 @@ func _build_ability_slot(slot_name: String) -> Control:
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status.position = Vector2.ZERO
 	status.size = Vector2(SLOT_SIZE, SLOT_SIZE)
-	status.add_theme_font_override("font", TINY_FONT)
-	status.add_theme_font_size_override("font_size", 5)
+	UiFonts.apply_text_font(status, 8)
 	status.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
 	status.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
 	well.add_child(status)
@@ -435,8 +419,7 @@ func _build_ability_slot(slot_name: String) -> Control:
 	ability_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ability_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ability_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ability_name.add_theme_font_override("font", TINY_FONT)
-	ability_name.add_theme_font_size_override("font_size", 6)
+	UiFonts.apply_text_font(ability_name, 8)
 	ability_name.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
 	ability_name.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
 	slot.add_child(ability_name)
@@ -446,8 +429,7 @@ func _build_ability_slot(slot_name: String) -> Control:
 	key.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	key.add_theme_font_override("font", TINY_FONT)
-	key.add_theme_font_size_override("font_size", 6)
+	UiFonts.apply_text_font(key, 8)
 	key.add_theme_color_override("font_color", Color(0.373, 0.816, 0.91))
 	key.add_theme_color_override("font_shadow_color", Color(0.05, 0.02, 0.02, 1))
 	key.text = "RMB"

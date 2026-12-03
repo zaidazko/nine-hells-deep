@@ -1,10 +1,10 @@
 extends Node
 
-## Uniform grid over living enemies so flocking queries stay O(neighbors), not O(n²).
-## Cell size should stay >= the largest separation radius that queries this grid.
-const CELL_SIZE: float = 32.0
+## Snapshot living enemy positions once per physics tick for flocking queries.
+const CELL_SIZE := 16.0
 
 var _cells: Dictionary = {}
+var _positions: Dictionary[Node2D, Vector2] = {}
 var _built_physics_frame: int = -1
 
 
@@ -13,21 +13,20 @@ func separation_force(self_node: Node2D, radius: float, strength: float) -> Vect
 		return Vector2.ZERO
 
 	_ensure_built()
-	var origin := self_node.global_position
-	var origin_cell := _cell_of(origin)
-	var cell_radius := ceili(radius / CELL_SIZE)
+	var origin: Vector2 = _positions.get(self_node, self_node.global_position)
+	var extent := Vector2(radius, radius)
+	var first := _cell_of(origin - extent)
+	var last := _cell_of(origin + extent)
 	var radius_sq := radius * radius
 	var push := Vector2.ZERO
 
-	for cell_x in range(origin_cell.x - cell_radius, origin_cell.x + cell_radius + 1):
-		for cell_y in range(origin_cell.y - cell_radius, origin_cell.y + cell_radius + 1):
+	for cell_x in range(first.x, last.x + 1):
+		for cell_y in range(first.y, last.y + 1):
 			var bucket: Variant = _cells.get(Vector2i(cell_x, cell_y))
 			if bucket == null:
 				continue
-			for other: Node2D in bucket:
-				if other == self_node or not is_instance_valid(other):
-					continue
-				var away := origin - other.global_position
+			for position: Vector2 in bucket:
+				var away := origin - position
 				var dist_sq := away.length_squared()
 				if dist_sq >= radius_sq or dist_sq < 0.0001:
 					continue
@@ -43,6 +42,7 @@ func _ensure_built() -> void:
 		return
 	_built_physics_frame = frame
 	_cells.clear()
+	_positions.clear()
 
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not enemy is Node2D:
@@ -50,10 +50,12 @@ func _ensure_built() -> void:
 		var node := enemy as Node2D
 		if not is_instance_valid(node):
 			continue
-		var cell := _cell_of(node.global_position)
+		var position := node.global_position
+		_positions[node] = position
+		var cell := _cell_of(position)
 		if not _cells.has(cell):
 			_cells[cell] = []
-		_cells[cell].append(node)
+		_cells[cell].append(position)
 
 
 func _cell_of(pos: Vector2) -> Vector2i:

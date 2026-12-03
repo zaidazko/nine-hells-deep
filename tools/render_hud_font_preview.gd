@@ -2,9 +2,9 @@ extends SceneTree
 
 ## Run with a rendering display driver, not --headless. Does not change the HUD.
 const OPTIONS := [
-	["01  SILKSCREEN", "silkscreen"],
-	["02  PIXELIFY SANS", "pixelify_sans"],
-	["03  TINY5", "tiny5"],
+	["01  SILKSCREEN", preload("res://assets/fonts/hud_candidates/silkscreen/Silkscreen-Regular.ttf")],
+	["02  PIXELIFY SANS", preload("res://assets/fonts/hud_candidates/pixelifysans/pixelify_10.fnt")],
+	["03  TINY5", preload("res://assets/fonts/hud_candidates/tiny5/Tiny5.ttf")],
 ]
 const POLICY := preload("res://ui/pixel_fonts.gd")
 const CAPTION_FONT := preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
@@ -26,7 +26,7 @@ func _render() -> void:
 	background.color = Color("111015")
 	viewport.add_child(background)
 	for i in OPTIONS.size():
-		var font: Font = root.get_node("UiFonts")._fonts[OPTIONS[i][1]]
+		var font: Font = OPTIONS[i][1]
 		var native := POLICY.native_size(font)
 		var y := 8 + i * 80
 		var panel := ColorRect.new()

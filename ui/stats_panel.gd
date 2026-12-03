@@ -49,7 +49,6 @@ func _ready() -> void:
 	add_to_group("stats_panel")
 	visible = false
 	_build()
-	UiFonts.font_changed.connect(_on_ui_font_changed)
 
 
 func bind(leveling: Node, player: Node) -> void:
@@ -323,13 +322,6 @@ func _label(text: String, color: Color, role: String) -> Label:
 func _apply_label_font(label: Label) -> void:
 	var role := str(label.get_meta("ui_font_role", "body"))
 	UiFonts.apply_text_font(label, UiFonts.size_for(role))
-
-
-func _on_ui_font_changed(_font: Font) -> void:
-	if _root == null:
-		return
-	for label in _root.find_children("*", "Label", true, false):
-		_apply_label_font(label as Label)
 
 
 func _refresh() -> void:

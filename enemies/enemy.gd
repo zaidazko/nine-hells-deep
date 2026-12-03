@@ -61,6 +61,10 @@ func _ready() -> void:
 	add_to_group("enemies")
 	current_health = max_health
 	_player = get_tree().get_first_node_in_group("player") as Node2D
+	# A second slide lets common mobs turn along an obstacle. More retries
+	# are expensive when the next body in a packed crowd blocks that slide too.
+	if flocking_enabled and not exclude_from_recycle:
+		max_slides = mini(max_slides, 2)
 	_init_flocking()
 
 

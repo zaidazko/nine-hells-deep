@@ -1,10 +1,7 @@
 # HUD font candidates
 
-UI menus, ability cards, and the Tab stats sheet use the live font selected by
-`UiFonts` (`autoload/ui_fonts.gd`). Press **F7** for the in-game picker, **F8**
-to cycle, or use **Options → UI FONT**. The choice is saved in `user://settings.cfg`.
-Shop conversation and exit prompts use a separate Tiny5 theme. Shop cards follow
-the menu selection. The main gameplay HUD uses the native 6px bitmap font.
+The game uses Tiny5 for menus, cards, dialogue and gameplay text. The other
+faces remain available for the offline font comparison tool.
 See [the font policy](../README.md) for grid sizes, imports and regression checks.
 
 | Choice | Font file | Official source |

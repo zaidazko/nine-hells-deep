@@ -31,7 +31,7 @@ const LEVELING := preload("res://levels/leveling.gd")
 const LEVEL_UP_UI := preload("res://ui/level_up_ui.gd")
 const KNIVES := preload("res://abilities/orbiting_knives.gd")
 const HALF_SIZE := 1600
-const UI_THEME := preload("res://assets/fonts/press_start_2p/menu_theme.tres")
+const UI_THEME := preload("res://assets/fonts/hud_candidates/tiny5/tiny5_ui_theme.tres")
 ## Match wave_controller / stage builds so lab foes aren't 5x main-game speed.
 const ENEMY_SPEED_MULTIPLIER := 0.2
 

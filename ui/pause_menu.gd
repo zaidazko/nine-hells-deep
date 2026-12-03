@@ -15,7 +15,6 @@ const MUSIC_DUCK_LINEAR := 0.18
 @onready var music_slider: HSlider = $Center/Content/OptionsPanel/MusicSlider
 @onready var sfx_slider: HSlider = $Center/Content/OptionsPanel/SfxSlider
 @onready var projectile_opacity_slider: HSlider = $Center/Content/OptionsPanel/ProjectileOpacitySlider
-@onready var font_selector: OptionButton = $Center/Content/OptionsPanel/FontSelector
 @onready var god_mode_button: Button = $Center/Content/OptionsPanel/GodModeButton
 @onready var back_button: Button = $Center/Content/OptionsPanel/BackButton
 
@@ -28,14 +27,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("pause_menu")
 	UiFonts.register_themed_root($Center)
-	UiFonts.font_changed.connect(_on_ui_font_changed)
-	_populate_font_selector()
 	_load_volumes()
 	_refresh_god_mode_button()
 	music_slider.value_changed.connect(_set_bus_volume.bind("music"))
 	sfx_slider.value_changed.connect(_set_bus_volume.bind("sfx"))
 	projectile_opacity_slider.value_changed.connect(_set_projectile_opacity)
-	font_selector.item_selected.connect(_on_font_selected)
 
 	resume_button.pressed.connect(_resume_game)
 	restart_button.pressed.connect(_restart_game)
@@ -46,25 +42,9 @@ func _ready() -> void:
 
 	for control: Control in [
 		resume_button, restart_button, options_button, main_menu_button,
-		music_slider, sfx_slider, projectile_opacity_slider, font_selector, god_mode_button, back_button,
+		music_slider, sfx_slider, projectile_opacity_slider, god_mode_button, back_button,
 	]:
 		control.mouse_entered.connect(control.grab_focus)
-
-
-func _populate_font_selector() -> void:
-	font_selector.clear()
-	for name in UiFonts.option_names():
-		font_selector.add_item(name)
-	font_selector.select(UiFonts.selected_index())
-
-
-func _on_font_selected(index: int) -> void:
-	UiFonts.select_by_index(index)
-
-
-func _on_ui_font_changed(_font: Font) -> void:
-	if font_selector.selected != UiFonts.selected_index():
-		font_selector.select(UiFonts.selected_index())
 
 
 func _unhandled_input(event: InputEvent) -> void:

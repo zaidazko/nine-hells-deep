@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="FontFile" uid="uid://dy3kteg7x6748" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/hud_candidates/tiny5/Tiny5.ttf" id="1_font"]
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="2_script"]
 
 [sub_resource type="Theme" id="Theme_menu"]

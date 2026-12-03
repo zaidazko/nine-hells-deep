@@ -3,6 +3,7 @@ extends CanvasLayer
 # the pick-one-of-three upgrade screen, built in code
 
 const UI_SHADOWS := preload("res://ui/ui_shadows.gd")
+const CARD_FONT := preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
 const inputDelay = 0.35
 ## Tall enough for Press Start at native 8px with multi-line combined commons.
 const cardSize := Vector2(120, 168)
@@ -50,16 +51,6 @@ func _ready()->void:
 	layer=105
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	buildMenu()
-	UiFonts.font_changed.connect(_on_ui_font_changed)
-
-
-func _font() -> Font:
-	return UiFonts.current_font()
-
-
-func _on_ui_font_changed(_font: Font) -> void:
-	if menu != null:
-		UiFonts.apply_font_overrides(menu)
 
 
 func bind(newLeveling:Node) -> void:
@@ -177,7 +168,7 @@ func _build_confirmation(parent: Control) -> void:
 func _styleConfirmButton(button: Button, border: Color) -> void:
 	var normal := makeCardStyle(border)
 	var hover := makeCardStyle(border.lerp(Color.WHITE, 0.45))
-	UiFonts.apply_text_font(button, 8, _font())
+	UiFonts.apply_text_font(button, 8)
 	button.add_theme_stylebox_override("normal", normal)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("pressed", hover)
@@ -217,6 +208,7 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 	var card_rarity: String = str(choice.get("card_rarity", choice.rarity))
 	var rarityColor:Color = rarityColors.get(card_rarity, rarityColors.get(choice.rarity, rarityColors.common))
 	var slot := Control.new()
+	slot.add_to_group("ability_card_slots")
 	slot.custom_minimum_size = dimensions
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -256,19 +248,23 @@ func makeCard(choice:Dictionary, index: int, dimensions: Vector2 = cardSize) -> 
 	column.add_child(makeIcon(choice.icon))
 
 	var tag_text := str(choice.get("tag", String(choice.rarity).to_upper()))
-	var tag := makeLabel(tag_text, rarityColor, 8)
+	var tag := makeCardLabel(tag_text, rarityColor, 8)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(tag)
 
 	column.add_child(makePips(choice.level, choice.maxLevel, rarityColor))
 
-	var description := makeLabel(choice.text, textColor, 8)
+	var description := makeCardLabel(choice.text, textColor, 8)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	description.custom_minimum_size.x = dimensions.x - 16
-	column.add_child(description)
+	var description_margin := MarginContainer.new()
+	description_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	description_margin.add_theme_constant_override("margin_top", 5)
+	column.add_child(description_margin)
+	description_margin.add_child(description)
 	if choice.has("price_text"):
-		var price_label := makeLabel(choice.price_text, choice.get("price_color", Color(1, 0.85, 0.5)), 8)
+		var price_label := makeCardLabel(choice.price_text, choice.get("price_color", Color(1, 0.85, 0.5)), 8)
 		price_label.name = "PriceLabel"
 		price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(price_label)
@@ -316,7 +312,7 @@ func makeBanner(text:String, color:Color) -> Control:
 	style.set_content_margin(SIDE_RIGHT, 0)
 	style.set_corner_radius_all(1)
 	banner.add_theme_stylebox_override("panel", style)
-	var label := makeLabel(text.to_upper(), wellBackground, 8)
+	var label := makeCardLabel(text.to_upper(), wellBackground, 8)
 	label.remove_theme_constant_override("outline_size")
 	# Dark lettering on bright banners needs a lighter shadow to stay crisp.
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.3))
@@ -526,12 +522,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func makeCardLabel(text: String, color: Color, size: int = 8) -> Label:
+	var label := makeLabel(text, color, size)
+	label.add_theme_font_override("font", CARD_FONT)
+	return label
+
+
 func makeLabel(text:String, color: Color, size:int=8)->Label:
 	var label := Label.new()
 	UI_SHADOWS.apply_text(label)
 	label.text=text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiFonts.apply_text_font(label, size, _font())
+	UiFonts.apply_text_font(label, size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color",Color(0.05, 0.02,0.02))
 	label.add_theme_constant_override("outline_size", 2)

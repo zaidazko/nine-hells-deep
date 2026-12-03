@@ -46,7 +46,7 @@ enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
 [gui]
 
 fonts/dynamic_fonts/use_oversampling=false
-theme/custom="res://assets/fonts/press_start_2p/menu_theme.tres"
+theme/custom="res://assets/fonts/hud_candidates/tiny5/tiny5_ui_theme.tres"
 
 [input]
 

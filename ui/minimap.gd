@@ -1,6 +1,6 @@
 extends Control
 
-# Terrain is rasterized once; only the player marker updates during gameplay.
+# Terrain is rasterized once and the markers are drawn over it.
 const RESOLUTION := 32
 const FLOOR_COLOR := Color.TRANSPARENT
 const WALL_COLOR := Color("77717c")
@@ -10,9 +10,13 @@ var world_bounds := Rect2()
 var map_rect := Rect2()
 var terrain: ImageTexture
 var player: Node2D
+var portal: Node2D
+var _map: Node2D
 
 
 func setup(map: Node2D, tracked_player: Node2D, bounds: Rect2) -> void:
+	_map = map
+	portal = null
 	player = tracked_player
 	world_bounds = bounds
 	if bounds.size.x <= 0 or bounds.size.y <= 0:
@@ -66,8 +70,11 @@ func setup(map: Node2D, tracked_player: Node2D, bounds: Rect2) -> void:
 
 
 func player_map_position() -> Vector2:
-	var map := player.get_tree().current_scene as Node2D
-	var point := map.to_local(player.global_position)
+	return _marker_position(player)
+
+
+func _marker_position(target: Node2D) -> Vector2:
+	var point := _map.to_local(target.global_position)
 	var normalized := ((point - world_bounds.position) / world_bounds.size).clamp(Vector2.ZERO, Vector2.ONE)
 	var inset := Vector2(minf(1.0, map_rect.size.x * 0.5), minf(1.0, map_rect.size.y * 0.5))
 	return (map_rect.position + normalized * map_rect.size).clamp(map_rect.position + inset, map_rect.end - inset)
@@ -88,7 +95,15 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(map_rect.position.x - 1, map_rect.end.y), Vector2(map_rect.size.x + 2, 1)), border)
 	draw_rect(Rect2(map_rect.position - Vector2(1, 0), Vector2(1, map_rect.size.y)), border)
 	draw_rect(Rect2(Vector2(map_rect.end.x, map_rect.position.y), Vector2(1, map_rect.size.y)), border)
-	if is_instance_valid(player):
-		var marker := player_map_position().round()
+	var has_player := is_instance_valid(player)
+	var marker := Vector2.ZERO
+	if has_player:
+		marker = player_map_position().round()
 		draw_rect(Rect2(marker - Vector2.ONE, Vector2(3, 3)), Color.BLACK)
+	if is_instance_valid(portal):
+		var center := _marker_position(portal).round().clamp(map_rect.position + Vector2.ONE, map_rect.end - Vector2(2, 2))
+		# Four bright pixels leave the player dot visible when the markers overlap.
+		for direction: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			draw_rect(Rect2(center + direction, Vector2.ONE), Color("53ef72"))
+	if has_player:
 		draw_rect(Rect2(marker, Vector2.ONE), Color("fff29a"))

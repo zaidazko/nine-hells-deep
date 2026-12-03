@@ -452,6 +452,7 @@ func _spawn_exit_portal() -> void:
 	_portal.position = to_local(position_on_ground.round())
 	_portal.landed.connect(func() -> void: $Player._shake_camera(5.0, 7, 0.03, 0.08))
 	add_child(_portal)
+	_hud.get_node("Minimap").portal = _portal
 
 
 func _player_feet() -> Vector2:

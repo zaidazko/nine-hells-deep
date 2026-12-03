@@ -27,6 +27,10 @@ func check() -> void:
 		assert(minimap.map_rect.has_point(minimap.player_map_position()))
 		player.position = minimap.world_bounds.end
 		assert(minimap.map_rect.has_point(minimap.player_map_position()))
+		assert(minimap.portal == null)
+		map._spawn_exit_portal()
+		assert(minimap.portal == map.get_node("ExitPortal"))
+		assert(minimap.map_rect.has_point(minimap._marker_position(minimap.portal)))
 		var image: Image = minimap.terrain.get_image()
 		assert(maxi(image.get_width(), image.get_height()) == 32)
 		assert(minimap.position.y > map.get_node("Player/PlayerHUD/WaveCounters").position.y)

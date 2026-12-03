@@ -30,7 +30,6 @@ var dev_tools_panel: VBoxContainer
 var music_slider: HSlider
 var sfx_slider: HSlider
 var projectile_opacity_slider: HSlider
-var font_selector: OptionButton
 var god_mode_button: Button
 var options_back_button: Button
 var _launching := false
@@ -43,9 +42,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	UiFonts.register_themed_root(self)
-	UiFonts.font_changed.connect(_on_ui_font_changed)
+	$UI/Content/Title.add_theme_font_override("font", preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf"))
 	_refresh_stage_card_layout()
-	_populate_font_selector()
 	_select_stage(clampi(RunState.stage_index, 0, RunState.STAGE_NAMES.size() - 1))
 	_refresh_mode_button()
 	_refresh_god_mode_button()
@@ -54,7 +52,6 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_set_bus_volume.bind("music"))
 	sfx_slider.value_changed.connect(_set_bus_volume.bind("sfx"))
 	projectile_opacity_slider.value_changed.connect(_set_projectile_opacity)
-	font_selector.item_selected.connect(_on_font_selected)
 	start_button.pressed.connect(_open_run_setup)
 	options_button.pressed.connect(_open_options)
 	quit_button.pressed.connect(get_tree().quit)
@@ -169,10 +166,6 @@ func _build_ui() -> void:
 	sfx_slider = _add_slider(options_panel)
 	_add_label(options_panel, "SHOT OPACITY")
 	projectile_opacity_slider = _add_slider(options_panel)
-	_add_label(options_panel, "UI FONT")
-	font_selector = OptionButton.new()
-	font_selector.custom_minimum_size = Vector2(140, 22)
-	options_panel.add_child(font_selector)
 	god_mode_button = Button.new()
 	god_mode_button.name = "GodModeButton"
 	god_mode_button.text = "GOD MODE: OFF"
@@ -326,7 +319,7 @@ func _add_slider(parent: Control) -> HSlider:
 func _focusable_controls() -> Array[Control]:
 	var list: Array[Control] = [
 		start_button, options_button, quit_button,
-		music_slider, sfx_slider, projectile_opacity_slider, font_selector, god_mode_button, options_back_button,
+		music_slider, sfx_slider, projectile_opacity_slider, god_mode_button, options_back_button,
 		mode_button, begin_run_button, setup_back_button, load_map_button,
 	]
 	list.append_array(stage_buttons)
@@ -418,23 +411,6 @@ func _refresh_mode_button() -> void:
 	else:
 		_select_stage(selected_stage)
 	_wire_stage_focus()
-
-
-func _populate_font_selector() -> void:
-	font_selector.clear()
-	for name in UiFonts.option_names():
-		font_selector.add_item(name)
-	font_selector.select(UiFonts.selected_index())
-
-
-func _on_font_selected(index: int) -> void:
-	UiFonts.select_by_index(index)
-
-
-func _on_ui_font_changed(_font: Font) -> void:
-	_refresh_stage_card_layout()
-	if font_selector.selected != UiFonts.selected_index():
-		font_selector.select(UiFonts.selected_index())
 
 
 func _refresh_stage_card_layout() -> void:

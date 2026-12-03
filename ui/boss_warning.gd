@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Full-screen red alarm + "BOSS INCOMING" before every boss fight.
 
 const WARNING_PATH := "res://assets/audio/sfx/bossWarning.mp3"
-const FONT_PATH := "res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf"
+const FONT_PATH := "res://assets/fonts/hud_candidates/tiny5/Tiny5.ttf"
 ## Quiet freeze before the alarm starts.
 const FREEZE_BEAT := 1.75
 ## How long the red flash + banner + warning SFX stay up.
@@ -55,7 +55,7 @@ func _build_overlay() -> void:
 	var font := load(FONT_PATH) as Font
 	if font != null:
 		_label.add_theme_font_override("font", font)
-	_label.add_theme_font_size_override("font_size", 22)
+	_label.add_theme_font_size_override("font_size", 24)
 	_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.82, 1.0))
 	_label.add_theme_color_override("font_shadow_color", Color(0.35, 0.0, 0.0, 1.0))
 	_label.add_theme_constant_override("shadow_offset_x", 2)

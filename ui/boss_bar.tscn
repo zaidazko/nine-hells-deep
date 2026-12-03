@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/boss_bar.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/tiny/tiny_3x5.fnt" id="2_tiny"]
+[ext_resource type="FontFile" path="res://assets/fonts/hud_candidates/tiny5/Tiny5.ttf" id="2_tiny"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
 bg_color = Color(0.08, 0.07, 0.11, 0.9)
@@ -41,7 +41,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.65, 0.85, 1.0, 1)
 theme_override_colors/font_shadow_color = Color(0.02, 0.04, 0.1, 1)
 theme_override_fonts/font = ExtResource("2_tiny")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 8
 text = "SHIELD"
 horizontal_alignment = 1
 
@@ -97,7 +97,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.85, 0.8, 1)
 theme_override_colors/font_shadow_color = Color(0.05, 0.02, 0.02, 1)
 theme_override_fonts/font = ExtResource("2_tiny")
-theme_override_font_sizes/font_size = 6
+theme_override_font_sizes/font_size = 8
 text = "BLACK KNIGHT"
 horizontal_alignment = 1
 
