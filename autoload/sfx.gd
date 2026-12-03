@@ -24,6 +24,7 @@ const sounds := {
     "blackKnightSlam": {"volumeDb": 0.0, "pitchJitter": 0.03, "maxVoices": 2},
     "bossWarning": {"volumeDb": 0.0, "pitchJitter": 0.0, "maxVoices": 1},
     "parry": {"volumeDb": 0.0, "pitchJitter": 0.02, "maxVoices": 2},
+    "voidCrack": {"volumeDb": 0.0, "pitchJitter": 0.0, "maxVoices": 1},
 }
 
 var takesByName:={}
