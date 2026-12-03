@@ -1,9 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://ui/intro_cutscene.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://dy3kteg7x6748" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="2_font"]
 [ext_resource type="SpriteFrames" path="res://player/player_frames.tres" id="3_frames"]
 [ext_resource type="Texture2D" path="res://assets/sprites/fx/shadow.png" id="4_shadow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cutscenes/purgatory_bg.png" id="5_bg"]
+[ext_resource type="SpriteFrames" path="res://enemies/necromancer_frames.tres" id="6_guide"]
+[ext_resource type="SpriteFrames" path="res://player/eyeball_frames.tres" id="7_eye"]
 
 [sub_resource type="Theme" id="Theme_cutscene"]
 default_font = ExtResource("2_font")
@@ -20,6 +23,37 @@ grow_vertical = 2
 mouse_filter = 0
 theme = SubResource("Theme_cutscene")
 script = ExtResource("1_script")
+
+[node name="Background" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("5_bg")
+centered = false
+
+[node name="GuideShadow" type="Sprite2D" parent="."]
+modulate = Color(0, 0, 0, 0)
+position = Vector2(296, 182)
+scale = Vector2(1.6, 1.2)
+texture = ExtResource("4_shadow")
+
+[node name="Guide" type="AnimatedSprite2D" parent="."]
+modulate = Color(1, 1, 1, 0)
+texture_filter = 1
+position = Vector2(296, 150)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("6_guide")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
+
+[node name="Eye" type="AnimatedSprite2D" parent="."]
+modulate = Color(1, 1, 1, 0)
+texture_filter = 1
+position = Vector2(276, 140)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("7_eye")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
 
 [node name="SoulShadow" type="Sprite2D" parent="."]
 position = Vector2(224, 182)
