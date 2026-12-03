@@ -114,14 +114,14 @@ func check() -> void:
 		expect(orb.position.x > 0 and orb.damage == 3.0, "Fireballs travel toward the target")
 		orb.queue_free()
 	knight._begin_attack(&"laser")
-	expect(knight._spells.size() == 8, "Laser attack spawns an 8-spoke ring")
+	expect(knight._spells.size() == 6, "Laser attack spawns a 6-spoke ring")
 	var beam = knight._spell
 	expect(is_instance_valid(beam) and not beam.active, "Laser warning appears before the beam fires")
 	var angles: Array[float] = []
 	for spell in knight._spells:
 		angles.append(spell.direction.angle())
 	angles.sort()
-	var step := TAU / 8.0
+	var step := TAU / 6.0
 	expect(is_equal_approx(angles[1] - angles[0], step) or is_equal_approx(absf(angles[1] - angles[0]), step), "Lasers are spaced evenly")
 	var direct_aim: Vector2 = beam.global_position.direction_to(arena.player.global_position + Vector2(0, 4))
 	expect(absf(beam.direction.angle_to(direct_aim)) < 0.05, "One spoke aims at the player")

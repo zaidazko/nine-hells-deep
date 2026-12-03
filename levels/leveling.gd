@@ -90,9 +90,9 @@ const upgrades := {
 		"values":[40.0,55.0,72.0,95.0,125.0],
 		"icon_color":"Purple", "icon_index":3,
 		"text":["tight slow aura","wider slow aura","wider slow aura","wide slow aura","huge slow aura"]},
-	"emergencyHeal":{"name":"Emergency Heal", "rarity":"rare", "values":[[5,55.0],[10,48.0],[15,40.0],[20,34.0],[25,28.0]],
+	"emergencyHeal":{"name":"Emergency Heal", "rarity":"rare", "values":[60.0,52.5,45.0,37.5,30.0],
 		"icon_color":"Green", "icon_index":1,
-		"text":["right click heal 5 hp, 55s cd","right click heal 10 hp, 48s cd","right click heal 15 hp, 40s cd","right click heal 20 hp, 34s cd","right click heal 25 hp, 28s cd"]},
+		"text":["right click heal 15% max HP, 60s cd","right click heal 15% max HP, 52.5s cd","right click heal 15% max HP, 45s cd","right click heal 15% max HP, 37.5s cd","right click heal 15% max HP, 30s cd"]},
 	"ashNova":{"name":"Ash Nova", "rarity":"rare", "passive":true,
 		"values":[[3.0,156.0,86.0],[4.0,192.0,86.0],[5.5,228.0,86.0],[7.0,264.0,86.0],[9.0,300.0,86.0]],
 		"icon_color":"Red", "icon_index":8,
@@ -546,8 +546,8 @@ func _apply_ranked(id: String, upgradeLevel: int) -> void:
 			xp_multiplier = 1.0 + float(value[0])
 			player.xp_magnet_multiplier = 1.0 + float(value[1])
 		"emergencyHeal":
-			player.emergency_heal_amount = value[0]
-			player.rare_cooldown = value[1]
+			player.emergency_heal_amount = player.EMERGENCY_HEAL_RATIO
+			player.rare_cooldown = float(value)
 			player.unlock_rare("emergencyHeal")
 		"ashNova":
 			player.set_ash_nova(float(value[0]), float(value[1]), float(value[2]))

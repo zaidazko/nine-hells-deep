@@ -5,7 +5,8 @@ const LASER := preload("res://enemies/knight_b_laser.gd")
 const FIREBALL := preload("res://projectiles/demon_orb.tscn")
 const ATTACKS := [&"earth", &"fire", &"laser"]
 const LASER_DURATION := 2.0
-const LASER_COUNT := 8
+const LASER_COUNT := 6
+const LASER_CENTER_ARRIVE := 20.0
 const FIREBALL_WAVES := 3
 const FIREBALLS_PER_WAVE := 5
 const FIREBALL_WAVE_DELAY := 0.14
@@ -18,6 +19,7 @@ var _next_attack := 0
 var _recovery := 1.0
 var _released := false
 var _laser_time := 0.0
+var _laser_approach := false
 var _spell: Node2D
 var _spells: Array[Node2D] = []
 var _wall_normal := Vector2.ZERO
@@ -44,6 +46,8 @@ func _physics_process(delta: float) -> void:
 		if _laser_time <= 0.0:
 			_clear_spell()
 			sprite.play()
+	elif _laser_approach:
+		_update_laser_approach()
 	elif _attack == &"":
 		_recovery = maxf(0.0, _recovery - delta)
 		var toward := global_position.direction_to(_player.global_position)
@@ -57,10 +61,14 @@ func _physics_process(delta: float) -> void:
 				velocity = toward * movement_speed
 			velocity = _slide_along_wall(velocity, _wall_normal)
 			if _recovery <= 0.0 and distance <= attack_range:
-				_begin_attack(ATTACKS[_next_attack])
+				var next: StringName = ATTACKS[_next_attack]
 				_next_attack = (_next_attack + 1) % ATTACKS.size()
+				if next == &"laser":
+					_begin_laser_approach()
+				else:
+					_begin_attack(next)
 				velocity = Vector2.ZERO
-		if _attack == &"":
+		if _attack == &"" and not _laser_approach:
 			sprite.play(&"walk" if velocity != Vector2.ZERO else &"idle")
 	move_and_slide()
 	_wall_normal = Vector2.ZERO
@@ -70,8 +78,48 @@ func _physics_process(delta: float) -> void:
 			_wall_normal = collision.get_normal()
 
 
+func _begin_laser_approach() -> void:
+	_laser_approach = true
+	_attack = &""
+	_released = false
+	_laser_time = 0.0
+	_clear_spell()
+
+
+func _update_laser_approach() -> void:
+	var center := _arena_center()
+	var to_center := center - global_position
+	var distance := to_center.length()
+	if distance <= LASER_CENTER_ARRIVE:
+		_laser_approach = false
+		_begin_attack(&"laser")
+		return
+	var dir := to_center / distance
+	if absf(dir.x) > 0.05:
+		sprite.flip_h = dir.x < 0.0
+	velocity = _slide_along_wall(dir * movement_speed, _wall_normal)
+	sprite.play(&"walk")
+
+
+func _arena_center() -> Vector2:
+	var parent := get_parent()
+	if parent != null:
+		var enclosure := parent.get_node_or_null("SpikeEnclosure")
+		if enclosure != null and enclosure.has_method("interior_rect"):
+			return enclosure.interior_rect().get_center()
+		if "arena_rect" in parent:
+			var rect: Rect2 = parent.get("arena_rect")
+			if rect.size != Vector2.ZERO:
+				return rect.get_center()
+	var cam := get_viewport().get_camera_2d()
+	if cam != null:
+		return cam.get_screen_center_position()
+	return global_position
+
+
 func _begin_attack(attack: StringName) -> void:
 	_fire_volley_id += 1
+	_laser_approach = false
 	_attack = attack
 	_released = false
 	_laser_time = 0.0
@@ -87,7 +135,7 @@ func _begin_attack(attack: StringName) -> void:
 func _spawn_laser_ring() -> void:
 	_clear_spell()
 	var origin := get_firing_origin()
-	# Anchor one spoke toward the player, then fill equal angles around him.
+	# Equal 60° spokes; one spoke starts aimed at the player.
 	var base := origin.direction_to(_player.global_position + Vector2(0, 4)).angle()
 	for i in LASER_COUNT:
 		var beam := LASER.new()
@@ -176,6 +224,7 @@ func _apply_knockback(_direction: Vector2, _strength: float) -> void:
 func _despawn() -> void:
 	_fire_volley_id += 1
 	_attack = &""
+	_laser_approach = false
 	_clear_spell()
 	remove_from_group("enemies")
 	set_physics_process(false)

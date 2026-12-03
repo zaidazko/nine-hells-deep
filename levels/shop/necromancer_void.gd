@@ -22,6 +22,7 @@ func _ready() -> void:
 	# Lock combat before the first physics tick so nothing fires during the alert.
 	_set_player_frozen(player, true)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	music.playTrack("main", 1.0)
 	_setup_screen_arena()
 	camera.make_current()
 	# Room camera frames the void; the player's follow-cam stays off.
@@ -77,7 +78,7 @@ func _start_fight() -> void:
 		_set_player_frozen(player, false)
 		return
 
-	music.playTrack("boss", 1.5)
+	music.playTrack("main", 1.0)
 
 	var boss = NECROMANCER_SCENE.instantiate()
 	boss.name = "Necromancer"

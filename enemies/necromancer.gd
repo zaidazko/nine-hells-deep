@@ -58,10 +58,10 @@ const HALO_ECHO_FADE := 0.22
 @export var summon_count: int = 3
 @export var summon_radius: float = 42.0
 @export var summon_speed: float = 130.0
-@export var summon_health: float = 1500.0
+@export var summon_health: float = 800.0
 @export var max_summons_alive: int = 6
 
-@export var shield_max_health: float = 5000.0
+@export var shield_max_health: float = 2500.0
 @export var shield_phase_damage_step: float = 8000.0
 @export var ground_blast_radius: float = 40.0
 @export var ground_blast_damage: float = 8.0

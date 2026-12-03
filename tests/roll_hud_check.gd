@@ -67,11 +67,11 @@ func check() -> void:
 	player._try_emergency_heal()
 	hud._refresh_rare_slot(true)
 	assert(hud._rare_name.text == "EMERGENCY HEAL")
-	assert(hud._rare_status.text == "55")
+	assert(hud._rare_status.text == "60")
 	player._update_timers(player.roll_cooldown)
 	hud._refresh_roll_slot()
 	assert(hud._roll_status.text == "RDY")
-	assert(hud._rare_status.text == "55")
+	assert(hud._rare_status.text == "60")
 	if OS.get_cmdline_user_args().has("--capture"):
 		await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_png("res://.godot/roll_hud_heal.png") == OK)

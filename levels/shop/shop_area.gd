@@ -28,8 +28,8 @@ func _ready() -> void:
 	player.global_position = $PlayerSpawn.global_position + SPAWN_OFFSET
 	$Camera2D.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# Keep the circle theme running; just quiet it until the next stage.
-	if RunState.in_shop:
+	# Mid-run shops duck the circle theme. Final shop (and off-run lab visits) use menu music.
+	if RunState.in_shop and not RunState.next_stage_name().is_empty():
 		music.duck_for_shop(1.0)
 	else:
 		music.playTrack("main", 1.0)

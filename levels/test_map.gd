@@ -210,7 +210,7 @@ func _start_boss_fight(gate: Node) -> void:
 	if not is_inside_tree() or player.current_health <= 0.0:
 		_freeze_for_boss_drop(player, false)
 		return
-	music.playTrack("boss", 1.5)
+	# Keep the circle theme through the stage boss; no separate boss track.
 	_freeze_for_boss_drop(player, false)
 
 	var boss := BOSS_SCENE.instantiate()
@@ -236,7 +236,7 @@ func _start_clear_boss_fight() -> void:
 	if not is_inside_tree() or player.current_health <= 0.0:
 		_freeze_for_boss_drop(player, false)
 		return
-	music.playTrack("boss", 1.5)
+	# Keep the circle theme through clear bosses.
 
 	if clear_boss_drop_enclosure:
 		_enclosure = SPIKE_ENCLOSURE.new()

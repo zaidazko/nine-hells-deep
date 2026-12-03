@@ -44,6 +44,8 @@ const PHANTOM_BARRAGE_DURATION := 4.0
 const PHANTOM_BARRAGE_COOLDOWN := 25.0
 const PHANTOM_BARRAGE_SPEED_MULT := 4.0
 const PHANTOM_BARRAGE_FIRE_RATE_MULT := 2.0
+## Emergency Heal restores this fraction of max HP (rounded up).
+const EMERGENCY_HEAL_RATIO := 0.15
 const SHIELD_MODULATE := Color(0.55, 0.95, 1.35)
 const RARE_ANNOUNCE_COLOR := Color(0.373, 0.816, 0.91)
 const LEGENDARY_ANNOUNCE_COLOR := Color(1.0, 0.82, 0.28)
@@ -133,8 +135,6 @@ var instant_kill_xp := false
 var phantom_barrage_unlocked := false
 var _phantom_barrage_time_remaining := 0.0
 var _phantom_barrage_cooldown_remaining := 0.0
-## Stay collision-ghosted after the buff ends until clear of solids.
-var _phantom_phase_latched := false
 var projectile_count := 1
 ## Angle between neighboring bullets in a multishot fan.
 var spread_degrees := DEFAULT_SPREAD_DEGREES
@@ -681,7 +681,10 @@ func _try_emergency_heal() -> void:
 		return
 	if current_health >= max_health or emergency_heal_amount <= 0.0:
 		return
-	current_health = minf(current_health + emergency_heal_amount, max_health)
+	var heal := float(ceili(max_health * EMERGENCY_HEAL_RATIO))
+	if heal <= 0.0:
+		return
+	current_health = minf(current_health + heal, max_health)
 	health_changed.emit(current_health, max_health)
 	_rare_cooldown_remaining = rare_cooldown
 	_announce_rare_activation()
@@ -931,14 +934,14 @@ func _try_start_roll(input_direction: Vector2) -> void:
 
 
 func _start_phantom_barrage() -> void:
-	# Convert the active dodge into the 4s phased form.
+	# Convert the active dodge into the 4s form.
 	# 25s CD starts when the barrage ends, so the HUD doesn't burn downtime during the phase.
+	# Walls stay solid; only enemies / spike walls are ghosted (same as a roll).
 	_roll_time_remaining = 0.0
 	_phantom_barrage_time_remaining = PHANTOM_BARRAGE_DURATION
-	_phantom_phase_latched = true
 	_roll_echo_distance = 0.0
 	_start_roll_invulnerability(PHANTOM_BARRAGE_DURATION)
-	_apply_full_phase_collision(true)
+	_apply_phantom_or_roll_body_collision(true)
 	_apply_roll_visual(true)
 	announce_ability("Phantom Barrage activated", Color(0.55, 0.82, 1.0))
 	sfx.play("playerRoll")
@@ -950,11 +953,7 @@ func end_phantom_barrage() -> void:
 	if was_active:
 		_apply_roll_visual(false)
 		_phantom_barrage_cooldown_remaining = PHANTOM_BARRAGE_COOLDOWN
-	# Keep ghosted until clear of walls / bodies so we don't snap into solids.
-	if _phantom_phase_latched and not _is_overlapping_phase_blocker():
-		_phantom_phase_latched = false
-		_apply_full_phase_collision(false)
-		_restore_hurtbox_if_clear()
+	_update_phase_collision()
 
 
 func _update_roll_trail(previous_position: Vector2) -> void:
@@ -1024,36 +1023,29 @@ func _update_timers(delta: float) -> void:
 		_restore_hurtbox_if_clear()
 
 
-# Rolling ghosts enemy contact. Phantom Barrage phases through everything and
-# only restores solids once the player is clear.
+# Rolling / Phantom Barrage ghost enemy + spike contact, but walls stay solid.
 func _update_phase_collision() -> void:
-	if _is_phantom_barraging() or _phantom_phase_latched:
-		_apply_full_phase_collision(true)
-		if not _is_phantom_barraging() and not _is_overlapping_phase_blocker():
-			_phantom_phase_latched = false
-			_apply_full_phase_collision(false)
-			_restore_hurtbox_if_clear()
-		return
-
 	var solid_to_enemies := get_collision_layer_value(PLAYER_BODY_LAYER)
-	if _is_rolling():
-		if solid_to_enemies:
-			set_collision_layer_value(PLAYER_BODY_LAYER, false)
-			set_collision_mask_value(ENEMY_BODY_LAYER, false)
-		set_collision_mask_value(EARTH_SPIKE_LAYER, false)
+	if _is_rolling() or _is_phantom_barraging():
+		_apply_phantom_or_roll_body_collision(true)
 	elif not solid_to_enemies and not _is_overlapping_roll_through_body():
-		set_collision_layer_value(PLAYER_BODY_LAYER, true)
-		set_collision_mask_value(ENEMY_BODY_LAYER, true)
-		set_collision_mask_value(EARTH_SPIKE_LAYER, true)
+		_apply_phantom_or_roll_body_collision(false)
 		_restore_hurtbox_if_clear()
 
 
-func _apply_full_phase_collision(phased: bool) -> void:
-	if phased:
+func _apply_phantom_or_roll_body_collision(ghost_enemies: bool) -> void:
+	# Always keep map solids; only toggle enemy / spike contact.
+	set_collision_mask_value(WORLD_LAYER, true)
+	set_collision_mask_value(WATER_LAYER, true)
+	set_collision_mask_value(COVER_LAYER, true)
+	if ghost_enemies:
 		set_collision_layer_value(PLAYER_BODY_LAYER, false)
-		collision_mask = 0
-		return
-	_apply_default_collision()
+		set_collision_mask_value(ENEMY_BODY_LAYER, false)
+		set_collision_mask_value(EARTH_SPIKE_LAYER, false)
+	else:
+		set_collision_layer_value(PLAYER_BODY_LAYER, true)
+		set_collision_mask_value(ENEMY_BODY_LAYER, true)
+		set_collision_mask_value(EARTH_SPIKE_LAYER, true)
 
 
 func _apply_default_collision() -> void:
@@ -1086,20 +1078,6 @@ func _is_overlapping_roll_through_body() -> bool:
 	query.shape = body_shape.shape
 	query.transform = body_shape.global_transform
 	query.collision_mask = (1 << (ENEMY_BODY_LAYER - 1)) | (1 << (EARTH_SPIKE_LAYER - 1))
-	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
-
-
-func _is_overlapping_phase_blocker() -> bool:
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = body_shape.shape
-	query.transform = body_shape.global_transform
-	query.collision_mask = (
-		(1 << (WORLD_LAYER - 1))
-		| (1 << (ENEMY_BODY_LAYER - 1))
-		| (1 << (WATER_LAYER - 1))
-		| (1 << (COVER_LAYER - 1))
-		| (1 << (EARTH_SPIKE_LAYER - 1))
-	)
 	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
@@ -1218,7 +1196,6 @@ func _die() -> void:
 	_knockback_velocity = Vector2.ZERO
 	_roll_time_remaining = 0.0
 	_phantom_barrage_time_remaining = 0.0
-	_phantom_phase_latched = false
 	_apply_default_collision()
 	_set_hurtbox_monitorable(false)
 	_apply_roll_visual(false)

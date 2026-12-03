@@ -10,14 +10,19 @@ const busName := &"music"
 const volumeDb:=-6.0
 ## Shop keeps the stage theme playing, just quieter.
 const SHOP_DUCK_LINEAR := 0.22
-const DEFAULT_STAGE_TRACK := "waves"
-## Limbo/Lust/Gluttony share one theme; Greed/Wrath play intro then loop bed.
+const DEFAULT_STAGE_TRACK := "LimboLustGluttony"
+## Early circles share LimboLustGluttony; Greed/Wrath (+ late Fraud/Treachery)
+## play the GreedWrath intro then loop bed. Heresy/Violence reuse LimboLustGluttony.
 const STAGE_TRACKS := {
-	0: "LimboLustGluttony",
-	1: "LimboLustGluttony",
-	2: "LimboLustGluttony",
-	3: "GreedWrath",
-	4: "GreedWrath",
+	0: "LimboLustGluttony", # Limbo
+	1: "LimboLustGluttony", # Lust
+	2: "LimboLustGluttony", # Gluttony
+	3: "GreedWrath", # Greed
+	4: "GreedWrath", # Wrath
+	5: "LimboLustGluttony", # Heresy
+	6: "LimboLustGluttony", # Violence
+	7: "GreedWrath", # Fraud
+	8: "GreedWrath", # Treachery
 }
 ## When this track ends, switch to the follow-up (instead of replaying).
 const TRACK_FOLLOWUPS := {

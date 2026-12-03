@@ -35,19 +35,21 @@ func check() -> void:
 	leveling.grant("emergencyHeal")
 	assert(leveling.get_owned_rare() == "emergencyHeal")
 	assert(player.active_rare_id == "emergencyHeal")
-	assert(is_equal_approx(player.emergency_heal_amount, 5.0))
-	assert(is_equal_approx(player.rare_cooldown, 55.0))
+	assert(is_equal_approx(player.emergency_heal_amount, player.EMERGENCY_HEAL_RATIO))
+	assert(is_equal_approx(player.rare_cooldown, 60.0))
 	assert(leveling.would_replace_rare("freeze"))
 	assert(not leveling.would_replace_rare("emergencyHeal"))
 
+	player.max_health = 10.0
 	player.current_health = 1.0
 	player._try_emergency_heal()
-	assert(is_equal_approx(player.current_health, 5.0))
+	# 15% of 10 = 1.5 → rounds up to 2
+	assert(is_equal_approx(player.current_health, 3.0))
 	assert(player._rare_cooldown_remaining > 0.0)
 
 	leveling.grant("emergencyHeal")
-	assert(is_equal_approx(player.emergency_heal_amount, 10.0))
-	assert(is_equal_approx(player.rare_cooldown, 48.0))
+	assert(is_equal_approx(player.emergency_heal_amount, player.EMERGENCY_HEAL_RATIO))
+	assert(is_equal_approx(player.rare_cooldown, 52.5))
 	assert(leveling.upgradeLevels.emergencyHeal == 2)
 
 	leveling.grant("freeze")
