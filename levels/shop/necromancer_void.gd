@@ -75,6 +75,7 @@ func _setup_screen_arena() -> void:
 
 
 func _start_fight() -> void:
+	await eyeRefuses()
 	await _play_boss_warning(player)
 	if not is_inside_tree() or not is_instance_valid(player) or player.current_health <= 0.0:
 		_set_player_frozen(player, false)
@@ -152,6 +153,29 @@ func _reapply_combat_visuals() -> void:
 	player.suppress_ability_ui = had_suppress
 
 
+# he calls his eye back, it drifts toward him, then chooses the player
+func eyeRefuses()->void:
+	var eye := player.get_node_or_null("Companion") as Node2D
+	var hud := player.get_node_or_null("PlayerHUD")
+	if eye == null or hud == null:
+		return
+	await get_tree().create_timer(0.8).timeout
+	eye.set_physics_process(false)
+	var home:=eye.global_position
+	hud.show_message("COME BACK TO ME.")
+	var drift := create_tween()
+	drift.tween_property(eye, "global_position", home.lerp($BossSpawn.global_position, 0.35), 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await drift.finished
+	await get_tree().create_timer(0.7).timeout
+	var back:=create_tween()
+	back.tween_property(eye,"global_position", home, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await back.finished
+	hud.show_message("...SO BE IT.", 1.4)
+	await get_tree().create_timer(1.4).timeout
+	if is_instance_valid(eye):
+		eye.set_physics_process(true)
+
+
 func _play_boss_warning(target: CharacterBody2D) -> void:
 	var warning: Node = BOSS_WARNING.new()
 	warning.name = "BossWarning"
@@ -182,4 +206,4 @@ func _on_necromancer_died() -> void:
 		_set_player_frozen(player, true)
 	RunState.clear()
 	await get_tree().create_timer(1.4).timeout
-	await SceneFader.change_scene("res://ui/main_menu.tscn")
+	await SceneFader.change_scene("res://ui/ending_cutscene.tscn")

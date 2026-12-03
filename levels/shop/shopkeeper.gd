@@ -156,6 +156,10 @@ func play_final_transaction() -> void:
     )
     await _final_line("No, no... keep your gold.", "*continue*")
     await _final_line("You've been a wonderful customer. Truly.", "*continue*")
+    # pays off the eye he handed over in the intro
+    await _final_line("My eye kept you alive, you know.", "*continue*")
+    await _final_line("Did you never wonder why it followed you?", "*continue*")
+    await _final_line("It was someone, once. Just like you'll be.", "*continue*")
     await _final_line("But every transaction comes at a price.", "*continue*")
     await _final_line("And for our final transaction...", "*continue*")
     await _final_line("I'll be taking your soul.", "")
