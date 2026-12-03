@@ -11,13 +11,16 @@ var leveling: Node
 var player: Node
 var offers: Array[String] = []
 var sold: Array[String] = []
-var next_reroll_cost := BASE_REROLL_COST
+var _rerolls_bought := 0
+var next_reroll_cost: int:
+	get:
+		return RunState.shop_price(BASE_REROLL_COST + _rerolls_bought)
 
 
 func setup(new_leveling: Node, new_player: Node) -> void:
 	leveling = new_leveling
 	player = new_player
-	next_reroll_cost = BASE_REROLL_COST
+	_rerolls_bought = 0
 
 
 func roll_stock() -> void:
@@ -40,7 +43,7 @@ func reroll() -> String:
 		return "NOT ENOUGH COINS"
 	player.coins -= next_reroll_cost
 	player.coins_changed.emit(player.coins)
-	next_reroll_cost += 1
+	_rerolls_bought += 1
 	roll_stock()
 	return ""
 
@@ -48,7 +51,7 @@ func reroll() -> String:
 func price(index: int) -> int:
 	if index < 0 or index >= offers.size():
 		return 0
-	return int(PRICES[leveling.upgrades[offers[index]].rarity])
+	return RunState.shop_price(PRICES[leveling.upgrades[offers[index]].rarity])
 
 
 func choice(index: int) -> Dictionary:

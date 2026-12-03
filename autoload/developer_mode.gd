@@ -19,6 +19,18 @@ func _input(event: InputEvent) -> void:
 	var scene := get_tree().current_scene
 	if scene == null or SceneFader.is_fading():
 		return
+	if RunState.testing_mode:
+		var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+		var path := ""
+		match key:
+			KEY_N: path = RunState.STAGE_PATHS[2]
+			KEY_M: path = RunState.STAGE_PATHS[4]
+			KEY_COMMA: path = RunState.STAGE_PATHS[6]
+			KEY_PERIOD: path = RunState.FINAL_VOID_PATH
+		if not path.is_empty():
+			get_viewport().set_input_as_handled()
+			RunState.start_boss_showcase(path)
+			return
 	var in_arena := scene.scene_file_path == ARENA
 	if event.physical_keycode == KEY_0 or event.keycode == KEY_KP_0:
 		get_viewport().set_input_as_handled()

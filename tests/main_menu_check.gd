@@ -76,6 +76,14 @@ func check() -> void:
 
 	menu._toggle_mode()
 	assert(run_state.testing_mode)
+	assert(not menu.stage_grid.visible)
+	run_state.begin_run()
+	assert(run_state.current_stage_path() == run_state.STAGE_PATHS[1])
+	assert(run_state.timed_level_duration(90.0) == 60.0)
+	assert(run_state.advance_and_get_next_path() == run_state.STAGE_PATHS[2])
+	assert(run_state.advance_and_get_next_path() == run_state.STAGE_PATHS[4])
+	assert(run_state.advance_and_get_next_path() == run_state.STAGE_PATHS[6])
+	assert(run_state.next_stage_path().is_empty())
 	menu._toggle_mode()
 	assert(not run_state.testing_mode)
 

@@ -26,14 +26,18 @@ const GAMEPLAY_SECTION := "gameplay"
 const GRAPHICS_SECTION := "graphics"
 const PLAYER_PROJECTILE_GROUP := "player_projectiles"
 ## Testing-mode overrides (Normal leaves authored values alone).
-const TESTING_LEVEL_DURATION := 45.0 # Half of normal 90s survival stages.
+const TESTING_STAGES: Array[int] = [1, 2, 4, 6] # Lust, Gluttony, Wrath, Violence (zero-based).
+const TESTING_LEVEL_DURATION := 60.0
 const TESTING_XP_MULT := 1.495 # was 1.3; +15%
-const TESTING_START_HEALTH := 8.0
+const TESTING_START_HEALTH := 20.0
+const SHOWCASE_HEALTH := 1000.0
+const TESTING_DAMAGE_MULT := 2.0
 const GOD_MODE_HEALTH := 9999.0
 const BASE_HEALTH := 5.0
 
 var stage_index := 0
 var testing_mode := false
+var _showcase_destination := ""
 ## Persistent cheat: 100 max/current HP while on; restores to base 5 when off.
 var god_mode := false
 ## Visual-only fade for player-owned projectiles (enemy shots stay full).
@@ -54,7 +58,10 @@ func _ready() -> void:
 	load_player_projectile_opacity()
 
 
-func begin_run(new_stage_index: int = 0) -> void:
+func begin_run(new_stage_index: int = -1) -> void:
+	_showcase_destination = ""
+	if new_stage_index < 0:
+		new_stage_index = TESTING_STAGES[0] if testing_mode else 0
 	stage_index = clampi(new_stage_index, 0, STAGE_PATHS.size() - 1)
 	has_pending_restore = false
 	_snapshot.clear()
@@ -62,6 +69,31 @@ func begin_run(new_stage_index: int = 0) -> void:
 	has_stage_entry = false
 	in_shop = false
 	free_heal_ready_at_stage = 0
+
+
+func start_boss_showcase(path: String) -> void:
+	if not testing_mode or SceneFader.is_fading():
+		return
+	var leveling := get_tree().get_first_node_in_group("leveling")
+	var destination_index := STAGE_PATHS.find(path) if path != FINAL_VOID_PATH else TESTING_STAGES.back() as int
+	if leveling != null and leveling.player != null:
+		capture(leveling, leveling.player)
+		stage_index = destination_index
+		in_shop = false
+	else:
+		begin_run(destination_index)
+	_showcase_destination = path
+	SceneFader.change_scene(path, 0.1)
+
+
+func enter_boss_showcase(path: String, player: Node) -> bool:
+	if not testing_mode or _showcase_destination != path:
+		return false
+	_showcase_destination = ""
+	player.max_health = SHOWCASE_HEALTH
+	player.current_health = SHOWCASE_HEALTH
+	player.health_changed.emit(player.current_health, player.max_health)
+	return true
 
 
 func can_use_free_heal() -> bool:
@@ -116,6 +148,14 @@ func enemy_health_multiplier() -> float:
 
 func xp_gain_multiplier() -> float:
 	return TESTING_XP_MULT if testing_mode else 1.0
+
+
+func shop_price(base_price: int) -> int:
+	return ceili(base_price * 0.5) if testing_mode else base_price
+
+
+func player_base_damage_multiplier() -> float:
+	return TESTING_DAMAGE_MULT if testing_mode else 1.0
 
 
 func timed_level_duration(authored: float) -> float:
@@ -212,8 +252,17 @@ func apply_starting_health(player: Node) -> void:
 		player.health_changed.emit(player.current_health, player.max_health)
 
 
+func _next_stage_index() -> int:
+	if testing_mode:
+		for index in TESTING_STAGES:
+			if index > stage_index:
+				return index
+		return STAGE_PATHS.size()
+	return stage_index + 1
+
+
 func next_stage_path() -> String:
-	var next := stage_index + 1
+	var next := _next_stage_index()
 	if next >= STAGE_PATHS.size():
 		return ""
 	return STAGE_PATHS[next]
@@ -274,7 +323,7 @@ func advance_and_get_next_path() -> String:
 	var path := next_stage_path()
 	if path.is_empty():
 		return ""
-	stage_index += 1
+	stage_index = _next_stage_index()
 	return path
 
 

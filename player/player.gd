@@ -121,7 +121,7 @@ var soul_siphon_chance := 0.0
 var aegis_regen_time := 0.0
 var aegis_ready := false
 var _aegis_regen_remaining := 0.0
-var damageMultiplier:=1.0
+var damageMultiplier := RunState.player_base_damage_multiplier()
 ## Machine Gun secret: stacks with Strength as an outgoing damage scalar.
 var machine_gun_damage_mult := 1.0
 ## Deadeye secret.

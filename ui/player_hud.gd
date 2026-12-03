@@ -136,6 +136,8 @@ func _ready() -> void:
 	_player.coins_changed.connect(_on_coins_changed)
 	_on_coins_changed(_player.coins)
 	retry_level_button.pressed.connect(_retry_level)
+	if RunState.testing_mode:
+		restart_limbo_button.text = "Restart from " + RunState.STAGE_NAMES[RunState.TESTING_STAGES[0]].capitalize()
 	restart_limbo_button.pressed.connect(_restart_from_limbo)
 	_build_activation_banner()
 	_build_ability_stack()
@@ -586,7 +588,7 @@ func _retry_level_scene() -> void:
 
 func _restart_limbo_scene() -> void:
 	var tree := get_tree()
-	RunState.begin_run(0)
+	RunState.begin_run()
 	var error := tree.change_scene_to_file(RunState.current_stage_path())
 	if error == OK:
 		tree.paused = false

@@ -70,7 +70,6 @@ func _ready() -> void:
 	for control: Control in _focusable_controls():
 		control.mouse_entered.connect(control.grab_focus)
 	_wire_vertical_focus([start_button, options_button, quit_button])
-	_wire_stage_focus()
 
 	_show_panel(main_panel)
 	start_button.grab_focus()
@@ -285,14 +284,14 @@ func _select_stage(index: int) -> void:
 
 func _wire_stage_focus() -> void:
 	var controls: Array[Button] = [setup_back_button, mode_button]
-	if dev_tools_button != null:
+	if dev_tools_button != null and dev_tools_button.visible:
 		controls.append(dev_tools_button)
 	controls.append(begin_run_button)
 	for i in controls.size():
 		controls[i].focus_neighbor_left = controls[i].get_path_to(controls[(i - 1 + controls.size()) % controls.size()])
 		controls[i].focus_neighbor_right = controls[i].get_path_to(controls[(i + 1) % controls.size()])
-		controls[i].focus_neighbor_bottom = controls[i].get_path_to(stage_buttons[0])
-		controls[i].focus_neighbor_top = controls[i].get_path_to(stage_buttons[6])
+		controls[i].focus_neighbor_bottom = controls[i].get_path_to(begin_run_button if RunState.testing_mode else stage_buttons[0])
+		controls[i].focus_neighbor_top = controls[i].get_path_to(begin_run_button if RunState.testing_mode else stage_buttons[6])
 	for i in stage_buttons.size():
 		var card := stage_buttons[i]
 		var row_start := (i / 3) * 3
@@ -405,6 +404,20 @@ func _refresh_mode_button() -> void:
 	var label := "MODE: TESTING" if RunState.testing_mode else "MODE: NORMAL"
 	mode_button.set_meta("stone_base_text", label)
 	mode_button.text = label
+	stage_grid.visible = not RunState.testing_mode
+	if dev_tools_button != null:
+		dev_tools_button.visible = not RunState.testing_mode
+	if RunState.testing_mode:
+		dev_tools_panel.hide()
+		var route := PackedStringArray()
+		for index in RunState.TESTING_STAGES:
+			route.append(RunState.STAGE_NAMES[index])
+		route.append("SHOPKEEPER")
+		selection_label.text = " > ".join(route)
+		selection_label.text += "\nBoss shortcuts   [N] Gluttony   [M] Wrath\n[,] Violence   [.] Shopkeeper"
+	else:
+		_select_stage(selected_stage)
+	_wire_stage_focus()
 
 
 func _populate_font_selector() -> void:
@@ -439,7 +452,7 @@ func _refresh_stage_card_layout() -> void:
 func _begin_run() -> void:
 	if _launching:
 		return
-	var index := selected_stage
+	var index := RunState.TESTING_STAGES[0] if RunState.testing_mode else selected_stage
 	if index < 0 or index >= RunState.STAGE_PATHS.size():
 		index = 0
 	_disable_launch_controls()

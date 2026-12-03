@@ -45,6 +45,8 @@ func _ready() -> void:
 	leveling.setup(player)
 	if RunState.has_pending_restore:
 		RunState.restore(leveling, player)
+	if RunState.enter_boss_showcase(scene_file_path, player):
+		RunState.remember_stage_entry(leveling, player)
 	player.refill_at_shop()
 	# Keep aura / shield / shard FX off until the alert + title finish.
 	_strip_combat_visuals()

@@ -68,11 +68,39 @@ func check() -> void:
 	player.current_health = player.max_health
 	leveling.setup(player)
 	var start_max: float = player.max_health
+	var rs := root.get_node("RunState")
+	rs.testing_mode = true
+	# Level 2 has no card. A burst after that still queues the level 3 epic first.
+	var xp_to_13 := 0
+	for starting_level in range(1, 13):
+		leveling.level = starting_level
+		xp_to_13 += leveling.xpNeeded()
+	leveling.level = 1
+	var xp_rate: float = leveling.GLOBAL_XP_RATE * rs.xp_gain_multiplier()
+	var first_level_cost: int = leveling.xpNeeded()
+	leveling.addXp((first_level_cost + 0.25) / xp_rate)
+	assert(leveling.level == 2 and leveling.pendingLevelUps == 0 and not leveling.choosing)
+	leveling.addXp((xp_to_13 - first_level_cost + 0.25) / xp_rate)
+	assert(leveling.level == 13 and leveling.pendingLevelUps == 6)
+	assert(is_equal_approx(player.max_health, start_max + 12))
+	for card_level in [3, 4, 6, 8, 10, 12]:
+		var weights: Dictionary = leveling.rarity_weights()
+		if card_level in [3, 12]:
+			assert(weights == {"epic": 100})
+		elif card_level == 8:
+			assert(weights == {"rare": 100})
+		else:
+			assert(weights.epic == 25)
+		leveling.skip()
+	assert(not leveling.choosing and leveling.pendingLevelUps == 0)
+	rs.testing_mode = false
+	start_max = player.max_health
 	leveling.level = 1
 	leveling.xp = 0
 	leveling.xp_multiplier = 10000.0
 	leveling.addXp(1000.0)
 	assert(leveling.level >= 8, "expected multi-level ups, got %d" % leveling.level)
+	assert(leveling.pendingLevelUps == leveling.level - 1)
 	assert(is_equal_approx(player.max_health, start_max + float(leveling.level - 1)),
 		"level-up HP: max=%s level=%d" % [player.max_health, leveling.level])
 

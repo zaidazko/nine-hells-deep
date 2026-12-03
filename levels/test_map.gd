@@ -75,6 +75,7 @@ func _ready() -> void:
 		RunState.restore(_leveling, $Player)
 	else:
 		RunState.apply_starting_health($Player)
+	var showcase := RunState.enter_boss_showcase(scene_file_path, $Player)
 	# Checkpoint for death "Retry Level" (build/stats as of stage entry).
 	RunState.remember_stage_entry(_leveling, $Player)
 
@@ -82,7 +83,10 @@ func _ready() -> void:
 	progression.progress_changed.connect(_hud.update_progress)
 	progression.level_completed.connect(_on_level_completed)
 	# Defer until camera limits and the physics map are ready.
-	progression.start.call_deferred($Player)
+	if showcase:
+		_start_showcase_fight.call_deferred()
+	else:
+		progression.start.call_deferred($Player)
 
 	var trigger := get_node_or_null("BossTrigger") as Area2D
 	if trigger != null:
@@ -170,6 +174,18 @@ func _boss_focus_position() -> Vector2:
 
 func _has_clear_bosses() -> bool:
 	return not clear_boss_scenes.is_empty() or clear_boss_scene != null
+
+
+func _start_showcase_fight() -> void:
+	var gate := get_node_or_null("BossGate") as Node2D
+	if gate == null:
+		_start_clear_boss_fight()
+		return
+	# Enter Wrath on the arena floor, just north of the sealed bridge.
+	$Player.position = Vector2(gate.position.x, arena_rect.end.y - 48.0)
+	_camera.reset_smoothing()
+	_boss_started = true
+	_start_boss_fight(gate)
 
 
 func _on_level_completed() -> void:

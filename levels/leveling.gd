@@ -8,6 +8,8 @@ signal levelUpDone
 
 const orbScene:=preload("res://pickups/xp_orb.tscn")
 const choiceCount=3
+const TESTING_CARD_INTERVAL := 2
+const TESTING_FIRST_CARD_LEVEL := 3
 ## Global XP pace: 0.625x the prior playtest rate (0.92736 * 0.625).
 const GLOBAL_XP_RATE := 0.5796 # was 0.92736
 ## Fixed tick for Blood Regen; upgrade levels raise heal amount instead.
@@ -228,6 +230,22 @@ func xpNeeded()->int:
 
 
 func rarity_weights() -> Dictionary:
+	if RunState.testing_mode:
+		var offer_level := level
+		if pendingLevelUps > 0:
+			# Roll for the oldest queued card when a pickup crosses several levels.
+			var latest_card_level := level - level % TESTING_CARD_INTERVAL
+			var queued_level := latest_card_level - (pendingLevelUps - 1) * TESTING_CARD_INTERVAL
+			offer_level = mini(level, maxi(TESTING_FIRST_CARD_LEVEL, queued_level))
+		if offer_level < TESTING_FIRST_CARD_LEVEL:
+			return {"common": 100}
+		if offer_level == TESTING_FIRST_CARD_LEVEL or offer_level == 12:
+			return {"epic": 100}
+		if offer_level == 8:
+			return {"rare": 100}
+		if offer_level < 25:
+			return {"common": 40, "rare": 35, "epic": 25}
+		return {"common": 35, "rare": 35, "epic": 25, "legendary": 5}
 	# 1-3 common only; 4-11 common/rare; 12-24 adds epic; 25+ legendary.
 	# Level 8 / 12 force that tier onto every card. Past 40, each level moves
 	# 1pt common→epic and 1pt rare→legendary (floored at 0).
@@ -281,7 +299,9 @@ func addXp(amount: float) -> void:
 	while xp>=xpNeeded():
 		xp -= xpNeeded()
 		level+=1
-		pendingLevelUps += 1
+		var testing_card_due := level == TESTING_FIRST_CARD_LEVEL or (level > TESTING_FIRST_CARD_LEVEL and level % TESTING_CARD_INTERVAL == 0)
+		if not RunState.testing_mode or testing_card_due:
+			pendingLevelUps += 1
 		# Each level-up: +1 max HP (and +1 current, capped at max).
 		_grant_level_up_hp()
 	xpChanged.emit(xp, xpNeeded(),level)
@@ -461,7 +481,7 @@ func _clear_upgrade_effects(id: String) -> void:
 			player.fire_rate = base.fireRate
 			player.machine_gun_damage_mult = 1.0
 		"strength":
-			player.damageMultiplier = 1.0
+			player.damageMultiplier = RunState.player_base_damage_multiplier()
 			player.crit_chance = 0.0
 			player.crit_damage_multiplier = 3.0
 		"lightweight":
@@ -533,7 +553,7 @@ func _apply_ranked(id: String, upgradeLevel: int) -> void:
 		"strength":
 			player.crit_chance = 0.0
 			player.crit_damage_multiplier = 3.0
-			player.damageMultiplier = 1.0 + value
+			player.damageMultiplier = RunState.player_base_damage_multiplier() * (1.0 + value)
 		"vitality":
 			player.blood_regen_amount = 0.0
 			player.add_max_health(value, 0.5)

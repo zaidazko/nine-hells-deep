@@ -305,10 +305,11 @@ func restore_health_paid() -> void:
     if player.current_health >= player.max_health:
         _say("You're already whole. Don't squander coin.")
         return
-    if player.coins < PAID_HEAL_COST:
-        _say("Come back with %d coins." % PAID_HEAL_COST)
+    var price := RunState.shop_price(PAID_HEAL_COST)
+    if player.coins < price:
+        _say("Come back with %d coins." % price)
         return
-    player.coins -= PAID_HEAL_COST
+    player.coins -= price
     player.coins_changed.emit(player.coins)
     player.restore_health_ratio(PAID_HEAL_RATIO)
     _refresh_heal_labels()
@@ -329,7 +330,7 @@ func _refresh_heal_labels() -> void:
     var free_amt := _heal_preview(FREE_HEAL_RATIO)
     var paid_amt := _heal_preview(PAID_HEAL_RATIO)
     free_heal_button.text = "Restore health (+%d)" % free_amt
-    paid_heal_button.text = "Restore more health (+%d, %d coins)" % [paid_amt, PAID_HEAL_COST]
+    paid_heal_button.text = "Restore more health (+%d, %d coins)" % [paid_amt, RunState.shop_price(PAID_HEAL_COST)]
 
 
 func _say(line: String) -> void:
@@ -448,7 +449,7 @@ func _build_ui() -> void:
     open_shop_button.pressed.connect(open_shop)
     free_heal_button = _choice(rows, "Restore health (+0)")
     free_heal_button.pressed.connect(restore_health_free)
-    paid_heal_button = _choice(rows, "Restore more health (+0, %d coins)" % PAID_HEAL_COST)
+    paid_heal_button = _choice(rows, "Restore more health (+0, %d coins)" % RunState.shop_price(PAID_HEAL_COST))
     paid_heal_button.pressed.connect(restore_health_paid)
     talk_button = _choice(rows, "Talk to shop keeper")
     talk_button.pressed.connect(talk)
