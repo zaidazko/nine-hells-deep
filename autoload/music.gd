@@ -8,6 +8,8 @@ const extensions:Array[String]=["ogg","mp3", "wav"]
 const startupTrack="main"
 const busName := &"music"
 const volumeDb:=-6.0
+const SETTINGS_PATH := "user://settings.cfg"
+const AUDIO_SECTION := "audio"
 ## Shop keeps the stage theme playing, just quieter.
 const SHOP_DUCK_LINEAR := 0.22
 const DEFAULT_STAGE_TRACK := "LimboLustGluttony"
@@ -46,12 +48,24 @@ var fadeTween: Tween
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
+	_apply_saved_bus_volume()
 	player = AudioStreamPlayer.new()
 	player.bus=busName
 	player.volume_db = volumeDb
 	player.finished.connect(_on_track_finished)
 	add_child(player)
 	playTrack(startupTrack, 0.0)
+
+
+func _apply_saved_bus_volume() -> void:
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	var saved_volume := clampf(float(config.get_value(AUDIO_SECTION, "music", 1.0)), 0.0, 1.0)
+	var bus := AudioServer.get_bus_index(busName)
+	if bus < 0:
+		return
+	AudioServer.set_bus_volume_db(bus, linear_to_db(saved_volume))
+	AudioServer.set_bus_mute(bus, saved_volume <= 0.0)
 
 
 func track_for_stage(stage_index: int) -> String:
