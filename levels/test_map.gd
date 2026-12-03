@@ -5,6 +5,7 @@ signal level_cleared
 const BOSS_SCENE := preload("res://enemies/black_knight.tscn")
 const BOSS_BAR_SCENE := preload("res://ui/boss_bar.tscn")
 const BOSS_WARNING := preload("res://ui/boss_warning.gd")
+const CIRCLE_INTRO := preload("res://ui/circle_intro.gd")
 const PAUSE_MENU_SCENE := preload("res://ui/pause_menu.tscn")
 const EXIT_PORTAL := preload("res://levels/exit_portal.gd")
 const SPIKE_ENCLOSURE := preload("res://levels/spike_enclosure.gd")
@@ -82,7 +83,7 @@ func _ready() -> void:
 	progression.progress_changed.connect(_hud.update_progress)
 	progression.level_completed.connect(_on_level_completed)
 	# Defer until camera limits and the physics map are ready.
-	progression.start.call_deferred($Player)
+	_start_level.call_deferred(progression)
 
 	var trigger := get_node_or_null("BossTrigger") as Area2D
 	if trigger != null:
@@ -102,6 +103,15 @@ func _ready() -> void:
 	_camera.limit_right = map_pixel_width
 	_camera.limit_bottom = map_pixel_height
 	_camera.make_current()
+
+
+func _start_level(progression: Node) -> void:
+	var intro := CIRCLE_INTRO.new()
+	add_child(intro)
+	var circle_name: String = str(RunState.STAGE_NAMES[RunState.stage_index])
+	await intro.play($Player, circle_name)
+	if is_instance_valid(progression) and not _transitioning:
+		progression.start($Player)
 
 
 ## Invisible walls on the World physics layer so bodies can't walk off the tilemap.
